@@ -24,7 +24,7 @@ begin
     perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
     perform public.admin_set_role('t-pt@teste.invalid', 'coach'); o := o || '04 admin promove PT: ok|';
     begin perform public.admin_set_role('t-admin@teste.invalid', 'user'); o := o || '05 admin despromove admin: FALHOU|'; exception when others then o := o || '05 admin não despromove admin: ok|'; end;
-    select count(*) into n from public.admin_list(); o := o || '06 admin_list: ' || case when n = 2 then 'ok' else 'FALHOU ' || n end || '|';
+    select count(*) into n from public.admin_list() where email like 't-%@teste.invalid'; o := o || '06 admin_list: ' || case when n = 2 then 'ok' else 'FALHOU ' || n end || '|';
     -- aluno grava os seus dados
     perform set_config('request.jwt.claims', json_build_object('sub', s, 'role', 'authenticated')::text, true);
     insert into public.app_data (user_id, data) values (s, '{"habits":[]}'); insert into public.app_backups (user_id, day, data) values (s, current_date, '{"habits":[]}');
@@ -94,3 +94,6 @@ begin
   insert into t_out select ord, v from unnest(string_to_array(trim(trailing '|' from o), '|')) with ordinality as z(v, ord);
 end $$;
 select result from t_out order by n;
+-- resumo (a tabela acima tem as 43 linhas; aqui só o total e o que falhou)
+select count(*) filter (where result not like '%FALHOU%' and result not like 'ERRO%') as ok, count(*) as total,
+  coalesce(string_agg(result, ' | ') filter (where result like '%FALHOU%' or result like 'ERRO%'), 'nenhuma falha') as falhas from t_out;
