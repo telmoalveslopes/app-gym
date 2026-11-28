@@ -6,7 +6,7 @@ const habsOn=d=>{const T=day();return S.habits.filter(h=>d<=T?due(h,d):(h.f!=='w
 function habPct(days){let dn=0,ex=0;S.habits.forEach(h=>{dn+=days.filter(d=>hdone(h,d)).length;ex+=h.f!=='w'?days.length:h.days&&h.days.length?days.filter(d=>h.days.includes(dow(d))).length:Math.max(1,Math.round(h.t*days.length/7))});return ex?Math.min(100,Math.round(dn/ex*100)):0}
 function hsub(h,d){return h.auto?x('auto'):h.aw?`💧 ${uIn('v',wml(d))}/${fu('v',wgoal())}`:h.f==='w'?(h.days&&h.days.length?sched(h):`${wk(h,d)}/${h.t} ${x('xw')}`):x('dly')}
 function hrow(h,d,fut){const on=hdone(h,d),s=h.f!=='w'?streak(h):0;
-return `<div class="hc ${on?'dn':''}"><span class="em">${esc(h.emoji)}</span><div class="grow"><div class="nm">${esc(h.name)}</div><div class="mut">${hsub(h,d)}</div></div>${s>1?`<span class="badge">🔥 ${s}</span>`:''}<button class="ck ${on?'on':''}" ${fut?'disabled style="opacity:.35"':''} onclick="A.tog(${h.id})">${on?'✓':''}</button></div>`}
+return `<div class="hc ${on?'dn':''}" data-h="${h.id}"><span class="em">${esc(h.emoji)}</span><div class="grow"><div class="nm">${esc(h.name)}</div><div class="mut">${hsub(h,d)}</div></div>${s>1?`<span class="badge">🔥 ${s}</span>`:''}<button class="ck ${on?'on':''}" ${fut?'disabled style="opacity:.35"':''} onclick="A.tog(${h.id})">${on?'✓':''}</button></div>`}
 function tkrow(k,d){return `<div class="row"><button class="chk ${k.done?'on':''}" onclick="A.tt(${k.id})">${k.done?'✓':''}</button><div class="grow ${k.done?'str':''}">${esc(k.name)}${k.date!==d?`<div class="mut">${fd(k.date)}</div>`:''}</div><button class="btn red" onclick="A.dt(${k.id})">✕</button></div>`}
 
 function hoje(){const T=day(),d=SD,isT=d==T,fut=d>T,wd=wdays(d),nm=S.set.name,
@@ -43,3 +43,15 @@ ${open?form:''}
 ${S.habits.map(h=>{const s=h.f!=='w'?streak(h):0;return `<div class="card"><div style="display:flex;align-items:center;gap:12px"><span class="em" style="font-size:26px">${esc(h.emoji)}</span><div class="grow"><b style="font-size:17px">${esc(h.name)}</b><div class="mut">${sched(h)}${h.auto?' · '+x('auto'):''}${h.ch?' · 🧑‍🏫 PT':''}</div></div>${s?`<span class="badge">🔥 ${s}</span>`:''}<button class="ibtn s" onclick="A.eh(${h.id})">✏️</button></div>
 <div class="dots7">${[6,5,4,3,2,1,0].map(i=>{const d=back(i);return `<button class="${hdone(h,d)?'on':''} ${i==0?'td':''}" onclick="A.tog(${h.id},'${d}')"><span>${i==0?x('hoje'):DN()[dow(d)].slice(0,3)}</span><i></i></button>`}).join('')}</div></div>`}).join('')||`<div class="card empty"><span class="em">🌱</span>${x('hnone')}</div>`}
 ${S.habits.length?`<div class="mut" style="text-align:center;margin-top:6px">${x('dsb')}</div>`:''}`}
+// ===== Animação ao marcar um hábito no Hoje =====
+// 1) o visto "salta" e solta umas faíscas; 2) passado um instante o cartão desliza para o fim da lista (FLIP).
+const RMO=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+function flipR(){const pos=new Map();document.querySelectorAll('.hc[data-h]').forEach(e=>pos.set(e.dataset.h,e.getBoundingClientRect().top));R();if(RMO())return;
+document.querySelectorAll('.hc[data-h]').forEach(e=>{const t=pos.get(e.dataset.h);if(t==null||!e.animate)return;const dy=t-e.getBoundingClientRect().top;if(Math.abs(dy)<2)return;
+e.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:560,easing:'cubic-bezier(.22,.9,.24,1)'})})}
+function habAnim(id,on){clearTimeout(habAnim.t);const e=document.querySelector(`.hc[data-h="${id}"]`);if(!e||RMO())return on?(habAnim.t=setTimeout(flipR,250)):flipR();
+if(!on)return flipR();const ck=e.querySelector('.ck');e.classList.add('dn','pop');if(ck){ck.classList.add('on');ck.textContent='✓';
+if(ck.animate)for(let i=0;i<10;i++){const a=i/10*Math.PI*2+Math.random()*.4,r=26+Math.random()*16,p=document.createElement('i');p.className='spark';ck.appendChild(p);
+p.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*r}px),calc(-50% + ${Math.sin(a)*r}px)) scale(.3)`,opacity:0}],{duration:560,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>p.remove()}}
+try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
+habAnim.t=setTimeout(flipR,620)}

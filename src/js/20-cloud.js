@@ -4,7 +4,7 @@
 // Funciona sem rede: grava sempre primeiro no aparelho e envia quando houver ligação.
 // Configuração: src/config.js (url e chave pública do projeto). Estrutura da base de dados: supabase/schema.sql.
 const CC=window.APPGYM_CLOUD||{},CLOUD_ON=!!(CC.url&&CC.key&&window.supabase&&supabase.createClient);
-let SB=null,CU=null,CT=null,CBUSY=0,AMSG='',RECOV=0,CBKS=null,ABUSY=0,ACONF=0;
+let SB=null,CU=null,CT=null,CBUSY=0,AMSG='',RECOV=0,CBKS=null,ABUSY=0,ACONF=0,AOTP=null; // AOTP: à espera do código do email ('signup' ou 'recovery')
 let CMETA={};try{CMETA=JSON.parse(localStorage.getItem(K+'_meta'))||{}}catch(e){}
 let SY=CLOUD_ON?'sn':'sl',SYT=CMETA.syncedAt?Date.parse(CMETA.syncedAt):0;
 const cmSave=()=>{try{localStorage.setItem(K+'_meta',JSON.stringify(CMETA))}catch(e){}};
@@ -54,14 +54,16 @@ LBK.snap('merge');const cloudNewer=Date.parse(row.updated_at)>(S._at||0);const m
 adopt(m);CMETA={uid:CU.id,syncedAt:row.updated_at,dirty:1};cmSave();push=1}}
 catch(e){setSY(navigator.onLine===false?'off':'er')}finally{CBUSY=0}if(push)await cloudPush();if(CU&&typeof coachSync=='function')coachSync()}
 // ---- conta ----
-const errMsg=e=>{const m=String(e&&e.message||e);return /invalid login/i.test(m)?x('e_cred'):/not confirmed/i.test(m)?(ACONF=1,x('e_conf')):/rate limit|security purposes|only request/i.test(m)||e&&e.status==429?x('e_rate'):x('e_gen')+m};
+const errMsg=e=>{const m=String(e&&e.message||e);return /expired or is invalid|invalid otp|token.*(expired|invalid)/i.test(m)?x('otp_bad'):/invalid login/i.test(m)?x('e_cred'):/not confirmed/i.test(m)?(ACONF=1,x('e_conf')):/rate limit|security purposes|only request/i.test(m)||e&&e.status==429?x('e_rate'):x('e_gen')+m};
 // impede toques repetidos enquanto espera pelo servidor (cada email novo anula o link do anterior)
 const abusy=async f=>{if(ABUSY)return;const v=aval();ABUSY=1;drawST();const a=$('#aem'),b=$('#apw');if(a)a.value=v.em;if(b)b.value=v.pw;try{await f(v)}catch(e){AMSG=errMsg(e)}finally{const v=aval();ABUSY=0;drawST();const a=$('#aem'),b=$('#apw');if(a&&!a.value)a.value=v.em;if(b&&!b.value)b.value=v.pw}};
 const aval=()=>({em:($('#aem')||{}).value||'',pw:($('#apw')||{}).value||''});
 const accIn=()=>abusy(async({em,pw})=>{AMSG='';const {error}=await SB.auth.signInWithPassword({email:em.trim(),password:pw});if(error)AMSG=errMsg(error)});
-const accUp=()=>abusy(async({em,pw})=>{AMSG='';const {data,error}=await SB.auth.signUp({email:em.trim(),password:pw,options:{emailRedirectTo:location.origin+location.pathname}});AMSG=error?errMsg(error):data.session?'':x('m_conf');if(!error&&!data.session)ACONF=1});
-const accResend=()=>abusy(async({em})=>{if(!em.trim()){AMSG=x('eml')+'?';return}const {error}=await SB.auth.resend({type:'signup',email:em.trim(),options:{emailRedirectTo:location.origin+location.pathname}});AMSG=error?errMsg(error):x('m_sent')});
-const accReset=()=>abusy(async({em})=>{if(!em.trim()){AMSG=x('eml')+'?';return}const {error}=await SB.auth.resetPasswordForEmail(em.trim(),{redirectTo:location.origin+location.pathname});AMSG=error?errMsg(error):x('m_reset')});
+const accUp=()=>abusy(async({em,pw})=>{AMSG='';const {data,error}=await SB.auth.signUp({email:em.trim(),password:pw,options:{emailRedirectTo:location.origin+location.pathname}});AMSG=error?errMsg(error):data.session?'':x('m_conf');if(!error&&!data.session){ACONF=1;AOTP='signup'}});
+const accResend=()=>abusy(async({em})=>{if(!em.trim()){AMSG=x('eml')+'?';return}const {error}=await SB.auth.resend({type:'signup',email:em.trim(),options:{emailRedirectTo:location.origin+location.pathname}});AMSG=error?errMsg(error):x('m_sent');if(!error)AOTP='signup'});
+const accReset=()=>abusy(async({em})=>{if(!em.trim()){AMSG=x('eml')+'?';return}const {error}=await SB.auth.resetPasswordForEmail(em.trim(),{redirectTo:location.origin+location.pathname});AMSG=error?errMsg(error):x('m_reset');if(!error)AOTP='recovery'});
+// código de 6 dígitos que vem no email (funciona dentro da app do ecrã principal, ao contrário do link, que abre no Safari)
+const accCode=()=>{const c=(($('#aotp')||{}).value||'').replace(/\D/g,''),ty=AOTP;abusy(async({em})=>{if(!em.trim()){AMSG=x('eml')+'?';return}if(c.length<6){AMSG=x('otp_bad');return}const {error}=await SB.auth.verifyOtp({email:em.trim(),token:c,type:ty});if(error){AMSG=errMsg(error);return}AOTP=null;ACONF=0;if(ty=='recovery'){RECOV=1;AMSG=''}else AMSG=x('otp_ok')})};
 async function accNewPw(){const pw=($('#anp')||{}).value||'';const {error}=await SB.auth.updateUser({password:pw});AMSG=error?errMsg(error):x('pwok');if(!error)RECOV=0;drawST()}
 async function accOut(){await cloudPush();await SB.auth.signOut();CBKS=null;if(typeof PR!='undefined'){PR=null;CO=null;ADL=null}drawST()}
 async function cbkList(){const {data,error}=await SB.from('app_backups').select('day,created_at').eq('user_id',CU.id).order('day',{ascending:false}).limit(30);CBKS=error?[]:data;drawST()}
@@ -72,7 +74,7 @@ const msg=AMSG?`<div class="mut" style="margin-top:8px;color:var(--tx)">${esc(AM
 if(!CLOUD_ON)return `<div class="card"><h2>☁️ ${x('acc')}</h2><div class="mut">${x('accoff')}</div>${lbH}</div>`;
 if(RECOV)return `<div class="card"><h2>🔑 ${x('newpw')}</h2><input id="anp" type="password" autocomplete="new-password" style="text-align:left"><button class="btn full" onclick="accNewPw()">${x('sv')}</button>${msg}</div>`;
 if(!CU)return `<div class="card"><h2>☁️ ${x('acc')}</h2><div class="mut" style="margin-bottom:8px">${x('acch')}</div><input id="aem" type="email" autocomplete="email" inputmode="email" placeholder="${x('eml')}" style="text-align:left"><input id="apw" type="password" autocomplete="current-password" placeholder="${x('pwd')}" style="text-align:left;margin-top:8px">
-<button class="btn full" ${ABUSY?'disabled':''} onclick="accIn()">${x('login')}</button><button class="btn alt full" ${ABUSY?'disabled':''} onclick="accUp()">${x('signup')}</button>${ACONF?`<button class="btn alt full" ${ABUSY?'disabled':''} onclick="accResend()">✉️ ${x('resend')}</button>`:''}<button class="lnk" style="margin-top:10px;color:var(--mut);font-size:14px" ${ABUSY?'disabled':''} onclick="accReset()">${x('forgot')}</button>${msg}${lbH}</div>`;
+<button class="btn full" ${ABUSY?'disabled':''} onclick="accIn()">${x('login')}</button><button class="btn alt full" ${ABUSY?'disabled':''} onclick="accUp()">${x('signup')}</button>${AOTP?`<div class="otp"><div class="mut">${x(AOTP=='recovery'?'otp_hr':'otp_h')}</div><input id="aotp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="••••••"><button class="btn full" ${ABUSY?'disabled':''} onclick="accCode()">${x('otp_b')}</button></div>`:''}${ACONF?`<button class="btn alt full" ${ABUSY?'disabled':''} onclick="accResend()">✉️ ${x('resend')}</button>`:''}${CU||AOTP?'':`<button class="lnk" style="margin-top:6px;color:var(--mut);font-size:14px" ${ABUSY?'disabled':''} onclick="AOTP='signup';drawST()">🔢 ${x('otp_have')}</button>`}<button class="lnk" style="margin-top:10px;color:var(--mut);font-size:14px" ${ABUSY?'disabled':''} onclick="accReset()">${x('forgot')}</button>${msg}${lbH}</div>`;
 return `<div class="card"><h2>☁️ ${x('acc')}</h2><div>${x('accin')}: <b>${esc(CU.email||'')}</b></div><div class="mut" id="sy" style="margin-top:6px"></div><button class="btn full" onclick="CMETA.dirty=1;cloudPull()">🔄 ${x('syncnow')}</button>
 <details class="dt" ${CBKS?'open':''} ontoggle="if(this.open&&!CBKS)cbkList()"><summary>☁️ ${x('cbk')}</summary>${CBKS?CBKS.map(b=>`<div class="row"><span class="grow">${b.day}</span><button class="btn alt sm" onclick="cbkRestore('${b.day}')">${x('rsto')}</button></div>`).join('')||'<div class="mut">–</div>':`<div class="mut">${x('sg')}</div>`}</details>${lbH}
 <button class="btn red full" onclick="accOut()">${x('logout')}</button>${msg}</div>`}

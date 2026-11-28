@@ -1,6 +1,6 @@
 # App Gym: estado do projeto
 
-> Documento de referência, atualizado a cada alteração. Última atualização: **27-11-2026**.
+> Documento de referência, atualizado a cada alteração. Última atualização: **28-11-2026**.
 > Para retomar o trabalho noutra conversa, ler primeiro **[CONTINUAR.md](CONTINUAR.md)**.
 
 ## 1. O que é
@@ -34,7 +34,14 @@ App de telemóvel que junta **Hábitos** (estilo Upwell), **Treino** (estilo Hev
 - **Estatutos**: `user` (normal), `coach` (PT), `admin` (tu). Só o admin dá ou tira o estatuto de PT (painel do PT → Admin, ou SQL). Ninguém se promove a si próprio: a tabela `profiles` não aceita escrita direta da app.
 - **Ligação**: o PT dá o seu código (Definições → Personal trainer). É o **aluno** que o escreve e aceita; aluno ou PT podem terminar a ligação a qualquer momento, e o PT perde logo o acesso.
 - **O que o PT pode**: LER os dados dos seus alunos (treinos, nutrição, hábitos, peso) e escrever um plano numa tabela à parte (`coach_plans`): metas (kcal, macros, peso objetivo), rotinas, hábitos, plano alimentar, pesagens e uma nota. **Nunca** altera nem apaga os dados do aluno; as cópias na nuvem do aluno continuam só dele.
-- **Na app do aluno** (campo novo `S.coach`): as metas do PT substituem só os valores que ele preencheu; rotinas e hábitos do PT aparecem com 🧑‍🏫 PT; as pesagens do PT só entram em dias sem registo; a nota aparece no Hoje e o plano alimentar na Nutrição (botão ＋ para registar). Se a ligação terminar, as rotinas e hábitos ficam como normais e o histórico mantém-se.
+- **Na app do aluno** (campo novo `S.coach`): as metas do PT substituem só os valores que ele preencheu; rotinas e hábitos do PT aparecem com 🧑‍🏫 PT; as pesagens do PT só entram em dias sem registo; a nota aparece no Hoje e o plano alimentar na Nutrição (botão ＋ para registar). Se a ligação terminar, as rotinas, hábitos e refeições ficam como normais e o histórico mantém-se.
+- **Desde 28-11-2026**:
+  - O PT tem uma **aba própria «Alunos»** (só aparece em contas PT/admin): resumo (alunos, ativos em 7 dias, sem registos há 3+ dias), lista com os que precisam de atenção primeiro, pesquisa, código para partilhar.
+  - Em cada aluno: **Progresso** (7 dias), **Dia** (tudo o que comeu em cada refeição com gramas, kcal e macros, água, peso, treino do dia com todas as séries e hábitos), **Treino** (evolução das cargas por exercício nos últimos 90 dias e histórico com todas as séries) e **Plano**.
+  - No plano, o PT pode **criar rotinas de raiz** (escolher exercícios, séries e um objetivo por exercício, ex.: «8-10 reps · 60 kg»), **criar refeições novas**, copiar o plano de outro aluno, além do que já havia.
+  - No aluno: o plano alimentar fica **logo nas refeições guardadas** (Nutrição → ＋ → Refeições, com 🧑‍🏫), as rotinas no Treino (o objetivo aparece durante o treino) e os hábitos nos Hábitos. Ecrã **«O meu plano»** (cartão no Hoje ou Definições → Personal trainer) com nota, metas, rotinas (▶ Começar), refeições (＋ registar hoje) e hábitos para marcar.
+  - Campos novos, só acrescentados: `cr`/`crx` e `m` nas refeições guardadas (`S.cmeals`), 5.º elemento opcional (objetivo) nas linhas das rotinas, `tg` nos exercícios do treino em curso, `mv` em `S.coach`. Nada antigo mudou de nome ou de significado; `SV` continua 2.
+  - Os planos já recebidos são reaplicados uma vez (`mv`), sem duplicar nada (testado).
 - **Testado no servidor real a 27-11-2026** com `supabase/test-security.sql`: 34 verificações, todas ok (utilizadores falsos; o teste desfaz tudo no fim).
 - **Testado também a 27-11-2026 com a base de dados simulada** (que imita as regras do servidor): conta normal não se consegue promover; admin promove PT e não consegue despromover outro admin; PT sem ligação não lê nem escreve nada do aluno; aluno liga-se com o código; PT lê, envia plano e não consegue escrever nos dados do aluno; outra conta não vê nada e um código errado é recusado; ligar, desligar e voltar a ligar não duplica nada. **Falta experimentar com contas reais no iPhone.**
 
@@ -60,9 +67,11 @@ Nota: no plano grátis, um projeto Supabase sem uso durante 7 dias fica em pausa
 - `src/js/04-state-storage.js`: estado `S`, `save()`, cópias diárias locais, recuperação.
 - `src/js/20-cloud.js`: contas, sincronização, junção de dados, cópias na nuvem.
 - `src/js/21-food-add.js`: adicionar alimento, refeições guardadas, lista de refeições editável.
-- `src/js/22-coach.js`: personal trainer (painel do PT, ligação do aluno, aplicação do plano, admin).
+- `src/js/22-coach.js`: personal trainer (aba «Alunos» do PT, ligação do aluno, aplicação do plano, ecrã «O meu plano», admin).
+- `supabase/emails/`: modelos dos emails automáticos e guia para ligar o envio (SMTP) e colar os modelos (`LEIA-ME.md`).
+- `docs/IPHONE-NATIVO.md`: plano para a app nativa no iPhone.
 - `supabase/schema.sql`: tabelas e regras de segurança.
-- `tests/fake-supabase.js` + `npm run test:cloud`: base de dados falsa para testar a sincronização sem tocar na real.
+- `tests/fake-supabase.js` + `npm run test:cloud`: base de dados falsa para testar a sincronização sem tocar na real (outra porta: `npm run test:cloud -- 5182`, usa `.test-5182/`). No teste, o código do email certo é sempre `123456`.
 - Restantes ficheiros: ver `README.md`.
 
 ## 5. Antes de publicar uma alteração (lista obrigatória)
@@ -74,6 +83,7 @@ Nota: no plano grátis, um projeto Supabase sem uso durante 7 dias fica em pausa
 6. Commit e push para `main` (publica sozinho).
 
 ## 6. Histórico de alterações
+- **28-11-2026 (4)**: Personal trainer: aba própria «Alunos» para o PT (lista com alertas de quem não regista, pesquisa, partilhar código), vista do **dia** de cada aluno (comida por refeição, água, peso, treino com séries e hábitos), **evolução das cargas** e histórico de treinos com todas as séries; no plano, criar rotinas de raiz com séries e objetivo por exercício, criar refeições novas, copiar plano de outro aluno. Aluno: plano alimentar guardado automaticamente nas refeições guardadas, objetivo do PT visível no treino, ecrã «O meu plano». Hábitos: ao marcar no Hoje, o visto salta com faíscas e o cartão desliza para o fim (respeita «reduzir movimento»). Contas: campo para o **código de 6 dígitos** do email (confirmar conta e nova password dentro da app) e botão «Tenho um código do email». Modelos de email novos em `supabase/emails/` (falta o Telmo ligar o SMTP e colá-los). Estudo da app nativa em `docs/IPHONE-NATIVO.md`. Testado com cliques na base de dados simulada: PT cria rotina, refeição e hábito e envia; o aluno recebe tudo, sem duplicados ao sincronizar outra vez, ao terminar e voltar a ligar, e ao reaplicar planos antigos; código errado recusado, certo entra; nova password por código.
 - **28-11-2026 (3)**: Telmo entrou na conta no iPhone. Verificado no servidor: perfil `admin`, dados do iPhone em `app_data` e 1 cópia em `app_backups`.
 - **28-11-2026 (2)**: Corrigido erro «missing email or phone» ao entrar/criar conta: a proteção contra toques repetidos redesenhava o ecrã antes de ler o email e a password. Agora lê primeiro e mantém os campos preenchidos. Testado com cliques reais na base de dados simulada.
 - **28-11-2026**: Conta do Telmo criada; o link de confirmação falhou porque carregou várias vezes em «Criar conta» (cada email novo anula o link do anterior). Conta confirmada à mão no SQL Editor e tornada admin. Na app: «Criar conta»/«Entrar» não aceitam toques repetidos enquanto esperam; botão «Reenviar email de confirmação»; ao voltar de um link inválido aparece um aviso claro; ao voltar de um link bom aparece «Email confirmado» (no iPhone o link abre no Safari, depois entra-se na app do ecrã principal). Aviso: o email do Supabase grátis só envia poucos emails por hora e não deixa mudar o texto sem servidor de email (SMTP) próprio.

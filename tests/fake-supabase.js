@@ -50,6 +50,8 @@ admin_set_role(d,u,a){if(!isAdmin(d,u))throw 'not allowed';if(!['user','coach'].
 admin_list(d,u){if(!isAdmin(d,u))throw 'not allowed';return d.profiles.filter(p=>p.role!='user').map(p=>({email:emailOf(d,p.user_id),role:p.role,name:p.name,students:d.coach_links.filter(l=>l.coach_id===p.user_id).length}))}};
 window.supabase={createClient(){return{
 auth:{onAuthStateChange(cb){cbs.push(cb);setTimeout(()=>cb('INITIAL_SESSION',sess()),0);return{data:{subscription:{unsubscribe(){}}}}},
+// código do email (verifyOtp): no teste o código certo é sempre 123456
+async verifyOtp({email,token,type}){const d=db(),u=d.users[email];if(!u||String(token)!=='123456')return{data:{},error:{message:'Token has expired or is invalid'}};const s={user:{id:u.id,email}};localStorage.setItem('MOCKSES',JSON.stringify(s));emit(type=='recovery'?'PASSWORD_RECOVERY':'SIGNED_IN',s);if(type=='recovery')emit('SIGNED_IN',s);return{data:{session:s},error:null}},
 async signInWithPassword({email,password}){const d=db();const u=d.users[email];if(!u||u.pw!==password)return{data:{},error:{message:'Invalid login credentials'}};const s={user:{id:u.id,email}};localStorage.setItem('MOCKSES',JSON.stringify(s));emit('SIGNED_IN',s);return{data:{session:s},error:null}},
 async signUp({email,password}){const d=db();if(d.users[email])return{data:{},error:{message:'User already registered'}};d.users[email]={id:'uid-'+email.replace(/\W/g,''),pw:password};put(d);return{data:{session:null,user:{email}},error:null}},
 async signOut(){localStorage.removeItem('MOCKSES');emit('SIGNED_OUT',null);return{error:null}},

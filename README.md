@@ -64,13 +64,15 @@ src/
     19-online-foods    pesquisa online (Open Food Facts, USDA)
     20-cloud           contas e sincronização com a base de dados (Supabase)
     21-food-add        adicionar alimento (recentes, dias anteriores, refeições guardadas), lista de refeições editável
-    22-coach           personal trainer: painel do PT, ligação do aluno, plano, admin
+    22-coach           personal trainer: aba «Alunos» do PT (lista, dia, cargas, plano), «O meu plano» do aluno, admin
     99-main            render R() e arranque
   config.js           ligação à nuvem (URL + chave pública)
   vendor/supabase.js  biblioteca Supabase (offline)
 supabase/schema.sql   tabelas e regras de segurança da base de dados
+supabase/emails/      modelos dos emails automáticos (com código de 6 dígitos) e como os ligar
 tests/                base de dados falsa para testes (npm run test:cloud)
 docs/ESTADO.md        estado do projeto e histórico (atualizado a cada mudança)
+docs/IPHONE-NATIVO.md plano para passar a app nativa no iPhone (TestFlight/App Store)
 scripts/  serve.mjs (dev), build.mjs (src -> www), check.mjs (sintaxe), apk.mjs, test-cloud.mjs, icons.cjs
 ```
 Dados: ficam no aparelho (`localStorage`, chave `appgym1`, com cópia diária) e, com conta, na base de dados Supabase (`app_data` + `app_backups`). Tudo explicado em **[docs/ESTADO.md](docs/ESTADO.md)**: estado do projeto, como ligar a base de dados, garantias e histórico. Os ficheiros `js/` NÃO são módulos ES: a ordem no `index.html` importa.

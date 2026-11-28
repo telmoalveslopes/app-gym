@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **28-11-2026**. Tudo o que está em "Feito" está **terminado, publicado e a funcionar**.
+> Ler isto primeiro. Ponto de situação em **28-11-2026 (fim do dia)**. Tudo o que está em "Feito" está **terminado, publicado e a funcionar**.
 
 ## Como começar
 1. Abrir uma conversa nova com a pasta `C:\App_ginásio`.
@@ -19,6 +19,8 @@
 | Base de dados (Supabase) | projeto `app-gym`, ref. `zcqfceygctyqsjexangc`, Frankfurt, plano grátis: https://supabase.com/dashboard/project/zcqfceygctyqsjexangc (o Telmo entra com o GitHub) |
 | Ligação à base de dados | `src/config.js` (URL e chave pública; NUNCA a `service_role`) |
 | Teste de segurança no servidor | `supabase/test-security.sql` (colar no SQL Editor e correr; as 34 linhas devem dizer "ok"; não grava nada) |
+| Emails automáticos (modelos + guia SMTP) | `supabase/emails/LEIA-ME.md` |
+| Plano app nativa iPhone | `docs/IPHONE-NATIVO.md` |
 | APK Android de teste | `AppGym-debug.apk` (gera-se com `npm run apk`; não vai para o GitHub) |
 
 ## Feito (terminado e publicado)
@@ -42,6 +44,13 @@
   - O PT vê o progresso dos alunos e define metas, rotinas, hábitos, refeições, pesagens e uma nota.
   - O PT só lê os dados do aluno, não os altera.
   - Regras de segurança (RLS) testadas no servidor real: 34 de 34 ok.
+- **PT a sério (28-11, publicado):**
+  - Aba própria «Alunos» para o PT, com quem precisa de atenção primeiro.
+  - Em cada aluno: Progresso, Dia (comida, água, peso, treino com séries, hábitos), Treino (evolução das cargas e histórico) e Plano.
+  - Plano: criar rotinas de raiz com séries e objetivo por exercício, criar refeições, hábitos, metas, nota, copiar de outro aluno.
+  - Aluno: refeições do PT ficam logo nas refeições guardadas, rotinas no Treino (objetivo visível durante o treino), hábitos nos Hábitos, ecrã «O meu plano».
+- **Hábitos (28-11):** animação ao marcar no Hoje (visto salta e o cartão desliza para baixo).
+- **Código de 6 dígitos nos emails (28-11):** a app já aceita o código (confirmar conta e nova password). Os modelos bonitos estão feitos, mas **falta ligar o SMTP e colá-los** (ver abaixo).
 - **Base de dados ligada (27-11):** projeto criado, `schema.sql` corrido, Site URL = `https://telmoalveslopes.github.io/app-gym/`.
 - **Conta do Telmo (28-11):**
   - Criada, confirmada à mão no SQL Editor, perfil `admin`.
@@ -54,10 +63,10 @@
   - "Email confirmado" quando o link funciona.
   - Corrigido o erro "missing email or phone".
 
-## Próximos passos possíveis (nada pendente obrigatório)
-1. **Experimentar o personal trainer com uma segunda conta real.** O Telmo, como admin, já tem painel e código de PT. Também pode dar o estatuto de PT a outra pessoa em Definições → Personal trainer.
-2. **Email próprio (SMTP), se vierem muitos alunos.** O envio grátis do Supabase manda poucos emails por hora e não deixa mudar o texto. Exemplos: Resend ou Brevo (grátis). Com SMTP próprio, o email pode trazer um código para escrever na app, em vez do link (no iPhone o link abre no Safari e não na app do ecrã principal).
-3. Lembretes/notificações de hábitos e treino.
+## Próximos passos
+1. **Telmo: ligar o envio de emails** (Gmail com palavra-passe de app → Supabase SMTP) e colar os 5 modelos. Passo a passo em `supabase/emails/LEIA-ME.md`. A password de app do Gmail nunca vai para o código nem para o Claude.
+2. **Experimentar o PT com uma segunda conta real** no iPhone: a aba «Alunos» aparece na conta do Telmo (admin).
+3. **App nativa no iPhone**: ler `docs/IPHONE-NATIVO.md`. Antes de qualquer coisa paga, fazer a Fase 1: apagar conta dentro da app + política de privacidade (obrigatórios para a Apple) e lembretes por notificação. Decisão do Telmo: pagar os 99 €/ano do Apple Developer.
 4. Chave USDA própria (a atual é pública, com limite de cerca de 30 pesquisas por hora).
 5. Melhorar a ordem dos resultados da pesquisa USDA (aparecem primeiro os processados).
 6. Testar o leitor de código de barras num iPhone real.
@@ -72,6 +81,7 @@
 - Correr no PC: `npm run dev` → http://localhost:5173 (liga-se à base de dados real).
 - `npm run test:cloud` não termina sozinho: serve uma cópia da app com uma base de dados FALSA em http://localhost:5181, e os testes fazem-se no browser.
 - Testar os ecrãs com cliques e texto escritos a sério, não só com chamadas de código. O erro "missing email or phone" só aparecia assim.
-- Antes de publicar: `npm run check`; se mexer em dados: `npm run test:cloud`; subir `VERSION` em `src/sw.js` (agora `appgym-v12`); atualizar `docs/ESTADO.md`.
+- Antes de publicar: `npm run check`; se mexer em dados: `npm run test:cloud` (se a porta 5181 estiver ocupada por outra conversa: `npm run test:cloud -- 5182`); subir `VERSION` em `src/sw.js` (agora `appgym-v13`); atualizar `docs/ESTADO.md`.
+- Na base de dados simulada, o código do email certo é sempre `123456`.
 - O PowerShell 5.1 estraga acentos ao gravar ficheiros: usar as ferramentas de edição ou o Bash, não `Set-Content`.
 - SQL Editor do Supabase: escrever o SQL numa só linha (o Enter aceita a sugestão do editor). Às vezes o painel diz "Unable to reach the server": basta recarregar a página.
