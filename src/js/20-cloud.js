@@ -22,11 +22,11 @@ o.workouts.sort((p,q)=>p.id-q.id);o.W=b.W||a.W||null;o.set={...(a.set||{}),...(b
 const isEmpty=s=>!s.workouts.length&&!Object.keys(s.nlog||{}).length&&!(s.tasks||[]).length&&!Object.keys(s.mood||{}).length&&!s.habits.some(h=>Object.keys(h.done||{}).length);
 // volta do link do email: mostra se confirmou ou se o link já não servia
 function authUrl(){const h=new URLSearchParams((location.hash||'').slice(1)),q=new URLSearchParams(location.search);
-if(h.get('error_code')||q.get('error_code')||h.get('error')||q.get('error')){AMSG=x('e_link');ACONF=1;try{history.replaceState(null,'',location.pathname)}catch(e){}setTimeout(openST,300)}
-else if(h.get('type')=='signup'&&h.get('access_token')){AMSG=x('m_confok');setTimeout(openST,300)}}
+if(h.get('error_code')||q.get('error_code')||h.get('error')||q.get('error')){AMSG=x('e_link');ACONF=1;try{history.replaceState(null,'',location.pathname)}catch(e){}setTimeout(()=>openST('conta'),300)}
+else if(h.get('type')=='signup'&&h.get('access_token')){AMSG=x('m_confok');setTimeout(()=>openST('conta'),300)}}
 async function cloudInit(){if(!CLOUD_ON){drawSY();return}authUrl();
 SB=supabase.createClient(CC.url,CC.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:K+'_auth'}});
-SB.auth.onAuthStateChange((ev,ses)=>{CU=ses?ses.user:null;if(ev=='PASSWORD_RECOVERY'){RECOV=1;openST()}
+SB.auth.onAuthStateChange((ev,ses)=>{CU=ses?ses.user:null;if(ev=='PASSWORD_RECOVERY'){RECOV=1;openST('conta')}
 if((ev=='INITIAL_SESSION'||ev=='SIGNED_IN')&&CU)setTimeout(cloudPull,0);if(ev=='INITIAL_SESSION'&&!CU)setSY('sn');if(ev=='SIGNED_OUT')setSY('sn');if(ST)drawST();R()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden')cloudPush();else if(CU)cloudPull()});
 addEventListener('online',()=>{if(CU)cloudPull()});addEventListener('pagehide',()=>cloudPush())}

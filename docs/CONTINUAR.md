@@ -49,6 +49,7 @@
   - Em cada aluno: Progresso, Dia (comida, água, peso, treino com séries, hábitos), Treino (evolução das cargas e histórico) e Plano.
   - Plano: criar rotinas de raiz com séries e objetivo por exercício, criar refeições, hábitos, metas, nota, copiar de outro aluno.
   - Aluno: refeições do PT ficam logo nas refeições guardadas, rotinas no Treino (objetivo visível durante o treino), hábitos nos Hábitos, ecrã «O meu plano».
+- **Definições em abas, calculadora de TDEE detalhada e aba Evolução no Perfil (28-11, publicado).** Quem já usava a app fica no modo «Simples» até escolher «Detalhado» em Definições → Atividade.
 - **Hábitos (28-11):** animação ao marcar no Hoje (visto salta e o cartão desliza para baixo).
 - **Código de 6 dígitos nos emails (28-11):** a app já aceita o código (confirmar conta e nova password). Os modelos bonitos estão feitos, mas **falta ligar o SMTP e colá-los** (ver abaixo).
 - **Base de dados ligada (27-11):** projeto criado, `schema.sql` corrido, Site URL = `https://telmoalveslopes.github.io/app-gym/`.
@@ -81,7 +82,7 @@
 - Correr no PC: `npm run dev` → http://localhost:5173 (liga-se à base de dados real).
 - `npm run test:cloud` não termina sozinho: serve uma cópia da app com uma base de dados FALSA em http://localhost:5181, e os testes fazem-se no browser.
 - Testar os ecrãs com cliques e texto escritos a sério, não só com chamadas de código. O erro "missing email or phone" só aparecia assim.
-- Antes de publicar: `npm run check`; se mexer em dados: `npm run test:cloud` (se a porta 5181 estiver ocupada por outra conversa: `npm run test:cloud -- 5182`); subir `VERSION` em `src/sw.js` (agora `appgym-v13`); atualizar `docs/ESTADO.md`.
+- Antes de publicar: `npm run check`; se mexer em dados: `npm run test:cloud` (se a porta 5181 estiver ocupada por outra conversa: `npm run test:cloud -- 5182`); subir `VERSION` em `src/sw.js` (agora `appgym-v14`); atualizar `docs/ESTADO.md`.
 - Na base de dados simulada, o código do email certo é sempre `123456`.
 - O PowerShell 5.1 estraga acentos ao gravar ficheiros: usar as ferramentas de edição ou o Bash, não `Set-Content`.
 - SQL Editor do Supabase: escrever o SQL numa só linha (o Enter aceita a sugestão do editor). Às vezes o painel diz "Unable to reach the server": basta recarregar a página.

@@ -203,3 +203,16 @@ nav{gap:0}nav button{min-width:0}
 .cosv{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:5;padding:8px 0}.cosv .btn{box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .otp{margin-top:12px;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--c-pf) 10%,var(--bg));border:1px solid color-mix(in srgb,var(--c-pf) 30%,var(--bd))}
 .otp input{margin-top:8px;text-align:center;font-size:26px;font-weight:700;letter-spacing:.35em;font-variant-numeric:tabular-nums}
+/* definições em separadores e calculadora (10-settings.js, 23-body.js) */
+.stt{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:4px;margin:10px 0 12px;position:sticky;top:0;z-index:5}
+.stt button{border:0;background:none;border-radius:12px;padding:7px 0 6px;font-size:11.5px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
+.stt button span{font-size:18px}.stt button.on{background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac)}
+.stp{display:flex;align-items:center;gap:10px}.stp button{width:38px;height:38px;border-radius:50%;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:20px;padding:0}.stp b{min-width:22px;text-align:center;font-size:20px}
+.mini{flex:1;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}.mini input{padding:9px 8px;text-align:center}
+.stk{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:12px 0 6px;background:var(--bd)}.stk i{display:block;height:100%}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.real{margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--bg)}
+.evg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.evg>div{background:var(--bg);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.evg span.mut{font-size:12px}.evg b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.evg small{font-size:11px;color:var(--mut);font-weight:500}
+.evd{font-size:11.5px;font-weight:700;display:block}.evd.up{color:#2dc58a}.evd.dn{color:#e5534b}
+.kpi .evd{margin-top:2px}

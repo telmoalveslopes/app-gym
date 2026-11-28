@@ -1,10 +1,11 @@
-let PT='res'; // separador do Perfil: res (resumo), tr (treino), hab (hábitos), corpo
+let PT='evo'; // separador do Perfil: res (resumo), tr (treino), hab (hábitos), corpo
 function perfil(){const td=day(),days=P=='w'?wdays():mdays(),el=days.filter(d=>d<=td),n=el.length,H=S.habits.length||1,nm=S.set.name,
 wl=Object.keys(S.wlog).sort(),lw=wl.length?S.wlog[wl[wl.length-1]]:null;
 const rows=S.habits.map(h=>{const done=el.filter(d=>hdone(h,d)).length,ex=h.f!=='w'?n:h.days&&h.days.length?el.filter(d=>h.days.includes(dow(d))).length:Math.max(1,Math.round(h.t*n/7));return{h,done,ex,p:ex?Math.min(100,Math.round(done/ex*100)):0}});
 const seg=`<div class="seg" style="margin:4px 0 10px">${[['w',x('wk')],['m',x('mo')]].map(([k,l])=>`<button class="${P==k?'on':''}" onclick="A.per('${k}')">${l}</button>`).join('')}</div>`;
 let body='';
-if(PT=='res'){const md=mdaysO(CM);
+if(PT=='evo')body=evoView();
+else if(PT=='res'){const md=mdaysO(CM);
 body=`<div class="card"><div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><h2 style="flex:1;margin:0">${x('ca')} · ${new Date(md[0]+'T12:00').toLocaleDateString(LC(),{month:'long',year:'numeric'})}</h2><button class="ibtn s" onclick="A.cm(-1)">‹</button><button class="ibtn s" onclick="A.cm(1)" ${CM<0?'':'disabled style="opacity:.35"'}>›</button></div>
 <div class="cal">${DN().map(d=>`<i style="background:none">${d[0]}</i>`).join('')}${'<i style="background:none"></i>'.repeat(dow(md[0]))}${md.map(d=>`<button class="${S.workouts.some(w=>w.date===d)?'cw':''} ${d<=td&&S.habits.length&&S.habits.every(h=>hdone(h,d))?'ch':''} ${d==CD?'sel':''}" onclick="A.cd('${d}')">${+d.slice(8)}</button>`).join('')}</div>
 <div class="mut" style="margin-top:8px;font-size:12px">■ ${x('wo')} · □ ${x('hb')} 100%</div></div>${dayDet(CD)}`}
@@ -22,4 +23,4 @@ body=`${seg}<div class="hero" style="display:flex;align-items:center;gap:14px">$
 else body=wcard();
 return `<div class="hd"><div class="av" style="background:var(--area)">${nm?esc(nm[0].toUpperCase()):'🙂'}</div><div class="grow"><h1 style="font-size:24px">${nm?esc(nm):x('perfil')}</h1><div class="mut">${x('since')} ${fd(S.since)}/${S.since.slice(0,4)}</div></div><button class="ibtn" onclick="openST()">⚙️</button></div>
 <div class="kpi"><div><b>${S.workouts.length}</b><span class="mut">${x('wo')}</span></div><div><b>${habPct(wdays().filter(d=>d<=td))}%</b><span class="mut">${x('hb')}</span></div><div><b>${lw?uIn('w',lw):'–'}</b><span class="mut">${U.w()}</span></div></div>
-<div class="seg tabs">${[['res',x('pres')],['tr',x('treino')],['hab',x('habitos')],['corpo',x('pbody')]].map(([k,l])=>`<button class="${PT==k?'on':''}" onclick="PT='${k}';R()">${l}</button>`).join('')}</div>${body}`}
+<div class="seg tabs">${[['evo',x('pevo')],['res',x('pres')],['tr',x('treino')],['hab',x('habitos')],['corpo',x('pbody')]].map(([k,l])=>`<button class="${PT==k?'on':''}" onclick="PT='${k}';R()">${l}</button>`).join('')}</div>${body}`}
