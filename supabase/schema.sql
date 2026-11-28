@@ -178,7 +178,7 @@ grant execute on function public.ensure_profile(text), public.join_coach(text), 
 -- Cache partilhada: quando alguém escolhe um alimento do Open Food Facts ou do USDA, ou cria um com rótulo,
 -- ele fica aqui e passa a aparecer na pesquisa de todos. Não tem dados pessoais (só o alimento e quem o criou).
 -- Regras de segurança:
---  * Qualquer pessoa COM CONTA lê. Sem conta (anónimo) não lê nada.
+--  * Com conta lê-se só o que está VERIFICADO (ver abaixo), mais os seus. Sem conta (anónimo) não lê nada.
 --  * Escrever só pela função share_food, que valida tudo (nome, valores, origem) e limita a 3000 alimentos por conta.
 --  * Um alimento só é corrigido por quem o criou; os outros só fazem subir o contador de usos.
 --  * Apagar: quem o criou ou o admin.
@@ -200,43 +200,76 @@ create table if not exists public.foods_shared (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+-- Verificação (acrescentado a 28-11-2026, 2.ª versão): para não aparecerem a todos alimentos com dados errados
+--  * USDA (tabela oficial): visível logo.
+--  * Open Food Facts: visível logo só se as calorias baterem certo com as macros (4P + 4H + 9G, margem de 20 % ou 40 kcal).
+--  * Criados à mão: só o próprio os vê até o admin aprovar (admin_food).
+--  * Reportar erro (report_food): o alimento deixa de aparecer a todos até o admin rever.
+alter table public.foods_shared add column if not exists verified boolean not null default false;
+alter table public.foods_shared add column if not exists reports integer not null default 0;
+alter table public.foods_shared add column if not exists reported_by uuid[] not null default '{}';
 create index if not exists foods_shared_name_n on public.foods_shared (name_n);
 create index if not exists foods_shared_barcode on public.foods_shared (barcode);
 alter table public.foods_shared enable row level security;
 drop policy if exists "foods read" on public.foods_shared;
 drop policy if exists "foods delete" on public.foods_shared;
-create policy "foods read"   on public.foods_shared for select to authenticated using (true);
+create policy "foods read"   on public.foods_shared for select to authenticated using (verified or created_by = auth.uid() or public.is_admin(auth.uid()));
 create policy "foods delete" on public.foods_shared for delete to authenticated using (created_by = auth.uid() or public.is_admin(auth.uid()));
 revoke all on public.foods_shared from anon, authenticated;
 grant select, delete on public.foods_shared to authenticated;
 
+-- as calorias batem certo com as macros?
+create or replace function public.food_kcal_ok(v jsonb) returns boolean language sql immutable as $$
+  select abs((v->>0)::numeric - (4*(v->>1)::numeric + 4*(v->>2)::numeric + 9*(v->>3)::numeric))
+         <= greatest(40, 0.2 * (v->>0)::numeric) $$;
+
 create or replace function public.share_food(p jsonb) returns void
 language plpgsql security definer set search_path = public as $$
-declare v_k text; v_s text := p->>'src'; v_n text := left(trim(p->>'name'), 120); v_v jsonb := p->'v'; v_u numeric; v_c int; begin
+declare v_k text; v_s text := p->>'src'; v_n text := left(trim(p->>'name'), 120); v_v jsonb := p->'v'; v_u numeric; v_c int; v_ok boolean; begin
   if auth.uid() is null then raise exception 'not authenticated'; end if;
   if v_n is null or v_n = '' then raise exception 'bad name'; end if;
   if v_s is null or v_s not in ('off','usda','user') then raise exception 'bad src'; end if;
   if jsonb_typeof(v_v) is distinct from 'array' or jsonb_array_length(v_v) < 5 or jsonb_array_length(v_v) > 120 then raise exception 'bad values'; end if;
   if exists (select 1 from jsonb_array_elements(v_v) e where jsonb_typeof(e) <> 'number' or (e #>> '{}')::numeric < 0 or (e #>> '{}')::numeric > 100000) then raise exception 'bad values'; end if;
-  if (v_v ->> 0)::numeric > 1000 or (v_v ->> 1)::numeric > 100 or (v_v ->> 2)::numeric > 100 or (v_v ->> 3)::numeric > 100 then raise exception 'bad values'; end if;
+  if (v_v ->> 0)::numeric > 1000 or (v_v ->> 1)::numeric > 100 or (v_v ->> 2)::numeric > 100 or (v_v ->> 3)::numeric > 100
+     or (v_v ->> 1)::numeric + (v_v ->> 2)::numeric + (v_v ->> 3)::numeric > 105 then raise exception 'bad values'; end if;
   v_u := least(greatest(coalesce(nullif(regexp_replace(coalesce(p->>'unit',''), '[^0-9.]', '', 'g'), '')::numeric, 100), 1), 2000);
   v_k := case v_s when 'off'  then 'off:'  || regexp_replace(coalesce(p->>'ext',''), '\D', '', 'g')
                   when 'usda' then 'usda:' || regexp_replace(coalesce(p->>'ext',''), '\D', '', 'g')
                   else 'user:' || auth.uid()::text || ':' || public.food_norm(v_n) end;
   if v_k in ('off:','usda:') then raise exception 'bad id'; end if;
+  v_ok := case v_s when 'usda' then true when 'off' then public.food_kcal_ok(v_v) else false end;
   if not exists (select 1 from public.foods_shared where k = v_k) then
     select count(*) into v_c from public.foods_shared where created_by = auth.uid();
     if v_c >= 3000 then raise exception 'too many'; end if;
   end if;
-  insert into public.foods_shared (k, name, name_n, brand, barcode, src, unit, v, created_by)
+  insert into public.foods_shared (k, name, name_n, brand, barcode, src, unit, v, created_by, verified)
   values (v_k, v_n, public.food_norm(v_n), nullif(left(trim(coalesce(p->>'brand','')), 80), ''),
-          nullif(left(regexp_replace(coalesce(p->>'barcode',''), '\D', '', 'g'), 20), ''), v_s, v_u, v_v, auth.uid())
+          nullif(left(regexp_replace(coalesce(p->>'barcode',''), '\D', '', 'g'), 20), ''), v_s, v_u, v_v, auth.uid(), v_ok)
   on conflict (k) do update set uses = public.foods_shared.uses + 1, updated_at = now(),
     name   = case when public.foods_shared.created_by = auth.uid() then excluded.name   else public.foods_shared.name end,
     name_n = case when public.foods_shared.created_by = auth.uid() then excluded.name_n else public.foods_shared.name_n end,
     v      = case when public.foods_shared.created_by = auth.uid() then excluded.v      else public.foods_shared.v end,
     unit   = case when public.foods_shared.created_by = auth.uid() then excluded.unit   else public.foods_shared.unit end,
+    -- se o criador mudar os valores de um alimento criado à mão, volta a precisar de aprovação
+    verified = case when public.foods_shared.created_by = auth.uid() and public.foods_shared.src = 'user' and excluded.v is distinct from public.foods_shared.v then false else public.foods_shared.verified end,
     barcode= coalesce(public.foods_shared.barcode, excluded.barcode);
 end $$;
+
+-- reportar um erro: o alimento sai da pesquisa de todos até o admin rever (uma vez por conta)
+create or replace function public.report_food(p_id bigint) returns void
+language plpgsql security definer set search_path = public as $$ begin
+  if auth.uid() is null then raise exception 'not authenticated'; end if;
+  update public.foods_shared set reports = reports + 1, reported_by = array_append(reported_by, auth.uid()), verified = false
+   where id = p_id and not (auth.uid() = any(reported_by)) and (verified or created_by = auth.uid());
+end $$;
+-- admin: aprovar (p_ok = true) ou esconder (p_ok = false) um alimento; para apagar usa-se delete
+create or replace function public.admin_food(p_id bigint, p_ok boolean) returns void
+language plpgsql security definer set search_path = public as $$ begin
+  if not public.is_admin(auth.uid()) then raise exception 'not allowed'; end if;
+  update public.foods_shared set verified = p_ok, reports = case when p_ok then 0 else reports end, reported_by = case when p_ok then '{}' else reported_by end where id = p_id;
+end $$;
+revoke execute on function public.report_food(bigint), public.admin_food(bigint, boolean), public.food_kcal_ok(jsonb) from public, anon;
+grant execute on function public.report_food(bigint), public.admin_food(bigint, boolean), public.food_kcal_ok(jsonb) to authenticated;
 revoke execute on function public.share_food(jsonb), public.food_norm(text) from public, anon;
 grant execute on function public.share_food(jsonb), public.food_norm(text) to authenticated;

@@ -228,3 +228,4 @@ nav{gap:0}nav button{min-width:0}
 .cal .cdot{position:relative}.cal .cdot::after{content:'';position:absolute;bottom:3px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--c-nut)}
 .lg{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:middle;margin:0 2px 0 6px}.lg.cn-ok{background:#2dc58a}.lg.cn-lo{background:#f2a93b}.lg.cn-hi{background:#e5534b}
 #eh{z-index:52}
+h2 .cnt{margin-left:6px;color:var(--mut);font-weight:600}
