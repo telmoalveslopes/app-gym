@@ -66,7 +66,7 @@
 ## Próximos passos
 1. **Telmo: ligar o envio de emails** (Gmail com palavra-passe de app → Supabase SMTP) e colar os 5 modelos. Passo a passo em `supabase/emails/LEIA-ME.md`. A password de app do Gmail nunca vai para o código nem para o Claude.
 2. **Experimentar o PT com uma segunda conta real** no iPhone: a aba «Alunos» aparece na conta do Telmo (admin).
-3. **App nativa no iPhone**: ler `docs/IPHONE-NATIVO.md`. Antes de qualquer coisa paga, fazer a Fase 1: apagar conta dentro da app + política de privacidade (obrigatórios para a Apple) e lembretes por notificação. Decisão do Telmo: pagar os 99 €/ano do Apple Developer.
+3. **App nativa no iPhone (ADIADO pelo Telmo a 28-11-2026, não começar sem ele pedir)**: tudo guardado em `docs/IPHONE-NATIVO.md`. Antes de qualquer coisa paga, fazer a Fase 1: apagar conta dentro da app + política de privacidade (obrigatórios para a Apple) e lembretes por notificação. Decisão do Telmo: pagar os 99 €/ano do Apple Developer.
 4. Chave USDA própria (a atual é pública, com limite de cerca de 30 pesquisas por hora).
 5. Melhorar a ordem dos resultados da pesquisa USDA (aparecem primeiro os processados).
 6. Testar o leitor de código de barras num iPhone real.

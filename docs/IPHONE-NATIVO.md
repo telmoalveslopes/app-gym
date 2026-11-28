@@ -1,6 +1,6 @@
 # Passar a App Gym a app «a sério» no iPhone
 
-> Estudo de 28-11-2026. Nada disto está feito ainda: é o plano, com o que custa, o que é preciso e por que ordem.
+> Estudo de 28-11-2026. **ADIADO a pedido do Telmo (28-11-2026)**: fica guardado para retomar mais tarde. Nada disto está feito ainda (exceto o código de 6 dígitos nos emails): é o plano, com o que custa, o que é preciso e por que ordem.
 
 ## 1. Onde estamos
 Hoje a App Gym é uma **web app** (PWA): abre-se no Safari e fica no ecrã principal. Já funciona sem rede, guarda os dados no telemóvel e na nuvem, e atualiza-se sozinha a cada publicação.
