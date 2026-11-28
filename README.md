@@ -64,6 +64,7 @@ src/
     19-online-foods    pesquisa online (Open Food Facts, USDA)
     20-cloud           contas e sincronização com a base de dados (Supabase)
     21-food-add        adicionar alimento (recentes, dias anteriores, refeições guardadas), lista de refeições editável
+    24-more            água, recordes, músculos, unilaterais, calendário, guardar/cancelar
     23-body            calculadora de TDEE (Definições → Corpo/Atividade) e aba Evolução do Perfil
     22-coach           personal trainer: aba «Alunos» do PT (lista, dia, cargas, plano), «O meu plano» do aluno, admin
     99-main            render R() e arranque

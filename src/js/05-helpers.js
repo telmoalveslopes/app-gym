@@ -23,9 +23,9 @@ const fOK=(k,v)=>v!==''&&v!=null&&!isNaN(+v)&&(k=='kg'?+v>=0:+v>0),setOK=(t,s)=>
 const pfmt=(ty,s)=>(s.ty&&s.ty!='n'?s.ty.toUpperCase()+' ':'')+FT[ty].map(k=>k=='reps'?s.reps||0:k=='time'?mmss(s.time||0):k=='dist'?uIn(kq(ty,k),s.dist||0)+U[kq(ty,k)]():(ty=='wb'?'+':ty=='ab'?'−':'')+uIn('w',s.kg||0)+U.w()).join('×');
 const lab=(ty,k)=>k=='reps'?'Reps':k=='time'?x('tm'):k=='dist'?U[kq(ty,k)]():(ty=='wb'?'+':ty=='ab'?'−':'')+U.w();
 const prev=n=>{for(let i=S.workouts.length-1;i>=0;i--){const e=S.workouts[i].ex.find(y=>y.name===n);if(e)return e.sets}return[]};
-const vol=w=>w.ex.reduce((a,e)=>{const t=e.t||exInfo(e.name).t;return a+(t=='wr'||t=='wb'?e.sets.reduce((b,s)=>b+(s.ty=='w'?0:(+s.kg||0)*(+s.reps||0)),0):0)},0);
+const vol=w=>w.ex.reduce((a,e)=>{const t=e.t||exInfo(e.name).t;return a+(t=='wr'||t=='wb'?e.sets.reduce((b,s)=>b+(s.ty=='w'?0:(+s.kg||0)*(+s.reps||0)),0)*(e.uni?2:1):0)},0);
 const blank=()=>({reps:'',kg:'',time:'',dist:'',ok:0,ty:'n'});
-const newEx=(n,c,r)=>({name:n,t:exInfo(n).t,rest:r??S.exRest[n]??S.set.rest,sets:Array.from({length:c||1},()=>blank())});
+const newEx=(n,c,r)=>({name:n,t:exInfo(n).t,rest:r??S.exRest[n]??S.set.rest,...(typeof isUni=='function'&&isUni(n)?{uni:1}:{}),sets:Array.from({length:c||1},()=>blank())});
 // supersets: e.lk = ligado ao exercício seguinte. ssStart = início do grupo; ssL = letra do grupo (A, B…) ou ''
 const ssStart=(a,i)=>{while(i>0&&a[i-1].lk)i--;return i};
 const ssL=a=>{const o=[];let g=-1;a.forEach((e,i)=>{const inG=e.lk||(i>0&&a[i-1].lk);if(inG&&!(i>0&&a[i-1].lk))g++;o.push(inG?String.fromCharCode(65+g):'')});return o};

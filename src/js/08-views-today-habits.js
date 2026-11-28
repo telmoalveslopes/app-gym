@@ -3,7 +3,13 @@ function sched(h){return h.f!=='w'?x('dly'):h.days&&h.days.length?x('wkly')+' ·
 // hábitos que contam num dia (o mesmo critério do ecrã Hoje)
 const habsOn=d=>{const T=day();return S.habits.filter(h=>d<=T?due(h,d):(h.f!=='w'||(h.days&&h.days.includes(dow(d)))))};
 // % de hábitos cumpridos numa lista de dias (já passados)
-function habPct(days){let dn=0,ex=0;S.habits.forEach(h=>{dn+=days.filter(d=>hdone(h,d)).length;ex+=h.f!=='w'?days.length:h.days&&h.days.length?days.filter(d=>h.days.includes(dow(d))).length:Math.max(1,Math.round(h.t*days.length/7))});return ex?Math.min(100,Math.round(dn/ex*100)):0}
+// [feitos, esperados] de um hábito numa lista de dias. Hábitos semanais contam por semana e com teto:
+// «3× por semana» feito 4× conta 3/3; na semana atual espera-se o total da semana (1 de 3 = 33 %).
+function habExp(h,days){const T=day();if(h.f!=='w'){const v=days.filter(d=>d<=T);return[v.filter(d=>hdone(h,d)).length,v.length]}
+const wk={};days.filter(d=>d<=T).forEach(d=>{const k=wdays(d)[0];(wk[k]=wk[k]||[]).push(d)});let dn=0,ex=0;
+Object.values(wk).forEach(ws=>{const cur=wdays(ws[0]).includes(T),fx=h.days&&h.days.length,e=fx?ws.filter(d=>h.days.includes(dow(d))).length:cur||ws.length>=7?(+h.t||1):Math.max(1,Math.round((+h.t||1)*ws.length/7));
+if(!e)return;ex+=e;dn+=Math.min(e,ws.filter(d=>hdone(h,d)).length)});return[dn,ex]}
+function habPct(days){let dn=0,ex=0;S.habits.forEach(h=>{const [a,b]=habExp(h,days);dn+=a;ex+=b});return ex?Math.min(100,Math.round(dn/ex*100)):0}
 function hsub(h,d){return h.auto?x('auto'):h.aw?`💧 ${uIn('v',wml(d))}/${fu('v',wgoal())}`:h.f==='w'?(h.days&&h.days.length?sched(h):`${wk(h,d)}/${h.t} ${x('xw')}`):x('dly')}
 function hrow(h,d,fut){const on=hdone(h,d),s=h.f!=='w'?streak(h):0;
 return `<div class="hc ${on?'dn':''}" data-h="${h.id}"><span class="em">${esc(h.emoji)}</span><div class="grow"><div class="nm">${esc(h.name)}</div><div class="mut">${hsub(h,d)}</div></div>${s>1?`<span class="badge">🔥 ${s}</span>`:''}<button class="ck ${on?'on':''}" ${fut?'disabled style="opacity:.35"':''} onclick="A.tog(${h.id})">${on?'✓':''}</button></div>`}
@@ -26,12 +32,12 @@ ${hs.map(h=>hrow(h,d,fut)).join('')||`<div class="card empty"><span class="em">�
 <div class="sh"><span>${x('treino')}</span><button class="lnk" onclick="A.tab('treino')">${x('stk')} ›</button></div>
 <div class="card">${tr.map(w=>`<div class="row" style="cursor:pointer" onclick="A.wd(${w.id})"><span style="font-size:22px">✅</span><div class="grow"><b>${esc(w.name)}</b><div class="mut">${w.dur} min · ${fvol(vol(w))}</div></div><span class="mut">›</span></div>`).join('')}
 ${isT?(W?`<button class="btn ar full" onclick="A.start()">▶ ${x('cw')}</button>`:`${tr.length?'':`<div class="mut">${x('nw')}</div>`}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${S.routines.map(r=>`<button class="btn alt sm" onclick="A.start(${r.id})">▶ ${esc(r.name)}</button>`).join('')}<button class="btn alt sm" onclick="A.start()">${x('fr')}</button></div>`):tr.length?'':`<div class="mut">${x('nod')}</div>`}</div>
-<div class="sh"><span>${x('tarefas')}${op.length?`<span class="cnt">${op.length}</span>`:''}</span></div>
+${S.set.hTasks!==0?`<div class="sh"><span>${x('tarefas')}${op.length?`<span class="cnt">${op.length}</span>`:''}</span></div>
 <div class="card"><div class="tadd"><input placeholder="${x('tph')}" value="${esc(HT.name)}" oninput="HT.name=this.value" onkeydown="if(event.key=='Enter')A.addT('${d}')"><button class="btn ar" onclick="A.addT('${d}')">＋</button></div>
 ${op.map(k=>tkrow(k,d)).join('')||`<div class="mut" style="margin-top:10px">${x('tnone')}</div>`}
 ${cd.length?`<details class="dt"><summary>✓ ${x('tdone')} (${cd.length})</summary>${cd.map(k=>tkrow(k,d)).join('')}</details>`:''}
 ${up.length?`<details class="dt"><summary>📅 ${x('up')} (${up.length})</summary>${up.map(k=>tkrow(k,d)).join('')}</details>`:''}</div>
-<div class="card"><h2>${x('mood')}</h2><div class="moods">${mm.map((e,i)=>`<button class="${S.mood[d]===i+1?'on':''}" onclick="A.mood(${i+1})">${e}</button>`).join('')}</div></div>`}
+`:''}${S.set.hMood!==0?`<div class="card"><h2>${x('mood')}</h2><div class="moods">${mm.map((e,i)=>`<button class="${S.mood[d]===i+1?'on':''}" onclick="A.mood(${i+1})">${e}</button>`).join('')}</div></div>`:''}`}
 
 function habitos(){const T=day(),wd=wdays().filter(d=>d<=T),pc=habPct(wd),open=HF.open||HF.id,ed=HF.id,eh=ed&&S.habits.find(y=>y.id==ed);
 const form=`<div class="card" id="hform"><h2>${ed?x('edh'):x('nh')}</h2><div style="display:flex;gap:8px"><input placeholder="😀" value="${esc(HF.emoji)}" oninput="HF.emoji=this.value" style="width:64px;text-align:center"><input placeholder="${x('hph')}" value="${esc(HF.name)}" oninput="HF.name=this.value" style="text-align:left"></div>
@@ -40,7 +46,7 @@ ${HF.f=='w'?`<div style="display:flex;align-items:center;gap:8px;margin-top:10px
 <button class="btn ar full" onclick="A.addH()">${ed?x('sv'):x('add')}</button><button class="btn alt full" onclick="A.ch()">${x('cn')}</button>${eh&&!eh.auto?`<button class="btn red full" onclick="A.delH(${ed})">${x('dlh')}</button>`:''}</div>`;
 return `<div class="hd"><div class="grow"><h1>${x('habitos')}</h1><div class="mut">${pc}% ${x('wpct')}</div></div>${open?'':`<button class="ibtn ar" onclick="A.nh()">＋</button>`}</div>
 ${open?form:''}
-${S.habits.map(h=>{const s=h.f!=='w'?streak(h):0;return `<div class="card"><div style="display:flex;align-items:center;gap:12px"><span class="em" style="font-size:26px">${esc(h.emoji)}</span><div class="grow"><b style="font-size:17px">${esc(h.name)}</b><div class="mut">${sched(h)}${h.auto?' · '+x('auto'):''}${h.ch?' · 🧑‍🏫 PT':''}</div></div>${s?`<span class="badge">🔥 ${s}</span>`:''}<button class="ibtn s" onclick="A.eh(${h.id})">✏️</button></div>
+${S.habits.map(h=>{const s=h.f!=='w'?streak(h):0;return `<div class="card"><div style="display:flex;align-items:center;gap:12px"><span class="em" style="font-size:26px">${esc(h.emoji)}</span><div class="grow"><b style="font-size:17px">${esc(h.name)}</b><div class="mut">${sched(h)}${h.f=='w'?` · <b style="color:${habExp(h,wdays())[0]>=habExp(h,wdays())[1]?'#2dc58a':'var(--tx)'}">${habExp(h,wdays())[0]}/${habExp(h,wdays())[1]} ${x('thisw')}</b>`:''}${h.auto?' · '+x('auto'):''}${h.ch?' · 🧑‍🏫 PT':''}</div></div>${s?`<span class="badge">🔥 ${s}</span>`:''}<button class="ibtn s" onclick="A.eh(${h.id})">✏️</button></div>
 <div class="dots7">${[6,5,4,3,2,1,0].map(i=>{const d=back(i);return `<button class="${hdone(h,d)?'on':''} ${i==0?'td':''}" onclick="A.tog(${h.id},'${d}')"><span>${i==0?x('hoje'):DN()[dow(d)].slice(0,3)}</span><i></i></button>`}).join('')}</div></div>`}).join('')||`<div class="card empty"><span class="em">🌱</span>${x('hnone')}</div>`}
 ${S.habits.length?`<div class="mut" style="text-align:center;margin-top:6px">${x('dsb')}</div>`:''}`}
 // ===== Animação ao marcar um hábito no Hoje =====
