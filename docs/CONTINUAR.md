@@ -50,6 +50,7 @@
   - Plano: criar rotinas de raiz com séries e objetivo por exercício, criar refeições, hábitos, metas, nota, copiar de outro aluno.
   - Aluno: refeições do PT ficam logo nas refeições guardadas, rotinas no Treino (objetivo visível durante o treino), hábitos nos Hábitos, ecrã «O meu plano».
 - **Definições em abas, calculadora de TDEE detalhada e aba Evolução no Perfil (28-11, publicado).** Quem já usava a app fica no modo «Simples» até escolher «Detalhado» em Definições → Atividade.
+- **Pesquisa USDA melhorada (28-11, publicado):** escreve-se em português, alimentos simples primeiro, nomes em português.
 - **Hábitos (28-11):** animação ao marcar no Hoje (visto salta e o cartão desliza para baixo).
 - **Código de 6 dígitos nos emails (28-11):** a app já aceita o código (confirmar conta e nova password). Os modelos bonitos estão feitos, mas **falta ligar o SMTP e colá-los** (ver abaixo).
 - **Base de dados ligada (27-11):** projeto criado, `schema.sql` corrido, Site URL = `https://telmoalveslopes.github.io/app-gym/`.
@@ -68,9 +69,8 @@
 1. **Telmo: ligar o envio de emails** (Gmail com palavra-passe de app → Supabase SMTP) e colar os 5 modelos. Passo a passo em `supabase/emails/LEIA-ME.md`. A password de app do Gmail nunca vai para o código nem para o Claude.
 2. **Experimentar o PT com uma segunda conta real** no iPhone: a aba «Alunos» aparece na conta do Telmo (admin).
 3. **App nativa no iPhone (ADIADO pelo Telmo a 28-11-2026, não começar sem ele pedir)**: tudo guardado em `docs/IPHONE-NATIVO.md`. Antes de qualquer coisa paga, fazer a Fase 1: apagar conta dentro da app + política de privacidade (obrigatórios para a Apple) e lembretes por notificação. Decisão do Telmo: pagar os 99 €/ano do Apple Developer.
-4. Chave USDA própria (a atual é pública, com limite de cerca de 30 pesquisas por hora).
-5. Melhorar a ordem dos resultados da pesquisa USDA (aparecem primeiro os processados).
-6. Testar o leitor de código de barras num iPhone real.
+4. Chave USDA própria (opcional): pedir grátis em https://fdc.nal.usda.gov/api-key-signup (só precisa de email) e dar ao Claude, que a põe em `src/config.js` como `usda`. Passa de cerca de 30 para 1000 pesquisas por hora. Esta chave pode ficar no código público (não é como a `service_role`).
+5. Testar o leitor de código de barras num iPhone real.
 
 ## Se um aluno não conseguir confirmar a conta
 1. Pedir-lhe que carregue em "Reenviar email de confirmação" e abra só o email mais recente.
@@ -82,7 +82,7 @@
 - Correr no PC: `npm run dev` → http://localhost:5173 (liga-se à base de dados real).
 - `npm run test:cloud` não termina sozinho: serve uma cópia da app com uma base de dados FALSA em http://localhost:5181, e os testes fazem-se no browser.
 - Testar os ecrãs com cliques e texto escritos a sério, não só com chamadas de código. O erro "missing email or phone" só aparecia assim.
-- Antes de publicar: `npm run check`; se mexer em dados: `npm run test:cloud` (se a porta 5181 estiver ocupada por outra conversa: `npm run test:cloud -- 5182`); subir `VERSION` em `src/sw.js` (agora `appgym-v14`); atualizar `docs/ESTADO.md`.
+- Antes de publicar: `npm run check`; se mexer em dados: `npm run test:cloud` (se a porta 5181 estiver ocupada por outra conversa: `npm run test:cloud -- 5182`); subir `VERSION` em `src/sw.js` (agora `appgym-v15`); atualizar `docs/ESTADO.md`.
 - Na base de dados simulada, o código do email certo é sempre `123456`.
 - O PowerShell 5.1 estraga acentos ao gravar ficheiros: usar as ferramentas de edição ou o Bash, não `Set-Content`.
 - SQL Editor do Supabase: escrever o SQL numa só linha (o Enter aceita a sugestão do editor). Às vezes o painel diz "Unable to reach the server": basta recarregar a página.
