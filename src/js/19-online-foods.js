@@ -27,7 +27,7 @@ if(i===0){if(seen.k&&k!='208')return;if(k=='208')seen.k=1}v[i]=Math.round(z.valu
 v[44]=(seen['506']||0)+(seen['507']||0);v[45]=(seen['508']||0)+(seen['509']||0);v[30]=(seen['851']||0)+(seen['629']||0)+(seen['621']||0)+(seen['631']||0);v[31]=seen['675']||seen['618']||0;if(!v[57])v[57]=v[31];
 if(!v[0])v[0]=Math.round(4*v[1]+4*v[2]+9*v[3]);let n=usdaPT(f.description)+' (USDA)';if(fInfo(n))n+=' '+f.fdcId;return{n,c:'★',u:100,v,src:'USDA',fdc:f.fdcId}}
 async function onlPick(i){const r=OS.res[i];if(!r)return;let f=null;
-if(OS.src=='usda'){const ex=S.cfoods.find(c=>c.src=='USDA'&&(c.fdc==r.id||c.n.startsWith(r.n+' (USDA)')||(r.pt&&c.n.startsWith(r.pt+' (USDA)'))));f=ex||usdaFood(r.raw);if(!ex)S.cfoods.push(f)}
+if(OS.src=='usda'){const ex=S.cfoods.find(c=>c.src=='USDA'&&(c.fdc==r.id||c.n.startsWith(r.n+' (USDA)')||(r.pt&&c.n.startsWith(r.pt+' (USDA)'))));f=ex||usdaFood(r.raw);if(!ex)S.cfoods.push(f);if(typeof shareFood=='function')shareFood(f,'usda',r.id)}
 else{const known=S.barcodes[r.id];if(known&&fInfo(known))f=fInfo(known);else{OS.st='load';drawOR();try{const j=await (await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(r.id)+'.json?fields=product_name,brands,nutriments,serving_quantity')).json();
-if(!j||j.status!=1)throw 0;f=offFood(j.product,r.id);f.src='Open Food Facts';S.cfoods.push(f);S.barcodes[r.id]=f.n}catch(e){OS.st='err';drawOR();return}}}
+if(!j||j.status!=1)throw 0;f=offFood(j.product,r.id);f.src='Open Food Facts';S.cfoods.push(f);S.barcodes[r.id]=f.n;if(typeof shareFood=='function')shareFood({...f,brand:j.product.brands||''},'off',r.id,r.id)}catch(e){OS.st='err';drawOR();return}}}
 save();OS.st='ok';FS.sel=f.n;FS.g=f.u||100;drawFD()}

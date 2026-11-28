@@ -172,3 +172,71 @@ revoke execute on function public.ensure_profile(text), public.join_coach(text),
   public.admin_set_role(text, text), public.admin_list(), public.is_coach(uuid), public.is_admin(uuid), public.coaches_student(uuid, uuid) from public, anon;
 grant execute on function public.ensure_profile(text), public.join_coach(text), public.my_students(), public.my_coaches(),
   public.admin_set_role(text, text), public.admin_list(), public.is_coach(uuid), public.is_admin(uuid), public.coaches_student(uuid, uuid) to authenticated;
+
+-- =====================================================================
+-- Alimentos da comunidade (acrescentado a 28-11-2026)
+-- Cache partilhada: quando alguém escolhe um alimento do Open Food Facts ou do USDA, ou cria um com rótulo,
+-- ele fica aqui e passa a aparecer na pesquisa de todos. Não tem dados pessoais (só o alimento e quem o criou).
+-- Regras de segurança:
+--  * Qualquer pessoa COM CONTA lê. Sem conta (anónimo) não lê nada.
+--  * Escrever só pela função share_food, que valida tudo (nome, valores, origem) e limita a 3000 alimentos por conta.
+--  * Um alimento só é corrigido por quem o criou; os outros só fazem subir o contador de usos.
+--  * Apagar: quem o criou ou o admin.
+-- =====================================================================
+create or replace function public.food_norm(t text) returns text language sql immutable as $$
+  select trim(regexp_replace(translate(lower(coalesce(t,'')), 'áàâãäéèêëíìîïóòôõöúùûüçñ', 'aaaaaeeeeiiiiooooouuuucn'), '\s+', ' ', 'g')) $$;
+create table if not exists public.foods_shared (
+  id         bigint generated always as identity primary key,
+  k          text not null unique,          -- off:<código> | usda:<número> | user:<conta>:<nome>
+  name       text not null check (char_length(name) between 1 and 120),
+  name_n     text not null,                 -- nome em minúsculas e sem acentos (pesquisa)
+  brand      text,
+  barcode    text,
+  src        text not null check (src in ('off','usda','user')),
+  unit       numeric not null default 100,  -- porção sugerida (g)
+  v          jsonb not null,                -- valores por 100 g, na ordem da app (kcal, proteína, hidratos, gordura, fibra, …)
+  uses       integer not null default 1,
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists foods_shared_name_n on public.foods_shared (name_n);
+create index if not exists foods_shared_barcode on public.foods_shared (barcode);
+alter table public.foods_shared enable row level security;
+drop policy if exists "foods read" on public.foods_shared;
+drop policy if exists "foods delete" on public.foods_shared;
+create policy "foods read"   on public.foods_shared for select to authenticated using (true);
+create policy "foods delete" on public.foods_shared for delete to authenticated using (created_by = auth.uid() or public.is_admin(auth.uid()));
+revoke all on public.foods_shared from anon, authenticated;
+grant select, delete on public.foods_shared to authenticated;
+
+create or replace function public.share_food(p jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+declare v_k text; v_s text := p->>'src'; v_n text := left(trim(p->>'name'), 120); v_v jsonb := p->'v'; v_u numeric; v_c int; begin
+  if auth.uid() is null then raise exception 'not authenticated'; end if;
+  if v_n is null or v_n = '' then raise exception 'bad name'; end if;
+  if v_s is null or v_s not in ('off','usda','user') then raise exception 'bad src'; end if;
+  if jsonb_typeof(v_v) is distinct from 'array' or jsonb_array_length(v_v) < 5 or jsonb_array_length(v_v) > 120 then raise exception 'bad values'; end if;
+  if exists (select 1 from jsonb_array_elements(v_v) e where jsonb_typeof(e) <> 'number' or (e #>> '{}')::numeric < 0 or (e #>> '{}')::numeric > 100000) then raise exception 'bad values'; end if;
+  if (v_v ->> 0)::numeric > 1000 or (v_v ->> 1)::numeric > 100 or (v_v ->> 2)::numeric > 100 or (v_v ->> 3)::numeric > 100 then raise exception 'bad values'; end if;
+  v_u := least(greatest(coalesce(nullif(regexp_replace(coalesce(p->>'unit',''), '[^0-9.]', '', 'g'), '')::numeric, 100), 1), 2000);
+  v_k := case v_s when 'off'  then 'off:'  || regexp_replace(coalesce(p->>'ext',''), '\D', '', 'g')
+                  when 'usda' then 'usda:' || regexp_replace(coalesce(p->>'ext',''), '\D', '', 'g')
+                  else 'user:' || auth.uid()::text || ':' || public.food_norm(v_n) end;
+  if v_k in ('off:','usda:') then raise exception 'bad id'; end if;
+  if not exists (select 1 from public.foods_shared where k = v_k) then
+    select count(*) into v_c from public.foods_shared where created_by = auth.uid();
+    if v_c >= 3000 then raise exception 'too many'; end if;
+  end if;
+  insert into public.foods_shared (k, name, name_n, brand, barcode, src, unit, v, created_by)
+  values (v_k, v_n, public.food_norm(v_n), nullif(left(trim(coalesce(p->>'brand','')), 80), ''),
+          nullif(left(regexp_replace(coalesce(p->>'barcode',''), '\D', '', 'g'), 20), ''), v_s, v_u, v_v, auth.uid())
+  on conflict (k) do update set uses = public.foods_shared.uses + 1, updated_at = now(),
+    name   = case when public.foods_shared.created_by = auth.uid() then excluded.name   else public.foods_shared.name end,
+    name_n = case when public.foods_shared.created_by = auth.uid() then excluded.name_n else public.foods_shared.name_n end,
+    v      = case when public.foods_shared.created_by = auth.uid() then excluded.v      else public.foods_shared.v end,
+    unit   = case when public.foods_shared.created_by = auth.uid() then excluded.unit   else public.foods_shared.unit end,
+    barcode= coalesce(public.foods_shared.barcode, excluded.barcode);
+end $$;
+revoke execute on function public.share_food(jsonb), public.food_norm(text) from public, anon;
+grant execute on function public.share_food(jsonb), public.food_norm(text) to authenticated;

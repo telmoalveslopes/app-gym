@@ -19,7 +19,7 @@ if(srch){const q=$('#fq');q.value=s.q;listFD();if(s.foc){s.foc=0;q.focus()}}if(s
 function fdBack(){FS.q='';FS.c='';if(FS.pick)FS.pick=0;FS.v='home';drawFD()}
 function listFD(){const q=norm(FS.q),all=[...S.cfoods.map(f=>({...f,c:'★'})),...FOODS].filter(f=>(!FS.c||f.c===FS.c)&&norm(f.n+' '+xn(f.n)).includes(q)).sort((a,b)=>xn(a.n).localeCompare(xn(b.n),L));
 const rw=f=>`<div class="row" data-n="${esc(f.n)}" onclick="FS.sel=this.dataset.n;FS.g=fInfo(FS.sel).u||100;drawFD()"><div class="grow">${f.c=='★'?'★ ':''}${esc(xn(f.n))}<div class="mut">${f.c=='★'?'':cat(f.c)+' · '}${f.u} g</div></div><span class="mut">${f.v[0]} kcal/100g</span></div>`;
-$('#fl').innerHTML=((FS.q||'').trim().length>=3?onlCard():'')+all.map(rw).join('')}
+$('#fl').innerHTML=`<div id="fsh">${typeof shCard=='function'?shCard():''}</div>`+((FS.q||'').trim().length>=3?onlCard():'')+all.map(rw).join('');if(typeof shSearch=='function')shSearch(FS.q)}
 
 // dias anteriores com esta refeição (sem repetir combinações iguais)
 const fsig=l=>l.map(e=>e.n+'@'+e.g).sort().join('|');

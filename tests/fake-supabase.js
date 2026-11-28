@@ -5,7 +5,7 @@
 //  coach_plans: o PT escreve para alunos ligados; o aluno só lê.
 // MOCK.setRole('email','coach'|'admin'|'user') faz o papel do SQL Editor do Supabase.
 (function(){
-const db=()=>{const d=JSON.parse(localStorage.getItem('MOCKDB')||'{"app_data":[],"app_backups":[],"users":{}}');['profiles','coach_links','coach_plans'].forEach(k=>d[k]=d[k]||[]);return d},put=d=>localStorage.setItem('MOCKDB',JSON.stringify(d));
+const db=()=>{const d=JSON.parse(localStorage.getItem('MOCKDB')||'{"app_data":[],"app_backups":[],"users":{}}');['profiles','coach_links','coach_plans','foods_shared'].forEach(k=>d[k]=d[k]||[]);return d},put=d=>localStorage.setItem('MOCKDB',JSON.stringify(d));
 const sess=()=>JSON.parse(localStorage.getItem('MOCKSES')||'null');let cbs=[];const emit=(ev,s)=>cbs.forEach(c=>c(ev,s));
 const R=(data,error)=>Promise.resolve(error?{data:null,error:{message:error}}:{data,error:null});
 const isCoach=(d,u)=>d.profiles.some(p=>p.user_id===u&&(p.role=='coach'||p.role=='admin')),isAdmin=(d,u)=>d.profiles.some(p=>p.user_id===u&&p.role=='admin');
@@ -14,16 +14,17 @@ const emailOf=(d,id)=>Object.keys(d.users).find(e=>d.users[e].id===id);
 // quem pode ver cada linha
 const canSee={app_data:(d,u,r)=>r.user_id===u||linked(d,u,r.user_id),app_backups:(d,u,r)=>r.user_id===u,
 profiles:(d,u,r)=>r.user_id===u||d.coach_links.some(l=>(l.coach_id===u&&l.student_id===r.user_id)||(l.student_id===u&&l.coach_id===r.user_id)),
-coach_links:(d,u,r)=>r.coach_id===u||r.student_id===u,coach_plans:(d,u,r)=>r.coach_id===u||r.student_id===u};
+coach_links:(d,u,r)=>r.coach_id===u||r.student_id===u,coach_plans:(d,u,r)=>r.coach_id===u||r.student_id===u,foods_shared:()=>true};
 const keyOf={app_data:r=>r.user_id,app_backups:r=>r.user_id+'|'+r.day,coach_plans:r=>r.coach_id+'|'+r.student_id};
 window.MOCK={fail:false,calls:[],setRole(email,role){const d=db(),u=d.users[email];if(!u)throw 'no user';const p=d.profiles.find(z=>z.user_id===u.id);if(p)p.role=role;else d.profiles.push({user_id:u.id,role,name:null,coach_code:null});put(d)}};
 function q(t){const st={t,f:[],inf:[],op:'select',row:null,one:0,maybe:0};const api={
-select(){return api},eq(k,v){st.f.push([k,v]);return api},in(k,v){st.inf.push([k,v]);return api},order(){return api},limit(){return api},
+select(){return api},eq(k,v){st.f.push([k,v]);return api},ilike(k,v){st.il=[k,String(v).toLowerCase()];return api},order(k,o){st.ord=[k,o&&o.ascending===false?-1:1];return api},limit(n){st.lim=n;return api},in(k,v){st.inf.push([k,v]);return api},
 maybeSingle(){st.maybe=1;return api},single(){st.one=1;return api},
 upsert(r){st.op='upsert';st.row=r;return api},delete(){st.op='delete';return api},
 then(res,rej){MOCK.calls.push(st.op+':'+t);if(MOCK.fail)return R(null,'network').then(res,rej);
 const d=db(),s=sess();if(!s)return R(null,'not authenticated').then(res,rej);const u=s.user.id;d[t]=d[t]||[];const rows=d[t];
-const match=x=>st.f.every(([k,v])=>x[k]===v)&&st.inf.every(([k,v])=>v.includes(x[k]));
+const ilk=(x,[k,p])=>{const v=String(x[k]||'').toLowerCase(),parts=p.split('%');let i=0;return parts.every((z,j)=>{if(!z)return true;const at=v.indexOf(z,i);if(at<0||(j==0&&at!==0)||(j==parts.length-1&&at+z.length!==v.length&&parts.length>1))return false;i=at+z.length;return true})}; // ilike simples: '%' = qualquer coisa
+const match=x=>st.f.every(([k,v])=>x[k]===v)&&st.inf.every(([k,v])=>v.includes(x[k]))&&(!st.il||ilk(x,st.il));
 if(st.op=='upsert'){const r={...st.row};
  const ok=t=='app_data'||t=='app_backups'?r.user_id===u:t=='coach_plans'?r.coach_id===u&&linked(d,u,r.student_id):false;
  if(!ok)return R(null,'new row violates row-level security policy').then(res,rej);
@@ -31,14 +32,21 @@ if(st.op=='upsert'){const r={...st.row};
  if(t=='coach_plans')r.updated_at=r.updated_at||new Date().toISOString();
  const k=keyOf[t](r),i=rows.findIndex(x=>keyOf[t](x)===k);if(i>=0)rows[i]={...rows[i],...r};else rows.push(r);put(d);
  return R(st.one?r:[r]).then(res,rej)}
-if(st.op=='delete'){if(t!='coach_links'&&t!='coach_plans')return R(null,'permission denied').then(res,rej);
- const del=rows.filter(x=>match(x)&&(t=='coach_links'?canSee.coach_links(d,u,x):x.coach_id===u));d[t]=rows.filter(x=>!del.includes(x));put(d);return R(del).then(res,rej)}
-const out=rows.filter(x=>match(x)&&canSee[t](d,u,x));
+if(st.op=='delete'){if(t!='coach_links'&&t!='coach_plans'&&t!='foods_shared')return R(null,'permission denied').then(res,rej);
+ const del=rows.filter(x=>match(x)&&(t=='coach_links'?canSee.coach_links(d,u,x):t=='foods_shared'?x.created_by===u||isAdmin(d,u):x.coach_id===u));d[t]=rows.filter(x=>!del.includes(x));put(d);return R(del).then(res,rej)}
+let out=rows.filter(x=>match(x)&&canSee[t](d,u,x));if(st.ord){const [k,o]=st.ord;out=out.slice().sort((a,b)=>(a[k]>b[k]?1:a[k]<b[k]?-1:0)*o)}if(st.lim)out=out.slice(0,st.lim);
 if(st.maybe)return R(out[0]||null).then(res,rej);
 if(st.one)return (out[0]?R(out[0]):R(null,'no rows')).then(res,rej);
 return R(out).then(res,rej)}};return api}
 // funções do servidor (as mesmas de supabase/schema.sql)
+const fnorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
 const RPC={
+share_food(d,u,a){const p=a.p||{},n=String(p.name||'').trim().slice(0,120),v=p.v,s=p.src;if(!n)throw 'bad name';if(!['off','usda','user'].includes(s))throw 'bad src';
+ if(!Array.isArray(v)||v.length<5||v.length>120||v.some(z=>typeof z!='number'||z<0||z>100000)||v[0]>1000||v[1]>100||v[2]>100||v[3]>100)throw 'bad values';
+ const ext=String(p.ext||'').replace(/\D/g,''),k=s=='user'?'user:'+u+':'+fnorm(n):s+':'+ext;if(s!='user'&&!ext)throw 'bad id';
+ const ex=d.foods_shared.find(z=>z.k===k);if(ex){ex.uses++;if(ex.created_by===u){ex.name=n;ex.name_n=fnorm(n);ex.v=v}if(!ex.barcode&&p.barcode)ex.barcode=String(p.barcode).replace(/\D/g,'')}
+ else{if(d.foods_shared.filter(z=>z.created_by===u).length>=3000)throw 'too many';d.foods_shared.push({id:d.foods_shared.length+1,k,name:n,name_n:fnorm(n),brand:p.brand||null,barcode:String(p.barcode||'').replace(/\D/g,'')||null,src:s,unit:Math.min(2000,Math.max(1,+p.unit||100)),v,uses:1,created_by:u})}
+ put(d);return null},
 ensure_profile(d,u,a){let p=d.profiles.find(z=>z.user_id===u);if(!p){p={user_id:u,role:'user',name:null,coach_code:null};d.profiles.push(p)}const n=(a.p_name||'').trim().slice(0,60);if(n)p.name=n;
  if((p.role=='coach'||p.role=='admin')&&!p.coach_code)p.coach_code=Math.random().toString(16).slice(2,10).toUpperCase().padEnd(8,'0');return p},
 join_coach(d,u,a){const c=d.profiles.find(p=>p.coach_code===String(a.p_code||'').trim().toUpperCase()&&(p.role=='coach'||p.role=='admin'));if(!c)throw 'invalid code';if(c.user_id===u)throw 'own code';

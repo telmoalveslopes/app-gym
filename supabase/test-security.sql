@@ -1,7 +1,7 @@
 -- Teste das regras de segurança (RLS) na base de dados REAL, sem criar contas a sério.
 -- Cria utilizadores falsos, faz-se passar por cada um (admin, PT, aluno, intruso, anónimo) e tenta o que deve
 -- ser permitido e o que deve ser bloqueado. No fim desfaz TUDO (nada fica gravado). Correr no SQL Editor.
--- Cada linha do resultado deve dizer "ok".
+-- Cada linha do resultado deve dizer "ok" (43 linhas desde 28-11-2026).
 create temp table if not exists t_out (n int, result text);
 truncate t_out;
 do $$
@@ -66,10 +66,27 @@ begin
     delete from public.coach_links where student_id = s; get diagnostics n = row_count; o := o || '31 aluno termina a ligação: ' || case when n = 1 then 'ok' else 'FALHOU' end || '|';
     perform set_config('request.jwt.claims', json_build_object('sub', p, 'role', 'authenticated')::text, true);
     select count(*) into n from public.app_data where user_id = s; o := o || '32 PT perde o acesso: ' || case when n = 0 then 'ok' else 'FALHOU' end || '|';
+    -- alimentos da comunidade (28-11-2026)
+    perform set_config('request.jwt.claims', json_build_object('sub', s, 'role', 'authenticated')::text, true);
+    perform public.share_food('{"src":"off","ext":"5600000000001","name":"Teste iogurte","unit":125,"v":[60,4,7,1.5,0]}'::jsonb);
+    select count(*) into n from public.foods_shared where k = 'off:5600000000001'; o := o || '35 aluno partilha alimento: ' || case when n = 1 then 'ok' else 'FALHOU' end || '|';
+    perform set_config('request.jwt.claims', json_build_object('sub', x, 'role', 'authenticated')::text, true);
+    select count(*) into n from public.foods_shared where k = 'off:5600000000001'; o := o || '36 outra conta lê o alimento: ' || case when n = 1 then 'ok' else 'FALHOU' end || '|';
+    perform public.share_food('{"src":"off","ext":"5600000000001","name":"NOME ESTRAGADO","v":[999,0,0,0,0]}'::jsonb);
+    select count(*) into n from public.foods_shared where k = 'off:5600000000001' and name = 'Teste iogurte' and uses = 2 and (v->>0)::numeric = 60;
+    o := o || '37 outra conta não estraga o alimento (só conta o uso): ' || case when n = 1 then 'ok' else 'FALHOU' end || '|';
+    begin insert into public.foods_shared (k, name, name_n, src, v) values ('off:1', 'x', 'x', 'off', '[1,1,1,1,1]'); o := o || '38 escreve direto na tabela: FALHOU|'; exception when others then o := o || '38 não escreve direto na tabela: ok|'; end;
+    delete from public.foods_shared where k = 'off:5600000000001'; get diagnostics n = row_count; o := o || '39 outra conta não apaga: ' || case when n = 0 then 'ok' else 'FALHOU' end || '|';
+    begin perform public.share_food('{"src":"user","name":"Mau","v":[5000,0,0,0,0]}'::jsonb); o := o || '40 valores impossíveis: FALHOU|'; exception when others then o := o || '40 valores impossíveis recusados: ok|'; end;
+    perform set_config('request.jwt.claims', json_build_object('sub', s, 'role', 'authenticated')::text, true);
+    delete from public.foods_shared where k = 'off:5600000000001'; get diagnostics n = row_count; o := o || '41 quem criou apaga: ' || case when n = 1 then 'ok' else 'FALHOU' end || '|';
+    perform public.share_food('{"src":"usda","ext":"123","name":"Teste arroz","v":[130,2.7,28,0.3,0.4]}'::jsonb);
     -- sem sessão (anon)
     perform set_config('role', 'anon', true); perform set_config('request.jwt.claims', '{"role":"anon"}', true);
     begin select count(*) into n from public.app_data; o := o || '33 anónimo lê app_data: ' || case when n = 0 then 'ok (0 linhas)' else 'FALHOU' end || '|'; exception when others then o := o || '33 anónimo bloqueado: ok|'; end;
     begin perform public.join_coach(code); o := o || '34 anónimo usa funções: FALHOU|'; exception when others then o := o || '34 anónimo não usa funções: ok|'; end;
+    begin select count(*) into n from public.foods_shared; o := o || '42 anónimo lê alimentos: ' || case when n = 0 then 'ok (0 linhas)' else 'FALHOU' end || '|'; exception when others then o := o || '42 anónimo não lê alimentos: ok|'; end;
+    begin perform public.share_food('{"src":"user","name":"Anon","v":[1,1,1,1,1]}'::jsonb); o := o || '43 anónimo partilha: FALHOU|'; exception when others then o := o || '43 anónimo não partilha: ok|'; end;
     raise exception 'FIM_DO_TESTE';
   exception when others then
     if sqlerrm <> 'FIM_DO_TESTE' then o := o || 'ERRO: ' || sqlerrm || '|'; end if;

@@ -1,6 +1,6 @@
 # Base de dados de alimentos: como a ter boa sem meter tudo à mão
 
-> Estudo de 28-11-2026. Nada da parte «a fazer» está feito; a decisão é do Telmo.
+> Estudo de 28-11-2026. **O ponto 1 (alimentos da comunidade) foi feito a 28-11-2026**; falta só correr o `supabase/schema.sql` no Supabase real. Os pontos 2 a 4 continuam por fazer.
 
 ## Hoje
 | Fonte | O quê | Quantos |
