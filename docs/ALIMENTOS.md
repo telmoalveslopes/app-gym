@@ -1,6 +1,6 @@
 # Base de dados de alimentos: como a ter boa sem meter tudo à mão
 
-> Estudo de 28-11-2026. **O ponto 1 (alimentos da comunidade) foi feito a 28-11-2026**; falta só correr o `supabase/schema.sql` no Supabase real. Os pontos 2 a 4 continuam por fazer.
+> Estudo de 28-11-2026. **O ponto 1 (alimentos da comunidade) foi feito e ligado no Supabase real a 28-11-2026** (segurança 43/43 ok). Os pontos 2 a 4 continuam por fazer.
 
 ## Hoje
 | Fonte | O quê | Quantos |

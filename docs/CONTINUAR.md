@@ -18,7 +18,7 @@
 | Base de dados (estrutura) | `supabase/schema.sql` |
 | Base de dados (Supabase) | projeto `app-gym`, ref. `zcqfceygctyqsjexangc`, Frankfurt, plano grátis: https://supabase.com/dashboard/project/zcqfceygctyqsjexangc (o Telmo entra com o GitHub) |
 | Ligação à base de dados | `src/config.js` (URL e chave pública; NUNCA a `service_role`) |
-| Teste de segurança no servidor | `supabase/test-security.sql` (colar no SQL Editor e correr; as 43 linhas devem dizer "ok"; não grava nada) |
+| Teste de segurança no servidor | `supabase/test-security.sql` (colar no SQL Editor e correr; o resumo no fim deve dizer 43 ok e "nenhuma falha"; não grava nada. No editor aparecem avisos de «operações destrutivas» e «tabela sem RLS»: são da tabela temporária do teste; escolher «Run without RLS») |
 | Emails automáticos (modelos + guia SMTP) | `supabase/emails/LEIA-ME.md` |
 | Plano app nativa iPhone | `docs/IPHONE-NATIVO.md` |
 | APK Android de teste | `AppGym-debug.apk` (gera-se com `npm run apk`; não vai para o GitHub) |
@@ -50,7 +50,7 @@
   - Plano: criar rotinas de raiz com séries e objetivo por exercício, criar refeições, hábitos, metas, nota, copiar de outro aluno.
   - Aluno: refeições do PT ficam logo nas refeições guardadas, rotinas no Treino (objetivo visível durante o treino), hábitos nos Hábitos, ecrã «O meu plano».
 - **Definições em abas, calculadora de TDEE detalhada e aba Evolução no Perfil (28-11, publicado).** Quem já usava a app fica no modo «Simples» até escolher «Detalhado» em Definições → Atividade.
-- **Alimentos da comunidade (28-11, publicado, falta o SQL no Supabase real):** cache partilhada de alimentos, pesquisa e código de barras.
+- **Alimentos da comunidade (28-11, publicado e ligado no Supabase real, segurança 43/43 ok):** cache partilhada de alimentos, pesquisa e código de barras.
 - **Lote grande de 28-11 (publicado):** Guardar/Cancelar nas Definições, personalização, água por quantidade, recordes, boneco dos músculos, unilaterais, calendário com filtros, TDEE com estudos e cardio com velocidade/inclinação, correções do aquecimento, da ★ e dos hábitos semanais.
 - **Pesquisa USDA melhorada (28-11, publicado):** escreve-se em português, alimentos simples primeiro, nomes em português.
 - **Hábitos (28-11):** animação ao marcar no Hoje (visto salta e o cartão desliza para baixo).
@@ -71,7 +71,7 @@
 1. **Telmo: ligar o envio de emails** (Gmail com palavra-passe de app → Supabase SMTP) e colar os 5 modelos. Passo a passo em `supabase/emails/LEIA-ME.md`. A password de app do Gmail nunca vai para o código nem para o Claude.
 2. **Experimentar o PT com uma segunda conta real** no iPhone: a aba «Alunos» aparece na conta do Telmo (admin).
 3. **App nativa no iPhone (ADIADO pelo Telmo a 28-11-2026, não começar sem ele pedir)**: tudo guardado em `docs/IPHONE-NATIVO.md`. Antes de qualquer coisa paga, fazer a Fase 1: apagar conta dentro da app + política de privacidade (obrigatórios para a Apple) e lembretes por notificação. Decisão do Telmo: pagar os 99 €/ano do Apple Developer.
-4. **Telmo: ligar os alimentos da comunidade no Supabase real** (a app já está pronta e publicada): SQL Editor → New query → colar o `supabase/schema.sql` inteiro → Run (pode ser corrido de novo sem estragar nada; só acrescenta a tabela `foods_shared` e a função `share_food`). Depois colar o `supabase/test-security.sql` → Run: as 43 linhas devem dizer «ok». Próximos passos da base de alimentos em `docs/ALIMENTOS.md` (tabela do INSA só depois de confirmar as condições de uso).
+4. **Base de alimentos**: os alimentos da comunidade estão ligados no Supabase real (28-11-2026, teste de segurança 43/43 ok). Próximos passos em `docs/ALIMENTOS.md` (tabela do INSA só depois de confirmar as condições de uso).
 5. Chave USDA própria (opcional): pedir grátis em https://fdc.nal.usda.gov/api-key-signup (só precisa de email) e dar ao Claude, que a põe em `src/config.js` como `usda`. Passa de cerca de 30 para 1000 pesquisas por hora. Esta chave pode ficar no código público (não é como a `service_role`).
 6. Testar o leitor de código de barras num iPhone real.
 
