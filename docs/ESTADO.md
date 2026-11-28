@@ -1,6 +1,6 @@
 # App Gym: estado do projeto
 
-> Documento de referência, atualizado a cada alteração. Última atualização: **28-11-2026**.
+> Documento de referência, atualizado a cada alteração. Última atualização: **28-11-2026 (noite), versão `appgym-v19`**.
 > Para retomar o trabalho noutra conversa, ler primeiro **[CONTINUAR.md](CONTINUAR.md)**.
 
 ## 1. O que é
@@ -19,7 +19,7 @@ App de telemóvel que junta **Hábitos** (estilo Upwell), **Treino** (estilo Hev
 | 4. Cópia diária na nuvem | Supabase, tabela `app_backups` (uma por pessoa por dia) | Restaurar um dia anterior (Definições → Conta e nuvem). |
 | 5. Exportar | ficheiro `.json` (Definições → Cópia de segurança) | Cópia manual guardada onde quiseres. |
 | 6. Personal trainer | Supabase, tabelas `profiles`, `coach_links`, `coach_plans` | Estatuto de cada conta, ligações PT↔aluno e planos do PT (ver secção 2.1). |
-| 7. Alimentos da comunidade | Supabase, tabela `foods_shared` (desde 28-11-2026) | Cache partilhada de alimentos (sem dados pessoais). Lê quem tem conta; escreve-se só pela função `share_food`, que valida tudo; cada um só corrige e apaga os seus; o admin pode apagar. |
+| 7. Alimentos da comunidade | Supabase, tabela `foods_shared` (desde 28-11-2026) | Cache partilhada de alimentos (sem dados pessoais). Com conta vê-se só o que está **verificado** (USDA logo; Open Food Facts se as calorias baterem com as macros; criados à mão só depois de o admin aprovar), mais os seus. Escreve-se só pelas funções `share_food` (valida tudo, máx. 3000 por conta), `report_food` (esconde até rever) e `admin_food` (só admin aprova). Cada um só corrige e apaga os seus; o admin pode apagar. |
 
 **Garantias (testadas a 26-11-2026, com base de dados simulada):**
 - Fechar e abrir a app no iPhone: os dados ficam no aparelho e a sessão mantém-se.
@@ -80,14 +80,15 @@ Nota: no plano grátis, um projeto Supabase sem uso durante 7 dias fica em pausa
 - Restantes ficheiros: ver `README.md`.
 
 ## 5. Antes de publicar uma alteração (lista obrigatória)
-1. `npm run check` (sintaxe).
-2. Abrir a app no browser em tamanho de telemóvel e ver o ecrã alterado, sem erros na consola.
+1. `npm run check` (sintaxe, scripts em falta ou repetidos no `index.html`).
+2. Abrir a app no browser em tamanho de telemóvel e ver o ecrã alterado com cliques a sério; ler os erros da consola **depois** de recarregar (pôr um `console.log` de marca antes, porque as mensagens antigas ficam na lista).
 3. Se mexer em dados ou armazenamento: `npm run test:cloud` e repetir os testes de sincronização (nova conta, novo telemóvel, sem rede, conflito, dados estragados, outra conta).
 4. Subir `VERSION` em `src/sw.js`.
 5. Atualizar este documento (secção 6).
 6. Commit e push para `main` (publica sozinho).
 
 ## 6. Histórico de alterações
+- **28-11-2026 (10)**: Alimentos da comunidade passam a mostrar a todos só os **verificados** (pedido do Telmo: não deixar aparecer a todos alimentos com dados errados): USDA logo; Open Food Facts só se as calorias baterem certo com as macros (4P+4H+9G, margem 20 % ou 40 kcal); criados à mão só os vê quem os criou até o admin aprovar; botão ⚠️ para reportar (esconde até rever); painel «Alimentos por aprovar» para o admin na aba Alunos (aprovar ou apagar); se o criador mudar os valores de um alimento aprovado, volta a precisar de aprovação. Colunas novas `verified`, `reports`, `reported_by`; funções `food_kcal_ok`, `report_food`, `admin_food`. `schema.sql` corrido no Supabase real; `test-security.sql` com 50 verificações: **50/50 ok**. **Verificação geral** da app (utilizador novo, dados antigos, 6 testes de sincronização, PT, admin, app publicada): tudo ok; encontrado e corrigido um script incluído duas vezes no `index.html` (erro «SHC already declared»), e o `npm run check` passou a apanhar scripts repetidos. Versão `appgym-v19`. `docs/CONTINUAR.md` reescrito para servir sozinho numa conversa nova.
 - **28-11-2026 (9)**: `supabase/schema.sql` corrido no Supabase real (Success): tabela `foods_shared` e função `share_food` criadas. `supabase/test-security.sql` corrido no servidor real: **43 de 43 ok**. O teste 06 passou a contar só as contas de teste (falhava porque agora existe a conta admin real do Telmo) e o teste mostra no fim um resumo (ok, total, falhas). Verificado depois: 0 alimentos e 0 contas de teste deixados na base de dados.
 - **28-11-2026 (8)**: **Alimentos da comunidade** (`src/js/25-shared-foods.js`, tabela `foods_shared` em `supabase/schema.sql`): o que alguém escolhe no Open Food Facts/USDA ou cria com rótulo fica disponível para todos; a pesquisa mostra primeiro esses alimentos (mais usados primeiro, sem gastar o limite do USDA) e o código de barras procura lá antes do Open Food Facts. Escrita só pela função `share_food` (valida nome, valores e origem; máximo 3000 por conta; quem não criou só faz subir o contador de usos). Testes novos em `supabase/test-security.sql` (35 a 43). Base de dados simulada com a mesma regra. Testado com duas contas na base simulada. **Falta correr o `schema.sql` e o `test-security.sql` no Supabase real**; até lá a app funciona como antes, sem erros.
 - **28-11-2026 (7)**: Correções: série de aquecimento ficava enorme (a classe `w` chocava com a da página); a ★ do descanso no treino passa a ligar e desligar; hábitos semanais contam por semana com teto (3× por semana feito 4× = 3/3; 1 de 3 = 33 %) e mostram «x/3 esta semana». Novo: água com quantidades à escolha (chips e valor livre, cada copo pode ser apagado); Nutrição mostra o que falta ou o que já comeu (toque no título ou Definições → Geral → Personalização, campo `S.set.nview`); Personalização também com ecrã inicial (`home`) e o que aparece no Hoje (`hTasks`, `hMood`); **Guardar/Cancelar** nas Definições (Geral, Corpo, Atividade) e nas Metas da Nutrição, com aviso ao sair sem guardar (idioma, tema e unidades continuam imediatos); calculadora de TDEE com fórmulas à escolha (Mifflin-St Jeor, Harris-Benedict revista, Katch-McArdle, Cunningham), passos pela altura (ACSM), intensidade da musculação, cardio com velocidade e inclinação (equações ACSM) ou watts, mais tipos de cardio, opção de usar o TDEE real e lista das fontes; ecrã **Recordes** (Treino e Perfil) e recordes por repetições em cada exercício; **boneco dos músculos** em cada exercício (principais e secundários, equipamento, como fazer) e mapa de calor no Perfil → Treino; 16 exercícios novos (Kelso, Lu, Larsen, Spoto, ATG, nórdico invertido…) e explicações para ~45 conhecidos (Bayesian, JM press, spider, Meadows…); exercícios **unilaterais** (deteção automática, botão ↔, volume conta os dois lados, campo `S.exUni` e `uni` nos treinos); calendário do Perfil com filtros Tudo/Treino/Nutrição/Hábitos e resumo do mês; detalhe do dia com nutrição; pesquisa USDA com mais traduções e leite líquido/aveia em flocos primeiro. Recomendação para a base de dados de alimentos em `docs/ALIMENTOS.md`. Todos os campos novos só acrescentados. Testado com cliques na base de dados simulada.

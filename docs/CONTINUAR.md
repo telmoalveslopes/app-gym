@@ -1,91 +1,102 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **28-11-2026 (fim do dia)**. Tudo o que está em "Feito" está **terminado, publicado e a funcionar**.
+> Ler isto primeiro. Ponto de situação em **28-11-2026 (noite)**, versão publicada **`appgym-v19`**.
+> Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
+> Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
 ## Como começar
 1. Abrir uma conversa nova com a pasta `C:\App_ginásio`.
 2. Dizer, por exemplo: *"Lê o docs/CONTINUAR.md e o docs/ESTADO.md e continuamos."*
-3. O `CLAUDE.md` desta pasta tem as regras (publicação automática, os dados nunca se perdem, manter a documentação em dia), e o Claude lê-o sozinho.
+3. O `CLAUDE.md` desta pasta tem as regras (publicação automática, os dados nunca se perdem, documentação sempre em dia) e o Claude lê-o sozinho.
 
 ## Onde está tudo
 | O quê | Onde |
 |---|---|
 | App no iPhone | https://telmoalveslopes.github.io/app-gym/ (Safari → Partilhar → Adicionar ao ecrã principal) |
-| Código (GitHub, público) | https://github.com/telmoalveslopes/app-gym (ramo `main` publica sozinho, cerca de 1 minuto) |
+| Código (GitHub, público) | https://github.com/telmoalveslopes/app-gym (ramo `main` publica sozinho no GitHub Pages em ~1 minuto) |
 | Pasta local | `C:\App_ginásio` |
-| Estado completo e histórico | `docs/ESTADO.md` |
+| Estado completo, estrutura do código e histórico | `docs/ESTADO.md` |
 | Regras para o Claude | `CLAUDE.md` |
-| Base de dados (estrutura) | `supabase/schema.sql` |
-| Base de dados (Supabase) | projeto `app-gym`, ref. `zcqfceygctyqsjexangc`, Frankfurt, plano grátis: https://supabase.com/dashboard/project/zcqfceygctyqsjexangc (o Telmo entra com o GitHub) |
+| Base de dados (estrutura) | `supabase/schema.sql` (pode ser corrido de novo sem estragar nada) |
+| Base de dados (Supabase) | projeto `app-gym`, ref. `zcqfceygctyqsjexangc`, Frankfurt, plano grátis: https://supabase.com/dashboard/project/zcqfceygctyqsjexangc (o Telmo entra com o GitHub; o browser da app Claude já tem sessão iniciada) |
 | Ligação à base de dados | `src/config.js` (URL e chave pública; NUNCA a `service_role`) |
-| Teste de segurança no servidor | `supabase/test-security.sql` (colar no SQL Editor e correr; o resumo no fim deve dizer 43 ok e "nenhuma falha"; não grava nada. No editor aparecem avisos de «operações destrutivas» e «tabela sem RLS»: são da tabela temporária do teste; escolher «Run without RLS») |
+| Teste de segurança no servidor | `supabase/test-security.sql` → ver «Como correr SQL no Supabase». Resultado esperado: **50 ok, «nenhuma falha»**. Não grava nada. |
 | Emails automáticos (modelos + guia SMTP) | `supabase/emails/LEIA-ME.md` |
-| Plano app nativa iPhone | `docs/IPHONE-NATIVO.md` |
-| APK Android de teste | `AppGym-debug.apk` (gera-se com `npm run apk`; não vai para o GitHub) |
+| Base de alimentos (estudo e próximos passos) | `docs/ALIMENTOS.md` |
+| Plano app nativa iPhone (ADIADO) | `docs/IPHONE-NATIVO.md` |
+| APK Android de teste | `npm run apk` → `AppGym-debug.apk` (não vai para o GitHub) |
 
 ## Feito (terminado e publicado)
-- **App completa:**
-  - Hoje.
-  - Hábitos (com o dia de hoje assinalado).
-  - Treino: rotinas, supersets, notas, histórico por exercício, PRs e 564 exercícios. O kg vem antes das reps e a série só é válida com peso (0 conta) e reps; quando fica feita, a linha inteira fica verde.
-  - Nutrição:
-    - refeições com nomes à escolha, mais refeições personalizadas;
-    - adicionar alimento abre primeiro nos recentes e nas refeições dos dias anteriores, e a pesquisa vem depois;
-    - água, macros e micronutrientes;
-    - pesquisa no Open Food Facts e no USDA;
-    - código de barras.
-  - Perfil: separadores, calendário, peso e unidades (kg/lb e outras) para a app toda.
-- **Os dados nunca se perdem:**
-  - No aparelho (`localStorage` `appgym1`): cópia diária e recuperação de dados estragados.
-  - Na nuvem (Supabase, uma conta por pessoa): `app_data` com cópia diária em `app_backups`. Quando o mesmo dado muda em dois aparelhos, as versões juntam-se.
-- **Personal trainer:**
-  - Estatutos user/coach/admin. Só o admin dá o estatuto de PT.
-  - O aluno liga-se ao PT com o código do PT e pode terminar a ligação.
-  - O PT vê o progresso dos alunos e define metas, rotinas, hábitos, refeições, pesagens e uma nota.
-  - O PT só lê os dados do aluno, não os altera.
-  - Regras de segurança (RLS) testadas no servidor real: 34 de 34 ok.
-- **PT a sério (28-11, publicado):**
-  - Aba própria «Alunos» para o PT, com quem precisa de atenção primeiro.
-  - Em cada aluno: Progresso, Dia (comida, água, peso, treino com séries, hábitos), Treino (evolução das cargas e histórico) e Plano.
-  - Plano: criar rotinas de raiz com séries e objetivo por exercício, criar refeições, hábitos, metas, nota, copiar de outro aluno.
-  - Aluno: refeições do PT ficam logo nas refeições guardadas, rotinas no Treino (objetivo visível durante o treino), hábitos nos Hábitos, ecrã «O meu plano».
-- **Definições em abas, calculadora de TDEE detalhada e aba Evolução no Perfil (28-11, publicado).** Quem já usava a app fica no modo «Simples» até escolher «Detalhado» em Definições → Atividade.
-- **Alimentos da comunidade (28-11, publicado e ligado no Supabase real, segurança 43/43 ok):** cache partilhada de alimentos, pesquisa e código de barras.
-- **Lote grande de 28-11 (publicado):** Guardar/Cancelar nas Definições, personalização, água por quantidade, recordes, boneco dos músculos, unilaterais, calendário com filtros, TDEE com estudos e cardio com velocidade/inclinação, correções do aquecimento, da ★ e dos hábitos semanais.
-- **Pesquisa USDA melhorada (28-11, publicado):** escreve-se em português, alimentos simples primeiro, nomes em português.
-- **Hábitos (28-11):** animação ao marcar no Hoje (visto salta e o cartão desliza para baixo).
-- **Código de 6 dígitos nos emails (28-11):** a app já aceita o código (confirmar conta e nova password). Os modelos bonitos estão feitos, mas **falta ligar o SMTP e colá-los** (ver abaixo).
-- **Base de dados ligada (27-11):** projeto criado, `schema.sql` corrido, Site URL = `https://telmoalveslopes.github.io/app-gym/`.
-- **Conta do Telmo (28-11):**
-  - Criada, confirmada à mão no SQL Editor, perfil `admin`.
-  - Entrou no iPhone.
-  - Verificado no servidor: dados do iPhone guardados e 1 cópia diária.
-- **Contas (28-11):**
-  - Os botões não aceitam toques repetidos.
-  - Botão "Reenviar email de confirmação".
-  - Aviso claro quando o link do email já não serve.
-  - "Email confirmado" quando o link funciona.
-  - Corrigido o erro "missing email or phone".
+**Hoje** · anéis de hábitos/calorias/treino, semana, nota e cartão do PT, tarefas e humor (podem esconder-se), animação ao marcar hábitos (o visto salta e o cartão desliza para o fim).
+
+**Hábitos** · diários e semanais (x vezes ou dias fixos). Os semanais contam por semana com teto: «3× por semana» feito 4× conta 3/3, e 1 de 3 dá 33 %. Mostram «x/3 esta semana».
+
+**Treino**
+- Rotinas, supersets, notas, tipos de série (aquecimento, drop, falhanço), descanso por exercício (a ★ guarda o descanso como padrão e volta a carregar para tirar), histórico e gráfico por exercício.
+- 580 exercícios, com ~45 explicados (equipamento, músculos, como fazer), incluindo os conhecidos das redes sociais (Bayesian, JM press, spider, Meadows, Kelso, Lu, Larsen, Spoto, ATG…).
+- **Boneco dos músculos** (frente e costas) em cada exercício; mapa de calor no Perfil → Treino.
+- **Unilaterais**: deteção automática, botão ↔, volume conta os dois lados.
+- **Recordes**: ecrã 🏆 (Treino e Perfil) com 1RM estimado, mais pesado e melhor série; recordes por repetições (1, 2, 3, 5, 8, 10, 12, 15 RM) em cada exercício.
+
+**Nutrição**
+- Refeições com nomes à escolha, refeições guardadas, recentes, cópia do dia anterior, micronutrientes.
+- Calorias e macros em modo «o que falta» ou «o que comi» (tocar no título do cartão, ou Definições → Geral → Personalização).
+- **Água** por quantidade (150–750 ml ou valor livre), cada registo apagável.
+- Pesquisa: lista da app (242), **alimentos da comunidade**, Open Food Facts (marcas) e USDA (genéricos, aceita português, simples primeiro, nomes em português), código de barras.
+- **Alimentos da comunidade** (tabela `foods_shared`): só aparecem a todos os **verificados**. USDA aparece logo; Open Food Facts só se as calorias baterem com as macros; os criados à mão só os vê quem os criou até o **admin aprovar** (Alunos → «Alimentos por aprovar»). Qualquer pessoa pode reportar ⚠️ e o alimento sai da pesquisa até o admin rever.
+
+**Perfil** · abas Evolução (7/30/90 dias: peso, alimentação, treino, recordes, energia), Resumo (calendário com filtros Tudo/Treino/Nutrição/Hábitos e resumo do mês), Treino, Hábitos, Corpo.
+
+**Definições** em 5 abas (Geral, Corpo, Atividade, Conta, Dados), com **Guardar/Cancelar** (aviso ao sair sem guardar). Idioma, tema e unidades mudam logo.
+- **Calculadora de TDEE**: BMR à escolha (Mifflin-St Jeor, Harris-Benedict, Katch-McArdle, Cunningham), passos pela altura, dia a dia, musculação (dias, duração, intensidade), cardio (13 tipos; corrida/caminhada/passadeira com velocidade e inclinação pelas equações do ACSM; bicicleta/remo com watts), digestão 10 %, **TDEE real** pelos registos (opção de o usar nas metas). Fontes na própria app. Contas antigas ficam em «Simples» até escolherem «Detalhado».
+
+**Personal trainer**
+- Estatutos user/coach/admin (só o admin dá o estatuto de PT). O aluno liga-se com o código do PT; qualquer um termina a ligação.
+- Aba **Alunos** (só PT/admin): lista com alertas, e em cada aluno Progresso, Dia (comida, água, peso, treino com séries, hábitos), Treino (evolução das cargas) e Plano (rotinas de raiz com objetivo por exercício, refeições, hábitos, metas, pesagens, nota, copiar de outro aluno).
+- O aluno recebe tudo sozinho: rotinas no Treino, refeições nas refeições guardadas, hábitos nos Hábitos, ecrã «O meu plano». O PT só LÊ os dados do aluno.
+
+**Contas e emails** · conta por email; a app aceita o **código de 6 dígitos** do email (confirmar conta e nova password). Os modelos de email bonitos estão feitos; **falta o Telmo ligar o SMTP** (ver próximos passos).
+
+**Os dados nunca se perdem** · aparelho (`localStorage` `appgym1` + cópia diária) e nuvem (`app_data` + cópia diária em `app_backups`), junção quando dois aparelhos mudam ao mesmo tempo, recuperação de dados estragados. `fix()` só acrescenta campos; `SV` = 2.
+
+**Base de dados real** · `schema.sql` corrido a 28-11-2026 (inclui `foods_shared`, `share_food`, `report_food`, `admin_food`); **teste de segurança 50/50 ok**. Conta do Telmo = `admin`.
+
+## Última verificação geral (28-11-2026, noite)
+Feita na base de dados simulada (`npm run test:cloud -- 5182`) e na app publicada:
+- Utilizador novo sem conta: todas as abas, Perfil (todas as abas e filtros), Definições (5 abas, Guardar/Cancelar), treino completo (séries, aquecimento, unilateral, ★, supersets, terminar), histórico, recordes, rotinas, hábitos, nutrição (pesquisa, adicionar, água, metas), tarefas, humor, «O meu plano»: **sem erros**.
+- Dados no formato antigo: nada se perdeu, campos novos acrescentados, calorias iguais às de antes.
+- Sincronização (lista obrigatória do `ESTADO.md` secção 5): conta nova, telemóvel novo, sem rede, conflito entre dois aparelhos, dados estragados, outra conta no mesmo telemóvel, cópias diárias na nuvem: **todos ok**.
+- PT (aba Alunos, 4 separadores do aluno) e admin (painel de alimentos): ok.
+- App publicada `appgym-v19`: sem erros na consola. Foi aqui que se encontrou e corrigiu um erro (um script incluído duas vezes); o `npm run check` agora apanha isso.
 
 ## Próximos passos
-1. **Telmo: ligar o envio de emails** (Gmail com palavra-passe de app → Supabase SMTP) e colar os 5 modelos. Passo a passo em `supabase/emails/LEIA-ME.md`. A password de app do Gmail nunca vai para o código nem para o Claude.
-2. **Experimentar o PT com uma segunda conta real** no iPhone: a aba «Alunos» aparece na conta do Telmo (admin).
-3. **App nativa no iPhone (ADIADO pelo Telmo a 28-11-2026, não começar sem ele pedir)**: tudo guardado em `docs/IPHONE-NATIVO.md`. Antes de qualquer coisa paga, fazer a Fase 1: apagar conta dentro da app + política de privacidade (obrigatórios para a Apple) e lembretes por notificação. Decisão do Telmo: pagar os 99 €/ano do Apple Developer.
-4. **Base de alimentos**: os alimentos da comunidade estão ligados no Supabase real (28-11-2026, teste de segurança 43/43 ok). Próximos passos em `docs/ALIMENTOS.md` (tabela do INSA só depois de confirmar as condições de uso).
-5. Chave USDA própria (opcional): pedir grátis em https://fdc.nal.usda.gov/api-key-signup (só precisa de email) e dar ao Claude, que a põe em `src/config.js` como `usda`. Passa de cerca de 30 para 1000 pesquisas por hora. Esta chave pode ficar no código público (não é como a `service_role`).
-6. Testar o leitor de código de barras num iPhone real.
+1. **Telmo: ligar o envio de emails** (Gmail com palavra-passe de app → Supabase SMTP) e colar os 5 modelos: `supabase/emails/LEIA-ME.md`. A palavra-passe de app do Gmail nunca vai para o código nem para o Claude.
+2. **Experimentar no iPhone com uma segunda conta real**: PT (aba Alunos) e alimentos da comunidade (criar um à mão numa conta → aprovar na conta do Telmo em Alunos → aparece na outra).
+3. **Base de alimentos**: próximos passos em `docs/ALIMENTOS.md` (Open Food Facts com prioridade a Portugal; tabela do INSA só depois de confirmar as condições de uso).
+4. Chave USDA própria (opcional): grátis em https://fdc.nal.usda.gov/api-key-signup; vai para `src/config.js` como `usda` (pode ficar no código público). Passa de ~30 para 1000 pesquisas por hora.
+5. Testar o leitor de código de barras num iPhone real.
+6. Ideias ainda não feitas: lembretes por notificação, apagar conta dentro da app, boneco dos músculos mais detalhado.
+7. **App nativa no iPhone: ADIADO pelo Telmo (28-11-2026). Não começar sem ele pedir.** Tudo em `docs/IPHONE-NATIVO.md`.
+
+## Como correr SQL no Supabase (o Claude consegue fazer sozinho)
+1. Abrir no browser da app Claude: https://supabase.com/dashboard/project/zcqfceygctyqsjexangc/sql/new (já tem sessão iniciada).
+2. O ficheiro tem de estar no GitHub. Para não publicar a app antes do tempo, enviá-lo para um **ramo temporário** (o GitHub Pages só publica o `main`) e apagar o ramo no fim.
+3. No editor (Monaco), carregar o ficheiro com JavaScript na página: `fetch('https://raw.githubusercontent.com/telmoalveslopes/app-gym/<commit>/supabase/<ficheiro>.sql')` → `monaco.editor.getModels()[0].setValue(texto)`. Confirmar que o tamanho é igual ao ficheiro local.
+4. Carregar em **Run**.
+   - `schema.sql`: aparece o aviso «destructive operations» (são os `drop policy if exists` que voltam a criar as mesmas regras) → «Run query». Esperado: «Success. No rows returned».
+   - `test-security.sql`: aparecem dois avisos (operações destrutivas e tabela sem RLS, ambos da tabela temporária do teste) → **«Run without RLS»**. Esperado: resumo com 50 ok e «nenhuma falha».
+5. Escrever SQL à mão no editor também funciona, mas numa só linha (o Enter aceita a sugestão do editor). Se o painel disser «Unable to reach the server», basta recarregar.
 
 ## Se um aluno não conseguir confirmar a conta
-1. Pedir-lhe que carregue em "Reenviar email de confirmação" e abra só o email mais recente.
-2. Em último caso, confirmar à mão no SQL Editor:
-   `update auth.users set email_confirmed_at = now() where email = '<email>' and email_confirmed_at is null;`
+1. Pedir-lhe que carregue em «Reenviar email de confirmação» e use só o email mais recente (ou o código de 6 dígitos, quando o SMTP estiver ligado).
+2. Em último caso, no SQL Editor: `update auth.users set email_confirmed_at = now() where email = '<email>' and email_confirmed_at is null;`
 
-## Notas técnicas rápidas
+## Notas técnicas
 - Node: `C:\Program Files\nodejs` (abrir um terminal novo se `node` não for reconhecido).
-- Correr no PC: `npm run dev` → http://localhost:5173 (liga-se à base de dados real).
-- `npm run test:cloud` não termina sozinho: serve uma cópia da app com uma base de dados FALSA em http://localhost:5181, e os testes fazem-se no browser.
-- Testar os ecrãs com cliques e texto escritos a sério, não só com chamadas de código. O erro "missing email or phone" só aparecia assim.
-- Antes de publicar: `npm run check`; se mexer em dados: `npm run test:cloud` (se a porta 5181 estiver ocupada por outra conversa: `npm run test:cloud -- 5182`); subir `VERSION` em `src/sw.js` (agora `appgym-v17`); atualizar `docs/ESTADO.md`.
-- Na base de dados simulada, o código do email certo é sempre `123456`.
+- `npm run dev` → http://localhost:5173 (liga-se à base de dados REAL).
+- `npm run test:cloud` → cópia da app com base de dados FALSA em http://localhost:5181 (outra porta: `npm run test:cloud -- 5182`, pasta `.test-5182/`). Não termina sozinho. Na base falsa: o código do email certo é sempre `123456`; `MOCK.setRole('email','coach'|'admin')` faz de SQL Editor; `MOCK.fail=true` simula estar sem rede.
+- Testar os ecrãs com cliques e texto a sério, não só com chamadas de código. Ler também os erros da consola **depois** de recarregar (as mensagens antigas ficam na lista; usar um `console.log` de marca antes de recarregar).
+- Antes de publicar: `npm run check` (sintaxe, scripts em falta ou repetidos no `index.html`); se mexer em dados: `npm run test:cloud` e os testes de sincronização; subir `VERSION` em `src/sw.js` (agora `appgym-v19`); atualizar `docs/ESTADO.md` e este ficheiro.
+- Ficheiros `src/js/*.js` não são módulos: a ordem no `index.html` importa e cada ficheiro só pode aparecer uma vez.
 - O PowerShell 5.1 estraga acentos ao gravar ficheiros: usar as ferramentas de edição ou o Bash, não `Set-Content`.
-- SQL Editor do Supabase: escrever o SQL numa só linha (o Enter aceita a sugestão do editor). Às vezes o painel diz "Unable to reach the server": basta recarregar a página.
+- Comandos com `rm` no texto (ex.: `A.rmE(`) podem ser bloqueados pela proteção do Bash: procurar com a ferramenta Grep.
