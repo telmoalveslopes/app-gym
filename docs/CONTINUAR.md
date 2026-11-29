@@ -70,6 +70,7 @@ Feita na base de dados simulada (`npm run test:cloud -- 5182`) e na app publicad
 - App publicada `appgym-v19`: sem erros na consola. Foi aqui que se encontrou e corrigiu um erro (um script incluído duas vezes); o `npm run check` agora apanha isso.
 
 ## Próximos passos
+0. **A MEIO (29-11-2026): fast food das cadeias em Portugal.** Tabelas oficiais já extraídas e verificadas (955 produtos) em `docs/fastfood/`. Ler `docs/fastfood/LEIA-ME.md`: falta limpar os nomes, extrair a Telepizza, pôr na app como categoria «Fast food», testar e publicar.
 1. **Telmo: ligar o envio de emails** (Gmail com palavra-passe de app → Supabase SMTP) e colar os 5 modelos: `supabase/emails/LEIA-ME.md`. A palavra-passe de app do Gmail nunca vai para o código nem para o Claude.
 2. **Experimentar no iPhone com uma segunda conta real**: PT (aba Alunos) e alimentos da comunidade (criar um à mão numa conta → aparece logo na outra como ⏳ → carregar em ✓ na outra → fica ✓; dois reportes de contas diferentes escondem-no).
 3. **Base de alimentos**: a proposta de 29-11-2026 está feita (ver `docs/ALIMENTOS.md`). Falta: tabela do INSA (depende das condições de uso) e ver no iPhone se a pesquisa de marcas portuguesas chega.
