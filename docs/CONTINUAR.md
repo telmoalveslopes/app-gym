@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **29-11-2026**, versão publicada **`appgym-v20`**.
+> Ler isto primeiro. Ponto de situação em **29-11-2026**, versão publicada **`appgym-v21`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -20,7 +20,7 @@
 | Base de dados (estrutura) | `supabase/schema.sql` (pode ser corrido de novo sem estragar nada) |
 | Base de dados (Supabase) | projeto `app-gym`, ref. `zcqfceygctyqsjexangc`, Frankfurt, plano grátis: https://supabase.com/dashboard/project/zcqfceygctyqsjexangc (o Telmo entra com o GitHub; o browser da app Claude já tem sessão iniciada) |
 | Ligação à base de dados | `src/config.js` (URL e chave pública; NUNCA a `service_role`) |
-| Teste de segurança no servidor | `supabase/test-security.sql` → ver «Como correr SQL no Supabase». Resultado esperado: **50 ok, «nenhuma falha»**. Não grava nada. |
+| Teste de segurança no servidor | `supabase/test-security.sql` → ver «Como correr SQL no Supabase». Resultado esperado: **60 ok, «nenhuma falha»**. Não grava nada. |
 | Emails automáticos (modelos + guia SMTP) | `supabase/emails/LEIA-ME.md` |
 | Base de alimentos (estudo e próximos passos) | `docs/ALIMENTOS.md` |
 | Plano app nativa iPhone (ADIADO) | `docs/IPHONE-NATIVO.md` |
@@ -42,8 +42,8 @@
 - Refeições com nomes à escolha, **arrastar para mudar a ordem só desse dia** (ou «Usar sempre»), esconder com o 👁 sem apagar, refeições guardadas, recentes, cópia do dia anterior, micronutrientes.
 - Calorias e macros em modo «o que falta» ou «o que comi» (tocar no título do cartão, ou Definições → Geral → Personalização).
 - **Água** por quantidade (150–750 ml ou valor livre), cada registo apagável.
-- Pesquisa: lista da app (242), **alimentos da comunidade**, Open Food Facts (marcas) e USDA (genéricos, aceita português, simples primeiro, nomes em português), código de barras.
-- **Alimentos da comunidade** (tabela `foods_shared`): só aparecem a todos os **verificados**. USDA aparece logo; Open Food Facts só se as calorias baterem com as macros; os criados à mão só os vê quem os criou até o **admin aprovar** (Alunos → «Alimentos por aprovar»). Qualquer pessoa pode reportar ⚠️ e o alimento sai da pesquisa até o admin rever.
+- Pesquisa: lista da app (242), **alimentos da comunidade**, Open Food Facts (marcas; **produtos de Portugal primeiro 🇵🇹**, kcal na lista, os «sem valores» no fim e, ao escolher um, abre «criar alimento» com nome e código preenchidos) e USDA (genéricos, aceita português, simples primeiro, nomes em português), código de barras.
+- **Alimentos da comunidade** (tabela `foods_shared`, confiança automática desde 29-11-2026): Aparecem **todos** a todos, com ✓ **confirmado** (sobe na lista) ou ⏳ **por confirmar**. ✓ logo: USDA; Open Food Facts com calorias certas; criado à mão com calorias certas **e** código de barras (ou igual a um do Open Food Facts). Os ⏳ ficam ✓ quando outra conta carrega em ✓ «os valores estão certos» (criado à mão: 1 outra conta; Open Food Facts estranho: 2). Com **2 reportes ⚠️** de contas diferentes fica escondido. Alimentos sem valores nenhuns não entram. O admin já não aprova: em Alunos → «Alimentos a rever» pode confirmar, esconder ou apagar.
 
 **Perfil** · abas Evolução (7/30/90 dias: peso, alimentação, treino, recordes, energia), Resumo (calendário com filtros Tudo/Treino/Nutrição/Hábitos e resumo do mês), Treino, Hábitos, Corpo.
 
@@ -59,7 +59,7 @@
 
 **Os dados nunca se perdem** · aparelho (`localStorage` `appgym1` + cópia diária) e nuvem (`app_data` + cópia diária em `app_backups`), junção quando dois aparelhos mudam ao mesmo tempo, recuperação de dados estragados. `fix()` só acrescenta campos; `SV` = 2.
 
-**Base de dados real** · `schema.sql` corrido a 28-11-2026 (inclui `foods_shared`, `share_food`, `report_food`, `admin_food`); **teste de segurança 50/50 ok**. Conta do Telmo = `admin`.
+**Base de dados real** · `schema.sql` corrido a 29-11-2026 (inclui `foods_shared`, `share_food`, `report_food`, `confirm_food`, `admin_food`); **teste de segurança 60/60 ok**. Conta do Telmo = `admin`.
 
 ## Última verificação geral (28-11-2026, noite)
 Feita na base de dados simulada (`npm run test:cloud -- 5182`) e na app publicada:
@@ -71,8 +71,8 @@ Feita na base de dados simulada (`npm run test:cloud -- 5182`) e na app publicad
 
 ## Próximos passos
 1. **Telmo: ligar o envio de emails** (Gmail com palavra-passe de app → Supabase SMTP) e colar os 5 modelos: `supabase/emails/LEIA-ME.md`. A palavra-passe de app do Gmail nunca vai para o código nem para o Claude.
-2. **Experimentar no iPhone com uma segunda conta real**: PT (aba Alunos) e alimentos da comunidade (criar um à mão numa conta → aprovar na conta do Telmo em Alunos → aparece na outra).
-3. **Base de alimentos — DECIDIR com o Telmo**: proposta de 29-11-2026 no fim de `docs/ALIMENTOS.md` (Open Food Facts com Portugal primeiro + confiança automática em vez da aprovação do admin). Outros passos em `docs/ALIMENTOS.md` (Open Food Facts com prioridade a Portugal; tabela do INSA só depois de confirmar as condições de uso).
+2. **Experimentar no iPhone com uma segunda conta real**: PT (aba Alunos) e alimentos da comunidade (criar um à mão numa conta → aparece logo na outra como ⏳ → carregar em ✓ na outra → fica ✓; dois reportes de contas diferentes escondem-no).
+3. **Base de alimentos**: a proposta de 29-11-2026 está feita (ver `docs/ALIMENTOS.md`). Falta: tabela do INSA (depende das condições de uso) e ver no iPhone se a pesquisa de marcas portuguesas chega.
 4. Chave USDA própria (opcional): grátis em https://fdc.nal.usda.gov/api-key-signup; vai para `src/config.js` como `usda` (pode ficar no código público). Passa de ~30 para 1000 pesquisas por hora.
 5. Testar o leitor de código de barras num iPhone real.
 6. Ideias ainda não feitas: lembretes por notificação, apagar conta dentro da app, boneco dos músculos mais detalhado.
@@ -84,7 +84,7 @@ Feita na base de dados simulada (`npm run test:cloud -- 5182`) e na app publicad
 3. No editor (Monaco), carregar o ficheiro com JavaScript na página: `fetch('https://raw.githubusercontent.com/telmoalveslopes/app-gym/<commit>/supabase/<ficheiro>.sql')` → `monaco.editor.getModels()[0].setValue(texto)`. Confirmar que o tamanho é igual ao ficheiro local.
 4. Carregar em **Run**.
    - `schema.sql`: aparece o aviso «destructive operations» (são os `drop policy if exists` que voltam a criar as mesmas regras) → «Run query». Esperado: «Success. No rows returned».
-   - `test-security.sql`: aparecem dois avisos (operações destrutivas e tabela sem RLS, ambos da tabela temporária do teste) → **«Run without RLS»**. Esperado: resumo com 50 ok e «nenhuma falha».
+   - `test-security.sql`: aparecem dois avisos (operações destrutivas e tabela sem RLS, ambos da tabela temporária do teste) → **«Run without RLS»**. Esperado: resumo com 60 ok e «nenhuma falha».
 5. Escrever SQL à mão no editor também funciona, mas numa só linha (o Enter aceita a sugestão do editor). Se o painel disser «Unable to reach the server», basta recarregar.
 
 ## Se um aluno não conseguir confirmar a conta
@@ -96,7 +96,7 @@ Feita na base de dados simulada (`npm run test:cloud -- 5182`) e na app publicad
 - `npm run dev` → http://localhost:5173 (liga-se à base de dados REAL).
 - `npm run test:cloud` → cópia da app com base de dados FALSA em http://localhost:5181 (outra porta: `npm run test:cloud -- 5182`, pasta `.test-5182/`). Não termina sozinho. Na base falsa: o código do email certo é sempre `123456`; `MOCK.setRole('email','coach'|'admin')` faz de SQL Editor; `MOCK.fail=true` simula estar sem rede.
 - Testar os ecrãs com cliques e texto a sério, não só com chamadas de código. Ler também os erros da consola **depois** de recarregar (as mensagens antigas ficam na lista; usar um `console.log` de marca antes de recarregar).
-- Antes de publicar: `npm run check` (sintaxe, scripts em falta ou repetidos no `index.html`); se mexer em dados: `npm run test:cloud` e os testes de sincronização; subir `VERSION` em `src/sw.js` (agora `appgym-v20`); atualizar `docs/ESTADO.md` e este ficheiro.
+- Antes de publicar: `npm run check` (sintaxe, scripts em falta ou repetidos no `index.html`); se mexer em dados: `npm run test:cloud` e os testes de sincronização; subir `VERSION` em `src/sw.js` (agora `appgym-v21`); atualizar `docs/ESTADO.md` e este ficheiro.
 - Ficheiros `src/js/*.js` não são módulos: a ordem no `index.html` importa e cada ficheiro só pode aparecer uma vez.
 - O PowerShell 5.1 estraga acentos ao gravar ficheiros: usar as ferramentas de edição ou o Bash, não `Set-Content`.
 - Comandos com `rm` no texto (ex.: `A.rmE(`) podem ser bloqueados pela proteção do Bash: procurar com a ferramenta Grep.

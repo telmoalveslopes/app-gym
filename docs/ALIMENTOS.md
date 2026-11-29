@@ -32,7 +32,7 @@ Ordem sugerida: 1 (maior ganho, pouco trabalho) → 3 → 2 (depende do INSA).
 ## Proposta de 29-11-2026: marcas todas sem depender da aprovação do admin
 **Problema (Telmo):** o «só aparece depois de o admin aprovar» não é bom. O alimento criado por uma pessoa fica escondido dos outros até alguém ir ao painel, e a base da comunidade quase não cresce.
 
-**Proposta (por decidir; nada disto está feito):**
+**FEITO a 29-11-2026** (`appgym-v21`; pontos 1 a 3; detalhes no histórico do `docs/ESTADO.md`). Ficou assim: criado à mão precisa de 1 outra conta a confirmar (o criador conta como a primeira); Open Food Facts com calorias estranhas precisa de 2; produtos do Open Food Facts **sem valores** já não se guardam com zeros: abre «criar alimento» com nome e código. Proposta original:
 1. **Open Food Facts primeiro, com Portugal à frente.** A pesquisa passa a pedir antes os produtos vendidos em Portugal (`countries_tags=en:portugal`) e só depois os do resto do mundo, e a procurar também pela marca (ex.: «iogurte mimosa», «atum ramirez»). É aqui que estão quase todas as marcas do Continente, Pingo Doce, Lidl, Mercadona; não precisa de aprovação de ninguém e já está ligado.
 2. **Confiança automática em vez de aprovação manual.** Os alimentos criados à mão aparecem logo a toda a gente, com uma marca:
    - ✓ **Confirmado** quando: as calorias batem com as macros **e** tem código de barras, ou **2 contas diferentes** o confirmaram (botão «✓ Os valores estão certos», que aparece a quem o escolhe ou lê o código de barras), ou é igual ao do Open Food Facts.
