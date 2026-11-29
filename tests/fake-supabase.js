@@ -14,7 +14,7 @@ const emailOf=(d,id)=>Object.keys(d.users).find(e=>d.users[e].id===id);
 // quem pode ver cada linha
 const canSee={app_data:(d,u,r)=>r.user_id===u||linked(d,u,r.user_id),app_backups:(d,u,r)=>r.user_id===u,
 profiles:(d,u,r)=>r.user_id===u||d.coach_links.some(l=>(l.coach_id===u&&l.student_id===r.user_id)||(l.student_id===u&&l.coach_id===r.user_id)),
-coach_links:(d,u,r)=>r.coach_id===u||r.student_id===u,coach_plans:(d,u,r)=>r.coach_id===u||r.student_id===u,foods_shared:(d,u,r)=>r.verified||r.created_by===u||isAdmin(d,u)};
+coach_links:(d,u,r)=>r.coach_id===u||r.student_id===u,coach_plans:(d,u,r)=>r.coach_id===u||r.student_id===u,foods_shared:(d,u,r)=>!r.hidden||r.created_by===u||isAdmin(d,u)};
 const keyOf={app_data:r=>r.user_id,app_backups:r=>r.user_id+'|'+r.day,coach_plans:r=>r.coach_id+'|'+r.student_id};
 window.MOCK={fail:false,calls:[],setRole(email,role){const d=db(),u=d.users[email];if(!u)throw 'no user';const p=d.profiles.find(z=>z.user_id===u.id);if(p)p.role=role;else d.profiles.push({user_id:u.id,role,name:null,coach_code:null});put(d)}};
 function q(t){const st={t,f:[],inf:[],op:'select',row:null,one:0,maybe:0};const api={
@@ -42,14 +42,15 @@ return R(out).then(res,rej)}};return api}
 const fnorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
 const RPC={
 share_food(d,u,a){const p=a.p||{},n=String(p.name||'').trim().slice(0,120),v=p.v,s=p.src;if(!n)throw 'bad name';if(!['off','usda','user'].includes(s))throw 'bad src';
- if(!Array.isArray(v)||v.length<5||v.length>120||v.some(z=>typeof z!='number'||z<0||z>100000)||v[0]>1000||v[1]>100||v[2]>100||v[3]>100||v[1]+v[2]+v[3]>105)throw 'bad values';
- const kok=Math.abs(v[0]-(4*v[1]+4*v[2]+9*v[3]))<=Math.max(40,.2*v[0]),vok=s=='usda'?true:s=='off'?kok:false;
+ if(!Array.isArray(v)||v.length<5||v.length>120||v.some(z=>typeof z!='number'||z<0||z>100000)||v[0]>1000||v[1]>100||v[2]>100||v[3]>100||v[1]+v[2]+v[3]>105)throw 'bad values';if(s!='usda'&&!v[0]&&!v[1]&&!v[2]&&!v[3])throw 'empty values';
+ const kok=Math.abs(v[0]-(4*v[1]+4*v[2]+9*v[3]))<=Math.max(40,.2*v[0]),bc=String(p.barcode||'').replace(/\D/g,'').slice(0,20)||null,vok=s=='usda'?true:s=='off'?kok:((kok&&!!bc)||(!!bc&&d.foods_shared.some(o=>o.barcode===bc&&o.src=='off'&&!o.hidden&&Math.abs(o.v[0]-v[0])<=Math.max(15,.1*v[0]))));
  const ext=String(p.ext||'').replace(/\D/g,''),k=s=='user'?'user:'+u+':'+fnorm(n):s+':'+ext;if(s!='user'&&!ext)throw 'bad id';
- const ex=d.foods_shared.find(z=>z.k===k);if(ex){ex.uses++;if(ex.created_by===u){if(ex.src=='user'&&JSON.stringify(ex.v)!==JSON.stringify(v))ex.verified=false;ex.name=n;ex.name_n=fnorm(n);ex.v=v}if(!ex.barcode&&p.barcode)ex.barcode=String(p.barcode).replace(/\D/g,'')}
- else{if(d.foods_shared.filter(z=>z.created_by===u).length>=3000)throw 'too many';d.foods_shared.push({id:d.foods_shared.length+1,k,name:n,name_n:fnorm(n),brand:p.brand||null,barcode:String(p.barcode||'').replace(/\D/g,'')||null,src:s,unit:Math.min(2000,Math.max(1,+p.unit||100)),v,uses:1,created_by:u,verified:vok,reports:0,reported_by:[]})}
+ const ex=d.foods_shared.find(z=>z.k===k);if(ex){ex.uses++;if(ex.created_by===u){if(ex.src=='user'&&JSON.stringify(ex.v)!==JSON.stringify(v)){ex.verified=kok&&!!(ex.barcode||bc)&&!ex.reports;ex.confirmed_by=[]}ex.name=n;ex.name_n=fnorm(n);ex.v=v}if(!ex.barcode&&p.barcode)ex.barcode=String(p.barcode).replace(/\D/g,'')}
+ else{if(d.foods_shared.filter(z=>z.created_by===u).length>=3000)throw 'too many';d.foods_shared.push({id:d.foods_shared.length+1,k,name:n,name_n:fnorm(n),brand:p.brand||null,barcode:bc,src:s,unit:Math.min(2000,Math.max(1,+p.unit||100)),v,uses:1,created_by:u,verified:vok,reports:0,reported_by:[],hidden:false,confirmed_by:[]})}
  put(d);return null},
-report_food(d,u,a){const f=d.foods_shared.find(z=>z.id===a.p_id);if(f&&!(f.reported_by||[]).includes(u)&&(f.verified||f.created_by===u)){f.reports=(f.reports||0)+1;f.reported_by=(f.reported_by||[]).concat(u);f.verified=false;put(d)}return null},
-admin_food(d,u,a){if(!isAdmin(d,u))throw 'not allowed';const f=d.foods_shared.find(z=>z.id===a.p_id);if(f){f.verified=!!a.p_ok;if(a.p_ok){f.reports=0;f.reported_by=[]}put(d)}return null},
+report_food(d,u,a){const f=d.foods_shared.find(z=>z.id===a.p_id);if(f&&!f.hidden&&f.created_by!==u&&!(f.reported_by||[]).includes(u)){f.reports=(f.reports||0)+1;f.reported_by=(f.reported_by||[]).concat(u);f.verified=false;if(f.reports>=2)f.hidden=true;put(d)}return null},
+confirm_food(d,u,a){const f=d.foods_shared.find(z=>z.id===a.p_id),c=f&&(f.confirmed_by||[]);if(f&&!f.hidden&&f.created_by!==u&&!c.includes(u)&&!(f.reported_by||[]).includes(u)){f.confirmed_by=c.concat(u);if(!f.reports&&f.confirmed_by.length>=(f.src=='user'?1:2))f.verified=true;put(d)}return null},
+admin_food(d,u,a){if(!isAdmin(d,u))throw 'not allowed';const f=d.foods_shared.find(z=>z.id===a.p_id);if(f){f.verified=!!a.p_ok;f.hidden=!a.p_ok;if(a.p_ok){f.reports=0;f.reported_by=[]}put(d)}return null},
 ensure_profile(d,u,a){let p=d.profiles.find(z=>z.user_id===u);if(!p){p={user_id:u,role:'user',name:null,coach_code:null};d.profiles.push(p)}const n=(a.p_name||'').trim().slice(0,60);if(n)p.name=n;
  if((p.role=='coach'||p.role=='admin')&&!p.coach_code)p.coach_code=Math.random().toString(16).slice(2,10).toUpperCase().padEnd(8,'0');return p},
 join_coach(d,u,a){const c=d.profiles.find(p=>p.coach_code===String(a.p_code||'').trim().toUpperCase()&&(p.role=='coach'||p.role=='admin'));if(!c)throw 'invalid code';if(c.user_id===u)throw 'own code';

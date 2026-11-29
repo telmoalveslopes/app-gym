@@ -178,7 +178,7 @@ grant execute on function public.ensure_profile(text), public.join_coach(text), 
 -- Cache partilhada: quando alguém escolhe um alimento do Open Food Facts ou do USDA, ou cria um com rótulo,
 -- ele fica aqui e passa a aparecer na pesquisa de todos. Não tem dados pessoais (só o alimento e quem o criou).
 -- Regras de segurança:
---  * Com conta lê-se só o que está VERIFICADO (ver abaixo), mais os seus. Sem conta (anónimo) não lê nada.
+--  * Com conta lê-se tudo o que não está ESCONDIDO (ver «Confiança automática» abaixo), mais os seus. Sem conta (anónimo) não lê nada.
 --  * Escrever só pela função share_food, que valida tudo (nome, valores, origem) e limita a 3000 alimentos por conta.
 --  * Um alimento só é corrigido por quem o criou; os outros só fazem subir o contador de usos.
 --  * Apagar: quem o criou ou o admin.
@@ -203,17 +203,26 @@ create table if not exists public.foods_shared (
 -- Verificação (acrescentado a 28-11-2026, 2.ª versão): para não aparecerem a todos alimentos com dados errados
 --  * USDA (tabela oficial): visível logo.
 --  * Open Food Facts: visível logo só se as calorias baterem certo com as macros (4P + 4H + 9G, margem de 20 % ou 40 kcal).
---  * Criados à mão: só o próprio os vê até o admin aprovar (admin_food).
---  * Reportar erro (report_food): o alimento deixa de aparecer a todos até o admin rever.
+--  * (2.ª versão, substituída a 29-11-2026: criados à mão só visíveis depois de o admin aprovar; 1 reporte escondia.)
 alter table public.foods_shared add column if not exists verified boolean not null default false;
 alter table public.foods_shared add column if not exists reports integer not null default 0;
 alter table public.foods_shared add column if not exists reported_by uuid[] not null default '{}';
+-- Confiança automática (29-11-2026, 3.ª versão; substitui a aprovação obrigatória do admin):
+--  * Todos os alimentos aparecem a todos (com conta), menos os ESCONDIDOS (hidden).
+--  * verified passa a querer dizer «✓ confirmado» (sobe na pesquisa); os outros aparecem como «⏳ por confirmar».
+--  * ✓ logo: USDA; Open Food Facts com calorias certas; criado à mão com calorias certas E código de barras,
+--    ou com o mesmo código de barras e calorias parecidas a um do Open Food Facts.
+--  * ✓ por confirmação (confirm_food): criado à mão → 1 outra conta confirma (2 contas de acordo); Open Food Facts com calorias
+--    estranhas → 2 contas confirmam. Um alimento com reportes não fica ✓ por confirmações (só o admin).
+--  * Esconder: 2 reportes de contas diferentes (report_food), ou o admin. O admin pode voltar a mostrar e confirmar.
+alter table public.foods_shared add column if not exists hidden boolean not null default false;
+alter table public.foods_shared add column if not exists confirmed_by uuid[] not null default '{}';
 create index if not exists foods_shared_name_n on public.foods_shared (name_n);
 create index if not exists foods_shared_barcode on public.foods_shared (barcode);
 alter table public.foods_shared enable row level security;
 drop policy if exists "foods read" on public.foods_shared;
 drop policy if exists "foods delete" on public.foods_shared;
-create policy "foods read"   on public.foods_shared for select to authenticated using (verified or created_by = auth.uid() or public.is_admin(auth.uid()));
+create policy "foods read"   on public.foods_shared for select to authenticated using (not hidden or created_by = auth.uid() or public.is_admin(auth.uid()));
 create policy "foods delete" on public.foods_shared for delete to authenticated using (created_by = auth.uid() or public.is_admin(auth.uid()));
 revoke all on public.foods_shared from anon, authenticated;
 grant select, delete on public.foods_shared to authenticated;
@@ -225,7 +234,7 @@ create or replace function public.food_kcal_ok(v jsonb) returns boolean language
 
 create or replace function public.share_food(p jsonb) returns void
 language plpgsql security definer set search_path = public as $$
-declare v_k text; v_s text := p->>'src'; v_n text := left(trim(p->>'name'), 120); v_v jsonb := p->'v'; v_u numeric; v_c int; v_ok boolean; begin
+declare v_k text; v_s text := p->>'src'; v_n text := left(trim(p->>'name'), 120); v_v jsonb := p->'v'; v_u numeric; v_c int; v_ok boolean; v_b text; begin
   if auth.uid() is null then raise exception 'not authenticated'; end if;
   if v_n is null or v_n = '' then raise exception 'bad name'; end if;
   if v_s is null or v_s not in ('off','usda','user') then raise exception 'bad src'; end if;
@@ -233,43 +242,68 @@ declare v_k text; v_s text := p->>'src'; v_n text := left(trim(p->>'name'), 120)
   if exists (select 1 from jsonb_array_elements(v_v) e where jsonb_typeof(e) <> 'number' or (e #>> '{}')::numeric < 0 or (e #>> '{}')::numeric > 100000) then raise exception 'bad values'; end if;
   if (v_v ->> 0)::numeric > 1000 or (v_v ->> 1)::numeric > 100 or (v_v ->> 2)::numeric > 100 or (v_v ->> 3)::numeric > 100
      or (v_v ->> 1)::numeric + (v_v ->> 2)::numeric + (v_v ->> 3)::numeric > 105 then raise exception 'bad values'; end if;
+  -- sem valores nenhuns (produto do Open Food Facts por preencher): não entra na comunidade (29-11-2026)
+  if v_s <> 'usda' and (v_v ->> 0)::numeric = 0 and (v_v ->> 1)::numeric = 0 and (v_v ->> 2)::numeric = 0 and (v_v ->> 3)::numeric = 0 then raise exception 'empty values'; end if;
   v_u := least(greatest(coalesce(nullif(regexp_replace(coalesce(p->>'unit',''), '[^0-9.]', '', 'g'), '')::numeric, 100), 1), 2000);
   v_k := case v_s when 'off'  then 'off:'  || regexp_replace(coalesce(p->>'ext',''), '\D', '', 'g')
                   when 'usda' then 'usda:' || regexp_replace(coalesce(p->>'ext',''), '\D', '', 'g')
                   else 'user:' || auth.uid()::text || ':' || public.food_norm(v_n) end;
   if v_k in ('off:','usda:') then raise exception 'bad id'; end if;
-  v_ok := case v_s when 'usda' then true when 'off' then public.food_kcal_ok(v_v) else false end;
+  v_b := nullif(left(regexp_replace(coalesce(p->>'barcode',''), '\D', '', 'g'), 20), '');
+  v_ok := case v_s when 'usda' then true when 'off' then public.food_kcal_ok(v_v)
+          else public.food_kcal_ok(v_v) and v_b is not null end
+          or (v_s = 'user' and v_b is not null and exists (select 1 from public.foods_shared o where o.barcode = v_b and o.src = 'off' and not o.hidden
+                and abs((o.v->>0)::numeric - (v_v->>0)::numeric) <= greatest(15, 0.1 * (v_v->>0)::numeric)));
   if not exists (select 1 from public.foods_shared where k = v_k) then
     select count(*) into v_c from public.foods_shared where created_by = auth.uid();
     if v_c >= 3000 then raise exception 'too many'; end if;
   end if;
   insert into public.foods_shared (k, name, name_n, brand, barcode, src, unit, v, created_by, verified)
   values (v_k, v_n, public.food_norm(v_n), nullif(left(trim(coalesce(p->>'brand','')), 80), ''),
-          nullif(left(regexp_replace(coalesce(p->>'barcode',''), '\D', '', 'g'), 20), ''), v_s, v_u, v_v, auth.uid(), v_ok)
+          v_b, v_s, v_u, v_v, auth.uid(), v_ok)
   on conflict (k) do update set uses = public.foods_shared.uses + 1, updated_at = now(),
     name   = case when public.foods_shared.created_by = auth.uid() then excluded.name   else public.foods_shared.name end,
     name_n = case when public.foods_shared.created_by = auth.uid() then excluded.name_n else public.foods_shared.name_n end,
     v      = case when public.foods_shared.created_by = auth.uid() then excluded.v      else public.foods_shared.v end,
     unit   = case when public.foods_shared.created_by = auth.uid() then excluded.unit   else public.foods_shared.unit end,
-    -- se o criador mudar os valores de um alimento criado à mão, volta a precisar de aprovação
-    verified = case when public.foods_shared.created_by = auth.uid() and public.foods_shared.src = 'user' and excluded.v is distinct from public.foods_shared.v then false else public.foods_shared.verified end,
+    -- se o criador mudar os valores de um alimento criado à mão, as confirmações dos outros deixam de valer
+    verified = case when public.foods_shared.created_by = auth.uid() and public.foods_shared.src = 'user' and excluded.v is distinct from public.foods_shared.v
+                    then public.food_kcal_ok(excluded.v) and coalesce(public.foods_shared.barcode, excluded.barcode) is not null and public.foods_shared.reports = 0
+                    else public.foods_shared.verified end,
+    confirmed_by = case when public.foods_shared.created_by = auth.uid() and public.foods_shared.src = 'user' and excluded.v is distinct from public.foods_shared.v
+                    then '{}' else public.foods_shared.confirmed_by end,
     barcode= coalesce(public.foods_shared.barcode, excluded.barcode);
 end $$;
 
--- reportar um erro: o alimento sai da pesquisa de todos até o admin rever (uma vez por conta)
+-- reportar um erro (uma vez por conta, só alimentos de outros): perde o ✓; com 2 reportes de contas diferentes fica escondido
 create or replace function public.report_food(p_id bigint) returns void
 language plpgsql security definer set search_path = public as $$ begin
   if auth.uid() is null then raise exception 'not authenticated'; end if;
-  update public.foods_shared set reports = reports + 1, reported_by = array_append(reported_by, auth.uid()), verified = false
-   where id = p_id and not (auth.uid() = any(reported_by)) and (verified or created_by = auth.uid());
+  update public.foods_shared set reports = reports + 1, reported_by = array_append(reported_by, auth.uid()), verified = false,
+         hidden = hidden or reports + 1 >= 2
+   where id = p_id and not hidden and created_by is distinct from auth.uid() and not (auth.uid() = any(reported_by));
 end $$;
--- admin: aprovar (p_ok = true) ou esconder (p_ok = false) um alimento; para apagar usa-se delete
+-- confirmar que os valores estão certos (uma vez por conta, só alimentos de outros, não escondidos)
+create or replace function public.confirm_food(p_id bigint) returns void
+language plpgsql security definer set search_path = public as $$ begin
+  if auth.uid() is null then raise exception 'not authenticated'; end if;
+  update public.foods_shared set confirmed_by = array_append(confirmed_by, auth.uid()),
+         verified = verified or (reports = 0 and cardinality(confirmed_by) + 1 >= case when src = 'user' then 1 else 2 end)
+   where id = p_id and not hidden and created_by is distinct from auth.uid()
+     and not (auth.uid() = any(confirmed_by)) and not (auth.uid() = any(reported_by));
+end $$;
+-- admin: confirmar e voltar a mostrar (p_ok = true) ou esconder (p_ok = false) um alimento; para apagar usa-se delete
 create or replace function public.admin_food(p_id bigint, p_ok boolean) returns void
 language plpgsql security definer set search_path = public as $$ begin
   if not public.is_admin(auth.uid()) then raise exception 'not allowed'; end if;
-  update public.foods_shared set verified = p_ok, reports = case when p_ok then 0 else reports end, reported_by = case when p_ok then '{}' else reported_by end where id = p_id;
+  update public.foods_shared set verified = p_ok, hidden = not p_ok,
+         reports = case when p_ok then 0 else reports end, reported_by = case when p_ok then '{}' else reported_by end where id = p_id;
 end $$;
-revoke execute on function public.report_food(bigint), public.admin_food(bigint, boolean), public.food_kcal_ok(jsonb) from public, anon;
-grant execute on function public.report_food(bigint), public.admin_food(bigint, boolean), public.food_kcal_ok(jsonb) to authenticated;
+-- passagem para a 3.ª versão (pode correr várias vezes): esconder os que têm 2+ reportes; dar ✓ aos criados à mão com código de barras e calorias certas
+update public.foods_shared set hidden = true where reports >= 2 and not hidden and not verified;
+update public.foods_shared set hidden = true, verified = false where src <> 'usda' and not hidden and (v->>0)::numeric = 0 and (v->>1)::numeric = 0 and (v->>2)::numeric = 0 and (v->>3)::numeric = 0;
+update public.foods_shared set verified = true where src = 'user' and not verified and not hidden and reports = 0 and barcode is not null and public.food_kcal_ok(v);
+revoke execute on function public.report_food(bigint), public.confirm_food(bigint), public.admin_food(bigint, boolean), public.food_kcal_ok(jsonb) from public, anon;
+grant execute on function public.report_food(bigint), public.confirm_food(bigint), public.admin_food(bigint, boolean), public.food_kcal_ok(jsonb) to authenticated;
 revoke execute on function public.share_food(jsonb), public.food_norm(text) from public, anon;
 grant execute on function public.share_food(jsonb), public.food_norm(text) to authenticated;

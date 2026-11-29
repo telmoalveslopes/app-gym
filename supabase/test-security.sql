@@ -1,7 +1,7 @@
 -- Teste das regras de segurança (RLS) na base de dados REAL, sem criar contas a sério.
 -- Cria utilizadores falsos, faz-se passar por cada um (admin, PT, aluno, intruso, anónimo) e tenta o que deve
 -- ser permitido e o que deve ser bloqueado. No fim desfaz TUDO (nada fica gravado). Correr no SQL Editor.
--- Cada linha do resultado deve dizer "ok" (50 linhas desde 28-11-2026).
+-- Cada linha do resultado deve dizer "ok" (60 linhas desde 29-11-2026).
 create temp table if not exists t_out (n int, result text);
 truncate t_out;
 do $$
@@ -81,21 +81,43 @@ begin
     perform set_config('request.jwt.claims', json_build_object('sub', s, 'role', 'authenticated')::text, true);
     delete from public.foods_shared where k = 'off:5600000000001'; get diagnostics n = row_count; o := o || '41 quem criou apaga: ' || case when n = 1 then 'ok' else 'FALHOU' end || '|';
     perform public.share_food('{"src":"usda","ext":"123","name":"Teste arroz","v":[130,2.7,28,0.3,0.4]}'::jsonb);
-    -- só aparecem a todos os alimentos verificados (28-11-2026, 2.ª versão)
+    -- confiança automática (29-11-2026, 3.ª versão): todos aparecem; ✓ automático ou por confirmação; 2 reportes escondem
     perform public.share_food('{"src":"user","name":"Teste bolo caseiro","v":[350,6,50,14,2]}'::jsonb);
     perform public.share_food('{"src":"off","ext":"5600000000002","name":"Teste rótulo errado","v":[900,1,1,1,0]}'::jsonb);
-    select count(*) into n from public.foods_shared where name like 'Teste %'; o := o || '44 quem cria vê os seus: ' || case when n = 3 then 'ok' else 'FALHOU ' || n end || '|';
+    perform public.share_food('{"src":"user","name":"Teste barra","barcode":"5600000000003","v":[400,20,40,18,3]}'::jsonb);
+    select count(*) into n from public.foods_shared where name like 'Teste %'; o := o || '44 quem cria vê os seus: ' || case when n = 4 then 'ok' else 'FALHOU ' || n end || '|';
+    perform public.confirm_food((select id from public.foods_shared where name = 'Teste bolo caseiro'));
+    select count(*) into n from public.foods_shared where name = 'Teste bolo caseiro' and not verified; o := o || '51 quem criou não confirma o seu: ' || case when n = 1 then 'ok' else 'FALHOU' end || '|';
+    perform public.report_food((select id from public.foods_shared where name = 'Teste bolo caseiro'));
+    select count(*) into n from public.foods_shared where name = 'Teste bolo caseiro' and reports = 0; o := o || '52 quem criou não reporta o seu: ' || case when n = 1 then 'ok' else 'FALHOU' end || '|';
     perform set_config('request.jwt.claims', json_build_object('sub', x, 'role', 'authenticated')::text, true);
-    select count(*) into n from public.foods_shared where name = 'Teste bolo caseiro'; o := o || '45 criado à mão não aparece a outros sem aprovação: ' || case when n = 0 then 'ok' else 'FALHOU' end || '|';
-    select count(*) into n from public.foods_shared where name = 'Teste rótulo errado'; o := o || '46 rótulo com calorias impossíveis não aparece: ' || case when n = 0 then 'ok' else 'FALHOU' end || '|';
-    select count(*) into n from public.foods_shared where name = 'Teste arroz'; o := o || '47 USDA aparece a todos: ' || case when n = 1 then 'ok' else 'FALHOU' end || '|';
-    begin perform public.admin_food((select id from public.foods_shared where name = 'Teste arroz'), true); o := o || '48 conta normal usa admin_food: FALHOU|'; exception when others then o := o || '48 conta normal não aprova: ok|'; end;
+    select count(*) into n from public.foods_shared where name = 'Teste bolo caseiro' and not verified; o := o || '45 criado à mão aparece a outros como por confirmar: ' || case when n = 1 then 'ok' else 'FALHOU' end || '|';
+    select count(*) into n from public.foods_shared where name = 'Teste rótulo errado' and not verified; o := o || '46 rótulo com calorias impossíveis aparece sem ✓: ' || case when n = 1 then 'ok' else 'FALHOU' end || '|';
+    select count(*) into n from public.foods_shared where name = 'Teste arroz' and verified; o := o || '47 USDA aparece a todos com ✓: ' || case when n = 1 then 'ok' else 'FALHOU' end || '|';
+    select count(*) into n from public.foods_shared where name = 'Teste barra' and verified; o := o || '53 criado à mão com código de barras e calorias certas tem ✓ logo: ' || case when n = 1 then 'ok' else 'FALHOU' end || '|';
+    begin perform public.admin_food((select id from public.foods_shared where name = 'Teste arroz'), true); o := o || '48 conta normal usa admin_food: FALHOU|'; exception when others then o := o || '48 conta normal não usa admin_food: ok|'; end;
+    perform public.confirm_food((select id from public.foods_shared where name = 'Teste bolo caseiro'));
+    perform public.confirm_food((select id from public.foods_shared where name = 'Teste bolo caseiro'));
+    select count(*) into n from public.foods_shared where name = 'Teste bolo caseiro' and verified and cardinality(confirmed_by) = 1; o := o || '54 outra conta confirma (uma só vez) e fica ✓: ' || case when n = 1 then 'ok' else 'FALHOU' end || '|';
+    perform public.confirm_food((select id from public.foods_shared where name = 'Teste rótulo errado'));
+    select count(*) into n from public.foods_shared where name = 'Teste rótulo errado' and not verified; o := o || '55 Open Food Facts estranho precisa de 2 confirmações: ' || case when n = 1 then 'ok' else 'FALHOU' end || '|';
     perform public.report_food((select id from public.foods_shared where name = 'Teste arroz'));
-    select count(*) into n from public.foods_shared where name = 'Teste arroz'; o := o || '49 reportado sai da pesquisa: ' || case when n = 0 then 'ok' else 'FALHOU' end || '|';
-    perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
-    perform public.admin_food((select id from public.foods_shared where name = 'Teste bolo caseiro'), true);
+    perform public.report_food((select id from public.foods_shared where name = 'Teste arroz'));
+    select count(*) into n from public.foods_shared where name = 'Teste arroz' and not verified and reports = 1; o := o || '49 1 reporte tira o ✓ mas não esconde (e não conta 2×): ' || case when n = 1 then 'ok' else 'FALHOU' end || '|';
+    perform set_config('request.jwt.claims', json_build_object('sub', p, 'role', 'authenticated')::text, true);
+    perform public.report_food((select id from public.foods_shared where name = 'Teste arroz'));
     perform set_config('request.jwt.claims', json_build_object('sub', x, 'role', 'authenticated')::text, true);
-    select count(*) into n from public.foods_shared where name = 'Teste bolo caseiro'; o := o || '50 aprovado pelo admin aparece a todos: ' || case when n = 1 then 'ok' else 'FALHOU' end || '|';
+    select count(*) into n from public.foods_shared where name = 'Teste arroz'; o := o || '56 2 reportes de contas diferentes escondem: ' || case when n = 0 then 'ok' else 'FALHOU' end || '|';
+    perform set_config('request.jwt.claims', json_build_object('sub', s, 'role', 'authenticated')::text, true);
+    select count(*) into n from public.foods_shared where name = 'Teste arroz'; o := o || '57 quem criou continua a ver o escondido: ' || case when n = 1 then 'ok' else 'FALHOU' end || '|';
+    perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
+    perform public.admin_food((select id from public.foods_shared where name = 'Teste arroz'), true);
+    perform public.admin_food((select id from public.foods_shared where name = 'Teste rótulo errado'), false);
+    perform set_config('request.jwt.claims', json_build_object('sub', x, 'role', 'authenticated')::text, true);
+    select count(*) into n from public.foods_shared where name = 'Teste arroz' and verified; o := o || '50 admin volta a mostrar com ✓: ' || case when n = 1 then 'ok' else 'FALHOU' end || '|';
+    select count(*) into n from public.foods_shared where name = 'Teste rótulo errado'; o := o || '58 escondido pelo admin não aparece: ' || case when n = 0 then 'ok' else 'FALHOU' end || '|';
+    begin update public.foods_shared set verified = true where name = 'Teste rótulo errado'; get diagnostics n = row_count; o := o || '59 não se dá ✓ direto na tabela: ' || case when n = 0 then 'ok' else 'FALHOU' end || '|'; exception when others then o := o || '59 não se dá ✓ direto na tabela: ok|'; end;
+    begin perform public.share_food('{"src":"off","ext":"5600000000004","name":"Teste vazio","v":[0,0,0,0,0]}'::jsonb); o := o || '60 alimento sem valores: FALHOU|'; exception when others then o := o || '60 alimento sem valores recusado: ok|'; end;
     -- sem sessão (anon)
     perform set_config('role', 'anon', true); perform set_config('request.jwt.claims', '{"role":"anon"}', true);
     begin select count(*) into n from public.app_data; o := o || '33 anónimo lê app_data: ' || case when n = 0 then 'ok (0 linhas)' else 'FALHOU' end || '|'; exception when others then o := o || '33 anónimo bloqueado: ok|'; end;
@@ -109,6 +131,6 @@ begin
   insert into t_out select ord, v from unnest(string_to_array(trim(trailing '|' from o), '|')) with ordinality as z(v, ord);
 end $$;
 select result from t_out order by n;
--- resumo (a tabela acima tem as 50 linhas; aqui só o total e o que falhou)
+-- resumo (a tabela acima tem as 60 linhas; aqui só o total e o que falhou)
 select count(*) filter (where result not like '%FALHOU%' and result not like 'ERRO%') as ok, count(*) as total,
   coalesce(string_agg(result, ' | ') filter (where result like '%FALHOU%' or result like 'ERRO%'), 'nenhuma falha') as falhas from t_out;

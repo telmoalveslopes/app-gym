@@ -11,13 +11,27 @@ let OS={src:'',q:'',st:'',res:[],eq:''};
 function onlCard(){const q=(FS.q||'').trim(),ok=q.length>=3;return `<div class="card" style="margin-top:14px"><h2>🌍 ${x('onl')}</h2><div class="mut" style="margin-bottom:8px">${x('onlh')}</div>
 <button class="btn ${ok?'':'alt'} full" ${ok?'':'disabled'} onclick="onlS('off')">${x('offb')}</button><button class="btn alt full" ${ok?'':'disabled'} onclick="onlS('usda')">${x('usdab')}</button><div id="ores">${onlRes()}</div></div>`}
 function onlRes(){if(OS.q!==(FS.q||'').trim())return'';if(OS.st=='load')return `<div class="mut">${x('srch')}</div>`;if(OS.st=='err')return `<div class="mut">${x('neterr')}</div>`;if(OS.st=='rl')return `<div class="mut">${x('usdarl')}</div>`;if(OS.st=='ok'&&!OS.res.length)return `<div class="mut">${x('nores')}</div>`;
-return (OS.src=='usda'&&OS.eq&&norm(OS.eq)!=norm(OS.q)?`<div class="mut" style="margin:4px 0">🔤 ${x('usdaq')}: <b style="color:var(--tx)">${esc(OS.eq)}</b></div>`:'')+OS.res.map((r,i)=>`<div class="row" style="cursor:pointer" onclick="onlPick(${i})"><div class="grow">${esc(r.pt||r.n)}<div class="mut">${r.pt&&r.pt!=r.n?esc(r.n)+' · ':''}${esc(r.b||'')}${r.b?' · ':''}${OS.src=='off'?'Open Food Facts':'USDA'}</div></div><span class="mut">${r.k!=null?Math.round(r.k)+' kcal':'›'}</span></div>`).join('')}
+return (OS.src=='usda'&&OS.eq&&norm(OS.eq)!=norm(OS.q)?`<div class="mut" style="margin:4px 0">🔤 ${x('usdaq')}: <b style="color:var(--tx)">${esc(OS.eq)}</b></div>`:'')+OS.res.map((r,i)=>`<div class="row" style="cursor:pointer" onclick="onlPick(${i})"><div class="grow">${esc(r.pt||r.n)}<div class="mut">${r.pt&&r.pt!=r.n?esc(r.n)+' · ':''}${esc(r.b||'')}${r.b?' · ':''}${OS.src=='off'?'Open Food Facts':'USDA'}</div></div><span class="mut">${r.k!=null?Math.round(r.k)+' kcal':r.nv?x('offnv0'):'›'}</span></div>`).join('')}
 // kcal como em usdaFood: a 208 tem prioridade; senão a primeira de 957/958
 const usdaK=f=>{const n=f.foodNutrients||[],a=n.find(z=>String(z.nutrientNumber)=='208');return a?a.value:(n.find(z=>['957','958'].includes(String(z.nutrientNumber)))||{}).value};
 const drawOR=()=>{const e=$('#ores');if(e)e.innerHTML=onlRes()};
+// produto do Open Food Facts sem valores nutricionais (muitos em Portugal): não se guarda com zeros; abre «criar alimento» com o nome e o código
+const offEmpty=f=>!(+f.v[0])&&!(+f.v[1])&&!(+f.v[2])&&!(+f.v[3]);
+Object.assign(D,{offnv:['Este produto ainda não tem os valores no Open Food Facts. Copia-os do rótulo (por 100 g): fica para ti e para toda a gente.',"This product has no nutrition values on Open Food Facts yet. Copy them from the label (per 100 g): it's saved for you and everyone."],offnv0:['sem valores','no values']});
+// Open Food Facts: duas pesquisas ao mesmo tempo, uma só com produtos vendidos em Portugal (aparecem primeiro, 🇵🇹) e outra no mundo.
+// A pesquisa procura no nome e na marca (ex.: «mimosa», «leite mimosa»). Se nada aparecer com várias palavras, tenta sem a última.
+const OCACHE=new Map();
+async function offSearch(q){if(OCACHE.has(q))return OCACHE.get(q);
+const get=async s=>{const r=await fetch('https://search.openfoodfacts.org/search?q='+encodeURIComponent(s)+'&page_size=25&fields=code,product_name,brands,quantity,countries,nutriments');if(!r.ok)throw r.status;return (await r.json()).hits||[]};
+const lq=q.replace(/["\\:()\[\]{}^~*?!+\-&|\/]/g,' ').replace(/\s+/g,' ').trim();if(!lq)return[];
+const run=async s=>{const [pt,w]=await Promise.all([get(s+' countries:"en:portugal"').catch(()=>[]),get(s)]);return[...pt,...w]};
+let hits=await run(lq);const ws=lq.split(' ');if(!hits.length&&ws.length>1)hits=await run(ws.slice(0,-1).join(' '));
+const seen=new Set(),out=[];for(const h of hits){if(!h.product_name||!h.code||seen.has(h.code))continue;seen.add(h.code);
+const pt=(h.countries||[]).includes('en:portugal'),nu=h.nutriments||{},kc=+nu['energy-kcal_100g']>=0?+nu['energy-kcal_100g']:+nu['energy-kj_100g']>0?nu['energy-kj_100g']/4.184:+nu.energy_100g>0?nu.energy_100g/4.184:null,hasV=kc!=null&&(kc>0||+nu.proteins_100g>0||+nu.carbohydrates_100g>0||+nu.fat_100g>0);
+out.push({id:h.code,n:h.product_name,pt0:pt,k:hasV?kc:null,nv:!hasV,b:[(pt?'🇵🇹':''),(h.brands||[]).map(b=>String(b).replace(/^xx:/,'')).join(', '),h.quantity].filter(Boolean).join(' · ')})}
+out.sort((a,b)=>(a.nv-b.nv)||(b.pt0-a.pt0));const r=out.slice(0,30);OCACHE.set(q,r);return r}
 async function onlS(src){const q=(FS.q||'').trim();if(q.length<3)return;OS={src,q,st:'load',res:[]};drawOR();
-try{if(src=='off'){const j=await (await fetch('https://search.openfoodfacts.org/search?q='+encodeURIComponent(q)+'&page_size=25&fields=code,product_name,brands,quantity')).json();
-OS.res=(j.hits||[]).filter(h=>h.product_name&&h.code).map(h=>({id:h.code,n:h.product_name,b:[(h.brands||[]).map(b=>String(b).replace(/^xx:/,'')).join(', '),h.quantity].filter(Boolean).join(' · ')}))}
+try{if(src=='off'){OS.res=await offSearch(q)}
 else{const [eq]=usdaQ(q);OS.eq=eq;let fs=UCACHE.get(eq);if(!fs){const r=await fetch('https://api.nal.usda.gov/fdc/v1/foods/search?api_key='+USDA_KEY+'&query='+encodeURIComponent(eq)+'&dataType=Foundation,SR%20Legacy&pageSize=60');
 if(r.status==429){OS.st='rl';if(OS.q===(FS.q||'').trim())drawOR();return}const j=await r.json();if(j.error)throw j.error;fs=usdaRank(j.foods||[],eq).slice(0,25);UCACHE.set(eq,fs)}
 OS.res=fs.map(f=>({id:f.fdcId,n:f.description,pt:usdaPT(f.description),b:f.foodCategory||'',k:usdaK(f),raw:f}))}
@@ -29,5 +43,5 @@ if(!v[0])v[0]=Math.round(4*v[1]+4*v[2]+9*v[3]);let n=usdaPT(f.description)+' (US
 async function onlPick(i){const r=OS.res[i];if(!r)return;let f=null;
 if(OS.src=='usda'){const ex=S.cfoods.find(c=>c.src=='USDA'&&(c.fdc==r.id||c.n.startsWith(r.n+' (USDA)')||(r.pt&&c.n.startsWith(r.pt+' (USDA)'))));f=ex||usdaFood(r.raw);if(!ex)S.cfoods.push(f);if(typeof shareFood=='function')shareFood(f,'usda',r.id)}
 else{const known=S.barcodes[r.id];if(known&&fInfo(known))f=fInfo(known);else{OS.st='load';drawOR();try{const j=await (await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(r.id)+'.json?fields=product_name,brands,nutriments,serving_quantity')).json();
-if(!j||j.status!=1)throw 0;f=offFood(j.product,r.id);f.src='Open Food Facts';S.cfoods.push(f);S.barcodes[r.id]=f.n;if(typeof shareFood=='function')shareFood({...f,brand:j.product.brands||''},'off',r.id,r.id)}catch(e){OS.st='err';drawOR();return}}}
+if(!j||j.status!=1)throw 0;f=offFood(j.product,r.id);if(offEmpty(f)){OS.st='ok';drawOR();FS.sel=null;FS.mk={n:f.n,v:['','','','',''],bc:String(r.id),why:'offnv'};drawFD();return}f.src='Open Food Facts';S.cfoods.push(f);S.barcodes[r.id]=f.n;if(typeof shareFood=='function')shareFood({...f,brand:j.product.brands||''},'off',r.id,r.id)}catch(e){OS.st='err';drawOR();return}}}
 save();OS.st='ok';FS.sel=f.n;FS.g=f.u||100;drawFD()}
