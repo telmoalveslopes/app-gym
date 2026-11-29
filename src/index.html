@@ -1,5 +1,7 @@
 <!doctype html>
 <html lang="pt"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://world.openfoodfacts.org https://search.openfoodfacts.org https://api.nal.usda.gov; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#09090b">
 <title>App Gym</title>
@@ -32,6 +34,7 @@
 <script src="js/10-settings.js"></script>
 <script src="js/11-icons-ui.js"></script>
 <script src="js/12-nutrients-data.js"></script>
+<script src="js/13a-fastfood-data.js"></script>
 <script src="js/13-foods-data.js"></script>
 <script src="js/14-nutrition-logic.js"></script>
 <script src="js/15-nutrition-view.js"></script>
@@ -46,6 +49,10 @@
 <script src="js/23-body.js"></script>
 <script src="js/24-more.js"></script>
 <script src="js/25-shared-foods.js"></script>
+<script src="js/26-food-search.js"></script>
+<script src="js/27-swipe.js"></script>
+<script src="js/28-cardio.js"></script>
+<script src="js/29-feedback.js"></script>
 <script src="js/99-main.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http')){const sw=navigator.serviceWorker,had=!!sw.controller;let rl=0;
 sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')r.update().catch(()=>{})})).catch(()=>{});

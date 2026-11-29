@@ -55,10 +55,11 @@ src/
     10-settings        definições (⚙️)
     11-icons-ui        ícones e anéis
     12-nutrients-data  NU: 81 nutrientes (nome PT/EN, unidade, grupo)
+    13a-fastfood-data  fast food das cadeias em Portugal (tabelas oficiais; gerado por docs/fastfood/build-app.mjs)
     13-foods-data      base de alimentos (FDB, FDB2, FDB3, FXS) e estimativas
     14-nutrition-logic TDEE (Mifflin-St Jeor), metas, RDA por sexo/idade/peso, totais
     15-nutrition-view  ecrã Nutrição, relatório, anéis, calculadora
-    16-barcode         leitor de código de barras + Open Food Facts
+    16-barcode         leitor de código de barras (BarcodeDetector ou ZXing incluído) + Open Food Facts
     17-profile         ecrã Perfil, estatísticas, calendário
     18-extras          histórico por exercício, peso, recentes, 7 dias, exportar
     19-online-foods    pesquisa online (Open Food Facts, USDA)
@@ -67,15 +68,23 @@ src/
     24-more            água, recordes, músculos, unilaterais, calendário, guardar/cancelar
     23-body            calculadora de TDEE (Definições → Corpo/Atividade) e aba Evolução do Perfil
     22-coach           personal trainer: aba «Alunos» do PT (lista, dia, cargas, plano), «O meu plano» do aluno, admin
+    25-shared-foods    alimentos da comunidade (Supabase foods_shared)
+    26-food-search     pesquisa de alimentos numa só lista (app, fast food, os meus, comunidade, marcas online, USDA)
+    27-swipe           deslizar para a esquerda para apagar (rotinas, treinos, alimentos) com «Anular»
+    28-cardio          campos de cardio (pace, velocidade, andares, FC…) em e.cx
+    29-feedback        reportar problemas (testadores), erros guardados, guia de início
     99-main            render R() e arranque
   config.js           ligação à nuvem (URL + chave pública)
   vendor/supabase.js  biblioteca Supabase (offline)
+  vendor/zxing.min.js leitor de códigos de barras (ZXing 0.21.3, carregado só ao abrir o leitor)
 supabase/schema.sql   tabelas e regras de segurança da base de dados
 supabase/emails/      modelos dos emails automáticos (com código de 6 dígitos) e como os ligar
-tests/                base de dados falsa para testes (npm run test:cloud)
+tests/                base de dados falsa (npm run test:cloud) e teste «os dados nunca se perdem» (tests/data-safety.mjs)
 docs/ESTADO.md        estado do projeto e histórico (atualizado a cada mudança)
 docs/IPHONE-NATIVO.md plano para passar a app nativa no iPhone (TestFlight/App Store)
-scripts/  serve.mjs (dev), build.mjs (src -> www), check.mjs (sintaxe), apk.mjs, test-cloud.mjs, icons.cjs
+docs/GUIA-TESTADORES.md  mensagem e guia para quem vai testar a app
+docs/SEGURANCA.md     revisão de segurança e arquitetura (30-11-2026)
+scripts/  serve.mjs (dev), build.mjs (src -> www), check.mjs (sintaxe, scripts no index, nomes repetidos, teste dos dados), apk.mjs, test-cloud.mjs, icons.cjs
 ```
 Dados: ficam no aparelho (`localStorage`, chave `appgym1`, com cópia diária) e, com conta, na base de dados Supabase (`app_data` + `app_backups`). Tudo explicado em **[docs/ESTADO.md](docs/ESTADO.md)**: estado do projeto, como ligar a base de dados, garantias e histórico. Os ficheiros `js/` NÃO são módulos ES: a ordem no `index.html` importa.
 

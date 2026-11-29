@@ -9,8 +9,8 @@ return `<div class="card"><div class="meal"><b class="grow">💧 ${x('wtr')}</b>
 <div class="wbar"><i style="width:${p}%"></i></div>
 <div class="chips" style="margin-top:10px">${q.map(v=>{const m=S.set.uv=='oz'?Math.round(v*29.5735):v;return `<button class="chip" onclick="A.wadd(${m})">＋ ${v} ${U.v()}</button>`}).join('')}</div>
 <div style="display:flex;gap:8px;margin-top:8px"><input id="wcus" type="number" inputmode="decimal" placeholder="${x('wcus')} (${U.v()})"><button class="btn" onclick="const v=+uOut('v',$('#wcus').value);if(v>0)A.wadd(v)">＋</button></div>
-${l.length?`<div class="wlog">${l.map((e,i)=>`<span class="wit">${fu('v',e.g)}<button onclick="A.wdel(${i})" title="${x('dl')}">✕</button></span>`).join('')}</div>`:''}</div>`}
-Object.assign(A,{wadd(ml){const a=S.nlog[ND]=S.nlog[ND]||{};a.w=(a.w||[]).concat([{n:'Água',g:Math.round(+ml)}]);saveN(ND);R()},wdel(i){const a=(S.nlog[ND]||{}).w;if(!a)return;a.splice(i,1);saveN(ND);R()},
+${l.length?`<div class="wlog">${l.map((e,i)=>`<span class="wit">${fu('v',e.g)}<button onclick="A.wtdel(${i})" title="${x('dl')}">✕</button></span>`).join('')}</div>`:''}</div>`}
+Object.assign(A,{wadd(ml){const a=S.nlog[ND]=S.nlog[ND]||{};a.w=(a.w||[]).concat([{n:'Água',g:Math.round(+ml)}]);saveN(ND);R()},wtdel(i){const a=(S.nlog[ND]||{}).w;if(!a)return;a.splice(i,1);saveN(ND);R()},
 uni(i){const e=W.ex[i];e.uni=e.uni?0:1;S.exUni[e.name]=e.uni;save();R()}});
 
 // --- exercícios unilaterais ---

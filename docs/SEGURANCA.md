@@ -1,0 +1,33 @@
+# Segurança e arquitetura: revisão de 30-11-2026
+
+> Feita antes de abrir a app a testadores. Comparada com o que fazem apps do género (Hevy, MyFitnessPal, FatSecret, Strong):
+> contas com dados só da própria pessoa, nada de chaves secretas no telemóvel, apagar com «anular», relatórios de erros dentro da app.
+
+## 1. O que já estava bem
+- **Regras no servidor (RLS)** em todas as tabelas: cada conta só lê e escreve os seus dados; o PT só LÊ os alunos ligados; o admin não se cria pela app. Teste no servidor real: `supabase/test-security.sql` (agora **69 verificações**).
+- **Só a chave pública** no código (`src/config.js`); a `service_role` nunca vai para o código.
+- **Escrita partilhada só por funções** que validam tudo (`share_food`, `confirm_food`, `report_food`, `send_feedback`) e com limites por conta.
+- **Texto de outras pessoas escapado** (`esc()`) antes de ir para o ecrã: nomes de alimentos da comunidade, Open Food Facts, nomes de alunos.
+- **Dados nunca se perdem**: aparelho + cópia diária + nuvem + cópia diária na nuvem; `fixData()` só acrescenta.
+
+## 2. Corrigido nesta revisão
+| Problema | Risco | Correção |
+|---|---|---|
+| O painel do PT mostrava números dos dados do aluno (duração, kg, gramas…) sem os validar. Um aluno mal-intencionado podia gravar texto com código no lugar de um número (pela API, fora da app). | Código a correr na app do PT, com a sessão do PT (podia ler os outros alunos dele). | `safeData()` em `22-coach.js`: na cópia que o PT vê, números passam a números, datas a datas, textos ficam curtos. Os dados do aluno na nuvem não mudam. |
+| Sem política de conteúdo (CSP). | Se algum texto malicioso escapasse, podia enviar dados para qualquer site. | `Content-Security-Policy` no `index.html`: a app só fala com o próprio site, Supabase, Open Food Facts e USDA; sem `eval`, sem plugins, sem formulários para fora. `referrer` desligado. Testado: a app e o Supabase funcionam; outros sites ficam bloqueados. |
+| Leitor de código de barras ia buscar uma biblioteca a um site externo (jsdelivr) sempre que abria. | Depender de um site de terceiros para correr código na app; não funcionava sem rede. | Biblioteca ZXing 0.21.3 incluída na app (`src/vendor/zxing.min.js`). |
+| Dois ficheiros com uma ação com o mesmo nome (`A.wdel`): o «Apagar treino» chamava «apagar água». | Erro funcional (não de segurança), difícil de ver. | Renomeado; o `npm run check` passou a falhar se houver funções ou ações repetidas (`scripts/dupnames.mjs`). |
+| Nada garantia automaticamente que uma atualização não apaga dados. | Perda de dados de quem já usa a app. | `tests/data-safety.mjs` (corre no `npm run check`): dados no formato antigo continuam todos iguais depois de `fixData()`, e a junção de dois aparelhos não perde nada. |
+
+## 3. Recomendações que ficam para o Telmo decidir (não feitas)
+1. **SMTP próprio** (ver `supabase/emails/LEIA-ME.md`): sem ele, poucos emails por hora; com vários testadores, as confirmações falham.
+2. Supabase → Authentication: **palavra-passe mínima de 8 caracteres** e, se o plano deixar, **proteção contra palavras-passe vazadas**. Ativar **2 fatores (MFA)** na conta do Supabase e do GitHub do Telmo (são as chaves de tudo).
+3. **Apagar conta dentro da app** (RGPD: quem testa deve conseguir apagar os seus dados). Hoje faz-se à mão no Supabase.
+4. Plano grátis do Supabase **não tem cópias com recuo no tempo** (PITR). As cópias diárias da app (`app_backups`) cobrem os dados das pessoas; exportar de vez em quando a base toda (Database → Backups) é boa ideia.
+5. Junção entre aparelhos: quando dois aparelhos mudam ao mesmo tempo, a regra é «nunca perder», por isso algo apagado num aparelho pode voltar se o outro ainda o tinha. É de propósito (melhor voltar do que perder); se incomodar, a solução é guardar «apagados» (marcas) e só os aplicar depois de os dois aparelhos sincronizarem.
+
+## 4. Arquitetura (notas)
+- Scripts clássicos (não módulos), carregados por ordem no `index.html`, partilham o mesmo espaço de nomes. Funciona e é simples de publicar, mas um nome repetido substitui outro em silêncio → agora o `npm run check` apanha isso.
+- Cada área tem o seu ficheiro (`26-food-search.js`, `27-swipe.js`, `28-cardio.js`, `29-feedback.js`…). Funcionalidades novas devem ir para ficheiros novos ou para o ficheiro da sua área, e nunca redefinir funções de outro ficheiro.
+- Dados: tudo em `S` (um objeto JSON), gravado no aparelho e na nuvem. Campos novos só se acrescentam (`cx` nos exercícios de cardio, `hid` nos alimentos escondidos). `SV` continua 2.
+- Quando a app crescer muito: passar para módulos ES com um empacotador (Vite), testes de ecrã automáticos (Playwright) e a app nativa (ver `docs/IPHONE-NATIVO.md`, adiada).

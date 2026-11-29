@@ -307,3 +307,42 @@ revoke execute on function public.report_food(bigint), public.confirm_food(bigin
 grant execute on function public.report_food(bigint), public.confirm_food(bigint), public.admin_food(bigint, boolean), public.food_kcal_ok(jsonb) to authenticated;
 revoke execute on function public.share_food(jsonb), public.food_norm(text) from public, anon;
 grant execute on function public.share_food(jsonb), public.food_norm(text) to authenticated;
+
+-- =====================================================================
+-- Reportes de problemas (30-11-2026): testadores enviam pela app (Definições → Conta → «Reportar um problema»)
+-- uma mensagem e informação técnica (versão da app, aparelho, últimos erros). Nada dos dados de treino/alimentação vai junto.
+-- Regras: só quem enviou e o admin leem; escrever só pela função send_feedback (valida o tamanho, máx. 30 por dia por conta);
+-- o admin marca como visto/resolvido ou apaga com admin_feedback. Sem conta (anónimo) não lê nem envia nada.
+-- =====================================================================
+create table if not exists public.app_feedback (
+  id         bigint generated always as identity primary key,
+  user_id    uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  kind       text not null default 'bug' check (kind in ('bug','idea','other')),
+  msg        text not null check (char_length(msg) between 1 and 2000),
+  info       jsonb not null default '{}'::jsonb check (pg_column_size(info) < 20000),
+  status     text not null default 'new' check (status in ('new','seen','done')),
+  created_at timestamptz not null default now()
+);
+create index if not exists app_feedback_user on public.app_feedback (user_id, created_at);
+alter table public.app_feedback enable row level security;
+drop policy if exists "feedback read" on public.app_feedback;
+create policy "feedback read" on public.app_feedback for select to authenticated using (user_id = auth.uid() or public.is_admin(auth.uid()));
+revoke all on public.app_feedback from anon, authenticated;
+grant select on public.app_feedback to authenticated;
+create or replace function public.send_feedback(p_kind text, p_msg text, p_info jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'not allowed'; end if;
+  if (select count(*) from public.app_feedback where user_id = auth.uid() and created_at > now() - interval '1 day') >= 30 then raise exception 'too many'; end if;
+  insert into public.app_feedback (user_id, kind, msg, info)
+  values (auth.uid(), case when p_kind in ('bug','idea','other') then p_kind else 'bug' end, left(trim(coalesce(p_msg,'')), 2000), coalesce(p_info, '{}'::jsonb));
+end $$;
+create or replace function public.admin_feedback(p_id bigint, p_status text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin(auth.uid()) then raise exception 'not allowed'; end if;
+  if p_status = 'delete' then delete from public.app_feedback where id = p_id;
+  else update public.app_feedback set status = p_status where id = p_id; end if;
+end $$;
+revoke execute on function public.send_feedback(text, text, jsonb), public.admin_feedback(bigint, text) from public, anon;
+grant execute on function public.send_feedback(text, text, jsonb), public.admin_feedback(bigint, text) to authenticated;

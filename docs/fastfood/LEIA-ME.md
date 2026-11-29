@@ -1,19 +1,26 @@
-# Fast food: tabelas oficiais (trabalho a meio, 29-11-2026)
+# Fast food: tabelas oficiais (na app desde 30-11-2026, `appgym-v23`)
 
-Nada disto está ainda na app. `fastfood-extraido.json` tem 955 produtos ({c: cadeia, n: nome, g: porção, u: g/ml, v: [kcal, P, H, G, fibra, açúcar, saturada, sal] por 100 g}), só os que passaram as verificações (calorias = macros; porção coerente com os valores por 100 g).
+Na app: categoria **«Fast food»** com **968 produtos** em `src/js/13a-fastfood-data.js` (gerado, não editar à mão).
+Nomes como «Big Mac® (McDonald's)»; ao escolher um aparece a fonte (ex.: «Tabela oficial McDonald's Portugal (24-11-2026)»).
+Pesquisar o nome da cadeia («mcdonalds», «mac donalds», «kfc», «pizza hut», «dominos», «taco bell», «telepizza») mostra todos os produtos dela.
 
-Fontes oficiais (descarregadas com ok do Telmo):
-- McDonald's: https://www.mcdonalds.pt/media/11546/18-nutricao-balcao-24_novembro_2026.pdf (146 produtos; Big Tasty de fora: a tabela tem kcal errada)
-- Domino's: https://www.dominospizza.pt/gallery/pdf/nutritional_pt_pt.pdf (agosto de 2023; 258)
-- Taco Bell, KFC, Pizza Hut (grupo Ibersol): https://www.vivabem.pt/tabelas/tabela_taco_bell.pdf, tabela_kfc.pdf, tabela_pizza_hut.pdf (novembro de 2026; 203, 155, 193)
-- Telepizza: https://www.telepizza.pt/tabela-nutricional.html (página HTML, por 100 g, 1-06-2026). AINDA NÃO extraída.
-- Pans & Company (vivabem, 2019): linhas desalinhadas, fica de fora. Burger King: tabela não encontrada (procurar em burgerking.pt no browser).
+| Cadeia | Produtos | Fonte |
+|---|---|---|
+| McDonald's | 134 | https://www.mcdonalds.pt/media/11546/18-nutricao-balcao-24_novembro_2026.pdf (Big Tasty de fora: a tabela tem kcal errada) |
+| Domino's | 257 | https://www.dominospizza.pt/gallery/pdf/nutritional_pt_pt.pdf (agosto de 2023; valores por 100 g) |
+| Taco Bell | 197 | https://www.vivabem.pt/tabelas/tabela_taco_bell.pdf (Ibersol, novembro de 2026) |
+| KFC | 155 | https://www.vivabem.pt/tabelas/tabela_kfc.pdf |
+| Pizza Hut | 164 | https://www.vivabem.pt/tabelas/tabela_pizza_hut.pdf |
+| Telepizza | 61 | https://www.telepizza.pt/tabela-nutricional.html (1-06-2026; por 100 g; 2 pizzas vegan de fora: kcal não batem com as macros) |
 
-Scripts: `node pdftext.mjs <pdf> 1.5 > x.txt` (precisa de `pdfjs-dist@4`), depois `parse.mjs` (McDonald's, Domino's) e `parse2.mjs` (Ibersol).
+## Como refazer
+1. `fastfood-extraido.json` (McDonald's, Domino's, Ibersol: `pdftext.mjs` → `parse.mjs` / `parse2.mjs`) e `telepizza.json` (tirado da página com o browser).
+2. `node docs/fastfood/clean.mjs -v` → `fastfood-limpo.json`. Tira nomes vazios, partidos ou que são títulos de secção, e repetidos.
+   Pizzas da Pizza Hut com o mesmo nome e valores diferentes (outra massa ou tamanho; a tabela não diz qual): fica só a primeira.
+3. `node docs/fastfood/build-app.mjs` → `src/js/13a-fastfood-data.js`. Subir `VERSION` em `src/sw.js` e publicar.
 
-## Falta fazer
-1. Limpar antes de usar: tirar nomes vazios, nomes partidos ou de secção («do Campo», «Molhos)», «Carbonaras», «Para Partilhar», «Mexican»…), e nomes repetidos com valores diferentes (sobretudo pizzas da Pizza Hut sem o tipo de massa). Se forem repetidos mas iguais, fica um.
-2. Extrair a Telepizza (tabelas HTML com 9 colunas, por 100 g).
-3. Na app: nova categoria «Fast food» em `src/js/13-foods-data.js` (FDB), com linhas curtas `Nome (Cadeia)|porção|kcal,P,H,G,fibra,açúcar,saturada,sódio_mg`. O sódio é sal×393. Juntar 'Fast food' ao AP() (→ 'v'). Mostrar a fonte e a data.
-4. Testar a pesquisa (ex.: «big mac», «zinger», «burrito») e publicar (subir VERSION).
-5. Opcional: a base USDA «Branded» precisa de uma chave USDA própria (o DEMO_KEY esgota-se logo).
+## Falta
+- **Burger King**: tabela oficial não encontrada (procurar em burgerking.pt com o browser).
+- Pans & Company fica de fora (tabela de 2019 que não se lê bem).
+- Pizza Hut: saber o tipo de massa das pizzas repetidas (abrir o PDF e ver os títulos das secções) para as voltar a pôr com o nome certo.
+- Opcional: chave USDA própria (grátis em https://fdc.nal.usda.gov/api-key-signup) → `src/config.js` como `usda`. Dá 1000 pesquisas por hora (a pública dá ~30) e permite juntar a base «Branded» (~400 mil produtos de marca, sobretudo dos EUA).

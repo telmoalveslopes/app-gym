@@ -13,16 +13,13 @@ const nit=n=>n+" "+x(n==1?"itm1":"itms"),fkc=l=>l.reduce((a,e)=>{const f=fInfo(e
 // --- adicionar alimento: primeiro o que já comeste (dias anteriores, recentes, refeições guardadas); pesquisar é um passo à parte ---
 function openFD(m){FS={m,v:'home',tab:'rec',q:'',c:'',sel:null,g:100,mk:null,cm:null,pick:0};drawFD()}
 function closeFD(){FS=null;$('#fd').style.display='none';if(tab=='alunos')R()}
-function drawFD(){const p=$('#fd'),s=FS;p.style.display='block';const bld=s.cm&&!s.pick,srch=s.v=='search'&&!s.sel&&!s.mk&&!bld;
+function drawFD(){const p=$('#fd'),s=FS;if(s.bcLink&&s.sel&&fInfo(s.sel)){S.barcodes[s.bcLink]=s.sel;s.bcLink=null;save();setTimeout(()=>alert(x('bc_linked')),50)}p.style.display='block';const bld=s.cm&&!s.pick,srch=s.v=='search'&&!s.sel&&!s.mk&&!bld;
 const title=s.mk?x('cf').replace('+ ',''):bld?(s.cm.id?x('cmed'):x('cmnew')):s.pick?x('cmadd'):mname(s.m);
 const head=`<div style="display:flex;align-items:center;gap:6px">${srch?`<button class="btn alt sm" onclick="fdBack()">←</button>`:''}<h1 style="flex:1;font-size:24px">${esc(title)}</h1>${s.sel||s.mk||bld?'':`<button class="btn alt sm" onclick="FS.mk={n:FS.q.trim(),v:['','','','','']};drawFD()">${x('cf')}</button><button class="btn alt sm" onclick="openBC()">▦</button>`}<button class="btn red" onclick="closeFD()">✕</button></div>`;
 const body=s.mk?mkF():s.sel?selF():bld?cmF():srch?`<input id="fq" placeholder="${x('srchf')}" oninput="FS.q=this.value;listFD()"><div class="chips">${['',...Object.keys(FDB),'★'].map(c=>`<button class="chip ${s.c===c?'on':''}" data-c="${c}" onclick="FS.c=this.dataset.c;drawFD()">${c?cat(c):x('al')}</button>`).join('')}</div><div id="fl"></div>`:fdHome();
 p.innerHTML=`<div class="w" style="padding-bottom:40px">${head}${body}</div>`;
 if(srch){const q=$('#fq');q.value=s.q;listFD();if(s.foc){s.foc=0;q.focus()}}if(s.sel)pvF()}
 function fdBack(){FS.q='';FS.c='';if(FS.pick)FS.pick=0;FS.v='home';drawFD()}
-function listFD(){const q=norm(FS.q),all=[...S.cfoods.map(f=>({...f,c:'★'})),...FOODS].filter(f=>(!FS.c||f.c===FS.c)&&norm(f.n+' '+xn(f.n)).includes(q)).sort((a,b)=>xn(a.n).localeCompare(xn(b.n),L));
-const rw=f=>`<div class="row" data-n="${esc(f.n)}" onclick="FS.sel=this.dataset.n;FS.g=fInfo(FS.sel).u||100;drawFD()"><div class="grow">${f.c=='★'?'★ ':''}${esc(xn(f.n))}<div class="mut">${f.c=='★'?'':cat(f.c)+' · '}${f.u} g</div></div><span class="mut">${f.v[0]} kcal/100g</span></div>`;
-$('#fl').innerHTML=`<div id="fsh">${typeof shCard=='function'?shCard():''}</div>`+((FS.q||'').trim().length>=3?onlCard():'')+all.map(rw).join('');if(typeof shSearch=='function')shSearch(FS.q)}
 
 // dias anteriores com esta refeição (sem repetir combinações iguais)
 const fsig=l=>l.map(e=>e.n+'@'+e.g).sort().join('|');
@@ -38,7 +35,7 @@ let b='';
 if(s.tab=='rec')b=(pd.length?`<h2 style="margin-top:14px">📅 ${x('prevd')}</h2>`+pd.map(z=>`<div class="card fday"><div style="display:flex;align-items:center;gap:8px"><div class="grow"><b class="cap">${dlab(z.d,z.i)}</b><div class="mut">${nit(z.l.length)} · ${Math.round(fkc(z.l))} kcal</div></div><button class="btn ar sm" onclick="addDay('${z.d}')">＋ ${x('addall')}</button></div><div class="mut clamp" style="margin:6px 0 0">${z.l.map(e=>esc(xn(e.n))+' '+e.g+' g').join(' · ')}</div></div>`).join(''):'')
 +`<h2 style="margin-top:14px">🕘 ${x('rfood')}</h2>`+(rf.length?`<div class="card" style="padding-top:2px;padding-bottom:2px">${rf.map(([f,g])=>fRow(f,g)).join('')}</div>`:`<div class="card empty">${x('rnone2')}</div>`);
 else if(s.tab=='ml')b=`<button class="btn ar full" onclick="FS.cm={n:'',items:[]};drawFD()">＋ ${x('cmnew')}</button>`+(S.cmeals.length?S.cmeals.slice().sort((a,b)=>(b.cr?1:0)-(a.cr?1:0)).map(c=>`<div class="card"><div style="display:flex;align-items:center;gap:8px"><div class="grow"><b>${esc(c.n)}</b>${c.cr?' <span class="pill" style="font-size:12px">🧑‍🏫 PT</span>':''}<div class="mut">${nit(c.items.length)} · ${Math.round(fkc(c.items))} kcal</div></div><button class="ibtn s" onclick="editCM(${c.id})">✏️</button><button class="btn ar sm" onclick="addCM(${c.id})">＋</button></div><div class="mut clamp" style="margin:6px 0 0">${c.items.map(e=>esc(xn(e.n))+' '+e.g+' g').join(' · ')}</div></div>`).join(''):`<div class="card empty">${x('cmnone')}</div>`);
-else b=S.cfoods.length?`<div class="card" style="padding-top:2px;padding-bottom:2px">${S.cfoods.slice().reverse().map(f=>fRow(f,f.u||100)).join('')}</div>`:`<div class="card empty">${x('myfn')}</div>`;
+else b=S.cfoods.some(f=>!f.hid)?`<div class="mut" style="margin:10px 2px 0">${x('sw_hint')}</div><div class="card" style="padding-top:2px;padding-bottom:2px">${S.cfoods.filter(f=>!f.hid).reverse().map(f=>swW('c',f.n,fRow(f,f.u||100),'srow')).join('')}</div>`:`<div class="card empty">${x('myfn')}</div>`;
 return search+tabs+b}
 function logAdd(l){const d=ND,a=S.nlog[d]=S.nlog[d]||{};a[FS.m]=(a[FS.m]||[]).concat(l.map(e=>({n:e.n,g:+e.g||0})));saveN(d)}
 function qAdd(n,g,b){logAdd([{n,g}]);R();if(b){b.textContent='✓';b.classList.add('on');b.disabled=true}}

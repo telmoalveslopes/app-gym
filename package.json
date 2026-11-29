@@ -15,7 +15,8 @@
     "ios": "npm run cap:sync && npx cap open ios",
     "apk": "node scripts/apk.mjs",
     "test:cloud": "node scripts/test-cloud.mjs",
-    "vendor": "node -e \"require('fs').copyFileSync('node_modules/@supabase/supabase-js/dist/umd/supabase.js','src/vendor/supabase.js')\""
+    "vendor": "node -e \"require('fs').copyFileSync('node_modules/@supabase/supabase-js/dist/umd/supabase.js','src/vendor/supabase.js')\"",
+    "test:data": "node tests/data-safety.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^6.0.0",
@@ -24,6 +25,7 @@
     "@supabase/supabase-js": "^2.119.2"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.0.0"
+    "@capacitor/cli": "^6.0.0",
+    "@zxing/library": "^0.21.3"
   }
 }

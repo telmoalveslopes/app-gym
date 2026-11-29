@@ -5,7 +5,7 @@
 //  coach_plans: o PT escreve para alunos ligados; o aluno só lê.
 // MOCK.setRole('email','coach'|'admin'|'user') faz o papel do SQL Editor do Supabase.
 (function(){
-const db=()=>{const d=JSON.parse(localStorage.getItem('MOCKDB')||'{"app_data":[],"app_backups":[],"users":{}}');['profiles','coach_links','coach_plans','foods_shared'].forEach(k=>d[k]=d[k]||[]);return d},put=d=>localStorage.setItem('MOCKDB',JSON.stringify(d));
+const db=()=>{const d=JSON.parse(localStorage.getItem('MOCKDB')||'{"app_data":[],"app_backups":[],"users":{}}');['profiles','coach_links','coach_plans','foods_shared','app_feedback'].forEach(k=>d[k]=d[k]||[]);return d},put=d=>localStorage.setItem('MOCKDB',JSON.stringify(d));
 const sess=()=>JSON.parse(localStorage.getItem('MOCKSES')||'null');let cbs=[];const emit=(ev,s)=>cbs.forEach(c=>c(ev,s));
 const R=(data,error)=>Promise.resolve(error?{data:null,error:{message:error}}:{data,error:null});
 const isCoach=(d,u)=>d.profiles.some(p=>p.user_id===u&&(p.role=='coach'||p.role=='admin')),isAdmin=(d,u)=>d.profiles.some(p=>p.user_id===u&&p.role=='admin');
@@ -14,7 +14,7 @@ const emailOf=(d,id)=>Object.keys(d.users).find(e=>d.users[e].id===id);
 // quem pode ver cada linha
 const canSee={app_data:(d,u,r)=>r.user_id===u||linked(d,u,r.user_id),app_backups:(d,u,r)=>r.user_id===u,
 profiles:(d,u,r)=>r.user_id===u||d.coach_links.some(l=>(l.coach_id===u&&l.student_id===r.user_id)||(l.student_id===u&&l.coach_id===r.user_id)),
-coach_links:(d,u,r)=>r.coach_id===u||r.student_id===u,coach_plans:(d,u,r)=>r.coach_id===u||r.student_id===u,foods_shared:(d,u,r)=>!r.hidden||r.created_by===u||isAdmin(d,u)};
+coach_links:(d,u,r)=>r.coach_id===u||r.student_id===u,coach_plans:(d,u,r)=>r.coach_id===u||r.student_id===u,foods_shared:(d,u,r)=>!r.hidden||r.created_by===u||isAdmin(d,u),app_feedback:(d,u,r)=>r.user_id===u||isAdmin(d,u)};
 const keyOf={app_data:r=>r.user_id,app_backups:r=>r.user_id+'|'+r.day,coach_plans:r=>r.coach_id+'|'+r.student_id};
 window.MOCK={fail:false,calls:[],setRole(email,role){const d=db(),u=d.users[email];if(!u)throw 'no user';const p=d.profiles.find(z=>z.user_id===u.id);if(p)p.role=role;else d.profiles.push({user_id:u.id,role,name:null,coach_code:null});put(d)}};
 function q(t){const st={t,f:[],inf:[],op:'select',row:null,one:0,maybe:0};const api={
@@ -50,6 +50,8 @@ share_food(d,u,a){const p=a.p||{},n=String(p.name||'').trim().slice(0,120),v=p.v
  put(d);return null},
 report_food(d,u,a){const f=d.foods_shared.find(z=>z.id===a.p_id);if(f&&!f.hidden&&f.created_by!==u&&!(f.reported_by||[]).includes(u)){f.reports=(f.reports||0)+1;f.reported_by=(f.reported_by||[]).concat(u);f.verified=false;if(f.reports>=2)f.hidden=true;put(d)}return null},
 confirm_food(d,u,a){const f=d.foods_shared.find(z=>z.id===a.p_id),c=f&&(f.confirmed_by||[]);if(f&&!f.hidden&&f.created_by!==u&&!c.includes(u)&&!(f.reported_by||[]).includes(u)){f.confirmed_by=c.concat(u);if(!f.reports&&f.confirmed_by.length>=(f.src=='user'?1:2))f.verified=true;put(d)}return null},
+send_feedback(d,u,a){const m=String(a.p_msg||'').trim().slice(0,2000);if(!m)throw 'empty';if(d.app_feedback.filter(z=>z.user_id===u&&Date.now()-Date.parse(z.created_at)<864e5).length>=30)throw 'too many';d.app_feedback.push({id:d.app_feedback.length+1,user_id:u,kind:['bug','idea','other'].includes(a.p_kind)?a.p_kind:'bug',msg:m,info:a.p_info||{},status:'new',created_at:new Date().toISOString()});put(d);return null},
+admin_feedback(d,u,a){if(!isAdmin(d,u))throw 'not allowed';if(a.p_status=='delete')d.app_feedback=d.app_feedback.filter(z=>z.id!==a.p_id);else{const r=d.app_feedback.find(z=>z.id===a.p_id);if(r)r.status=a.p_status}put(d);return null},
 admin_food(d,u,a){if(!isAdmin(d,u))throw 'not allowed';const f=d.foods_shared.find(z=>z.id===a.p_id);if(f){f.verified=!!a.p_ok;f.hidden=!a.p_ok;if(a.p_ok){f.reports=0;f.reported_by=[]}put(d)}return null},
 ensure_profile(d,u,a){let p=d.profiles.find(z=>z.user_id===u);if(!p){p={user_id:u,role:'user',name:null,coach_code:null};d.profiles.push(p)}const n=(a.p_name||'').trim().slice(0,60);if(n)p.name=n;
  if((p.role=='coach'||p.role=='admin')&&!p.coach_code)p.coach_code=Math.random().toString(16).slice(2,10).toUpperCase().padEnd(8,'0');return p},
