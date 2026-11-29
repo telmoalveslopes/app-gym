@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **29-11-2026**, versão publicada **`appgym-v21`**.
+> Ler isto primeiro. Ponto de situação em **29-11-2026**, versão publicada **`appgym-v22`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -96,7 +96,7 @@ Feita na base de dados simulada (`npm run test:cloud -- 5182`) e na app publicad
 - `npm run dev` → http://localhost:5173 (liga-se à base de dados REAL).
 - `npm run test:cloud` → cópia da app com base de dados FALSA em http://localhost:5181 (outra porta: `npm run test:cloud -- 5182`, pasta `.test-5182/`). Não termina sozinho. Na base falsa: o código do email certo é sempre `123456`; `MOCK.setRole('email','coach'|'admin')` faz de SQL Editor; `MOCK.fail=true` simula estar sem rede.
 - Testar os ecrãs com cliques e texto a sério, não só com chamadas de código. Ler também os erros da consola **depois** de recarregar (as mensagens antigas ficam na lista; usar um `console.log` de marca antes de recarregar).
-- Antes de publicar: `npm run check` (sintaxe, scripts em falta ou repetidos no `index.html`); se mexer em dados: `npm run test:cloud` e os testes de sincronização; subir `VERSION` em `src/sw.js` (agora `appgym-v21`); atualizar `docs/ESTADO.md` e este ficheiro.
+- Antes de publicar: `npm run check` (sintaxe, scripts em falta ou repetidos no `index.html`); se mexer em dados: `npm run test:cloud` e os testes de sincronização; subir `VERSION` em `src/sw.js` (agora `appgym-v22`); atualizar `docs/ESTADO.md` e este ficheiro.
 - Ficheiros `src/js/*.js` não são módulos: a ordem no `index.html` importa e cada ficheiro só pode aparecer uma vez.
 - O PowerShell 5.1 estraga acentos ao gravar ficheiros: usar as ferramentas de edição ou o Bash, não `Set-Content`.
 - Comandos com `rm` no texto (ex.: `A.rmE(`) podem ser bloqueados pela proteção do Bash: procurar com a ferramenta Grep.
