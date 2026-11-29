@@ -28,3 +28,18 @@ Ninguém mete os alimentos um a um. Juntam:
 4. **USDA como reserva** para genéricos que não estejam em mais lado nenhum (já traduzido e ordenado).
 
 Ordem sugerida: 1 (maior ganho, pouco trabalho) → 3 → 2 (depende do INSA).
+
+## Proposta de 29-11-2026: marcas todas sem depender da aprovação do admin
+**Problema (Telmo):** o «só aparece depois de o admin aprovar» não é bom. O alimento criado por uma pessoa fica escondido dos outros até alguém ir ao painel, e a base da comunidade quase não cresce.
+
+**Proposta (por decidir; nada disto está feito):**
+1. **Open Food Facts primeiro, com Portugal à frente.** A pesquisa passa a pedir antes os produtos vendidos em Portugal (`countries_tags=en:portugal`) e só depois os do resto do mundo, e a procurar também pela marca (ex.: «iogurte mimosa», «atum ramirez»). É aqui que estão quase todas as marcas do Continente, Pingo Doce, Lidl, Mercadona; não precisa de aprovação de ninguém e já está ligado.
+2. **Confiança automática em vez de aprovação manual.** Os alimentos criados à mão aparecem logo a toda a gente, com uma marca:
+   - ✓ **Confirmado** quando: as calorias batem com as macros **e** tem código de barras, ou **2 contas diferentes** o confirmaram (botão «✓ Os valores estão certos», que aparece a quem o escolhe ou lê o código de barras), ou é igual ao do Open Food Facts.
+   - ⏳ **Por confirmar** nos restantes: aparece abaixo dos confirmados, com o aviso, mas aparece.
+   - ⚠️ Com **2 reportes** de contas diferentes sai da pesquisa sozinho (hoje basta 1, o que deixa uma pessoa esconder alimentos certos).
+   - O admin deixa de ser obrigatório: o painel fica só para os reportados.
+3. **Produto que não existe em lado nenhum:** ler o código de barras → criar com os valores do rótulo → fica na comunidade (e quem quiser pode depois acrescentá-lo também ao Open Food Facts, que é aberto).
+4. Mais tarde: tabela do INSA para genéricos portugueses (depende das condições de uso).
+
+**O que exige:** mudar a função `share_food`, a regra de leitura e acrescentar `confirm_food` em `supabase/schema.sql` (corro eu no SQL Editor como da outra vez) e repetir o teste de segurança. Não mexe nos dados de ninguém.

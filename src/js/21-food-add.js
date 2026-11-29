@@ -4,7 +4,10 @@
 // S.cmeals = [{id,n,items:[{n,g}]}] refeições personalizadas (combinações de alimentos para adicionar de uma vez).
 const mealsOn=()=>S.meals.filter(m=>!m.off).map(m=>m.k);
 const mname=k=>{const m=S.meals.find(y=>y.k==k);return m&&m.n&&m.n.trim()?m.n.trim():D['m_'+k]?x('m_'+k):x('mnew')};
-const mealList=d=>{const on=mealsOn(),lg=S.nlog[d]||{};return[...on,...Object.keys(lg).filter(k=>k!='w'&&Array.isArray(lg[k])&&lg[k].length&&!on.includes(k))]};
+// S.mord = {dia:[chaves]} ordem das refeições só nesse dia (arrastar no ecrã da Nutrição). Sem entrada = ordem habitual (S.meals).
+const mealBase=d=>{const on=mealsOn(),lg=S.nlog[d]||{};return[...on,...Object.keys(lg).filter(k=>k!='w'&&Array.isArray(lg[k])&&lg[k].length&&!on.includes(k))]};
+const mealList=d=>{const b=mealBase(d),o=(S.mord||{})[d];if(!Array.isArray(o))return b;return[...o.filter(k=>b.includes(k)),...b.filter(k=>!o.includes(k))]};
+const mealCustom=d=>{const a=mealList(d),b=mealBase(d);return a.some((k,i)=>k!==b[i])};
 const nit=n=>n+" "+x(n==1?"itm1":"itms"),fkc=l=>l.reduce((a,e)=>{const f=fInfo(e.n);return a+(f?f.v[0]*e.g/100:0)},0);
 
 // --- adicionar alimento: primeiro o que já comeste (dias anteriores, recentes, refeições guardadas); pesquisar é um passo à parte ---
@@ -70,17 +73,45 @@ function saveAsCM(m){const l=(S.nlog[ND]||{})[m]||[];if(!l.length)return;const n
 // --- editar a lista de refeições (nomes, ordem, acrescentar, esconder) ---
 function openML(){drawML()}
 function closeML(){$('#ml').style.display='none';R()}
-function drawML(){const p=$('#ml');p.style.display='block';const off=S.meals.filter(m=>m.off);
+function drawML(){const p=$('#ml');p.style.display='block';
 p.innerHTML=`<div class="w" style="padding-bottom:40px"><div style="display:flex;align-items:center"><h1 style="flex:1">${x('mled')}</h1><button class="btn red" onclick="closeML()">✕</button></div><div class="mut" style="margin-top:6px">${x('mlh')}</div>
-<div class="card">${S.meals.map((m,i)=>m.off?'':`<div class="row"><input value="${esc(m.n||'')}" placeholder="${esc(D['m_'+m.k]?x('m_'+m.k):x('mnew'))}" oninput="S.meals[${i}].n=this.value;save()" style="flex:1;min-width:0"><button class="btn alt sm" onclick="mlMv(${i},-1)">▲</button><button class="btn alt sm" onclick="mlMv(${i},1)">▼</button><button class="btn red" onclick="mlOff(${i})">✕</button></div>`).join('')}
+<div class="card"><div id="mlist">${S.meals.map((m,i)=>`<div class="row dgi${m.off?' mloff':''}" data-k="${esc(m.k)}"><span class="dh" title="${x('mldrag')}">⠿</span><input value="${esc(m.n||'')}" placeholder="${esc(D['m_'+m.k]?x('m_'+m.k):x('mnew'))}" oninput="S.meals[${i}].n=this.value;save()" style="flex:1;min-width:0"><button class="ibtn s" title="${x(m.off?'mlres':'mlhide')}" onclick="mlOff(${i})">${m.off?'🙈':'👁'}</button></div>`).join('')}</div>
 <button class="btn ar full" onclick="S.meals.push({k:'m'+Date.now(),n:x('mnew')});save();drawML()">＋ ${x('mladd')}</button></div>
-${off.length?`<div class="card"><h2>${x('mlhid')}</h2>${off.map(m=>`<div class="row"><span class="grow">${esc(mname(m.k))}</span><button class="btn alt sm" onclick="S.meals[${S.meals.indexOf(m)}].off=0;save();drawML()">${x('mlres')}</button></div>`).join('')}<div class="mut" style="margin-top:6px">${x('mlkeep')}</div></div>`:''}</div>`}
-function mlMv(i,d){const a=S.meals;let j=i+d;while(j>=0&&j<a.length&&a[j].off)j+=d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();drawML()}
-function mlOff(i){if(mealsOn().length<=1)return;S.meals[i].off=1;save();drawML()}
+<div class="mut" style="margin-top:6px">${x('mlkeep')}</div></div>`;
+dragList($('#mlist'),'.dgi',ks=>{const by=new Map(S.meals.map(m=>[m.k,m]));S.meals=ks.map(k=>by.get(k)).filter(Boolean).concat(S.meals.filter(m=>!ks.includes(m.k)));save();drawML()},1)}
+// olho: esconder/mostrar (nunca apaga; tem de ficar pelo menos uma à vista)
+function mlOff(i){const m=S.meals[i];if(!m.off&&mealsOn().length<=1)return;m.off=m.off?0:1;save();drawML()}
+// ordem de um dia (ecrã da Nutrição): guarda-se só se for diferente da habitual
+function mealsDay(d,ks){S.mord=S.mord||{};S.mord[d]=ks;if(!mealCustom(d))delete S.mord[d];save();R()}
+function mealsDayReset(d){if(S.mord)delete S.mord[d];save();R()}
+function mealsDayKeep(d){const o=mealList(d),by=new Map(S.meals.map(m=>[m.k,m])),on=o.filter(k=>by.has(k)&&!by.get(k).off);
+S.meals=[...on.map(k=>by.get(k)),...S.meals.filter(m=>!on.includes(m.k))];if(S.mord)delete S.mord[d];save();R()}
+// arrastar para reordenar: carregar no ⠿ arrasta logo; manter o dedo uns instantes noutro sítio livre do item também.
+// cb recebe a lista nova de data-k. handleOnly=1: só pelo ⠿ (linhas com campos de texto).
+// Os ouvintes de window são postos uma só vez; o item em arrasto fica em DRG.
+let DRG=null;
+function dragList(box,sel,cb,handleOnly){if(!box)return;
+const items=()=>[...box.querySelectorAll(sel)];
+const start=(el,y)=>{DRG={box,sel,cb,items,el,y0:y,top0:el.getBoundingClientRect().top};el.classList.add('drg');box.classList.add('drgon');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}};
+box.addEventListener('pointerdown',e=>{if(e.button)return;const el=e.target.closest(sel);if(!el||!box.contains(el))return;
+if(e.target.closest('.dh')){e.preventDefault();start(el,e.clientY);return}
+if(handleOnly||e.target.closest('button,input,a,select,textarea,[onclick]'))return;
+const sx=e.clientX,sy=e.clientY;DRGW={t:setTimeout(()=>{DRGW=null;start(el,sy)},380),sx,sy}});
+box.addEventListener('contextmenu',e=>{if(DRG||DRGW)e.preventDefault()})}
+let DRGW=null;
+addEventListener('pointermove',e=>{if(DRGW&&(Math.abs(e.clientX-DRGW.sx)>8||Math.abs(e.clientY-DRGW.sy)>8)){clearTimeout(DRGW.t);DRGW=null}
+const g=DRG;if(!g)return;e.preventDefault();const y=e.clientY,it=g.el;it.style.transform='';
+for(const o of g.items()){if(o===it)continue;const r=o.getBoundingClientRect(),mid=r.top+r.height/2,me=it.getBoundingClientRect();
+if(y<mid&&me.top>r.top){g.box.insertBefore(it,o);break}if(y>mid&&me.top<r.top)o.after(it)}
+const t=it.getBoundingClientRect().top;it.style.transform=`translateY(${(y-g.y0)-(t-g.top0)}px)`},{passive:false});
+addEventListener('touchmove',e=>{if(DRG)e.preventDefault()},{passive:false});
+const dragEnd=()=>{if(DRGW){clearTimeout(DRGW.t);DRGW=null}const g=DRG;if(!g)return;DRG=null;const it=g.el;it.classList.remove('drg');it.style.transform='';
+const ks=g.items().map(e=>e.dataset.k);setTimeout(()=>{g.box.classList.remove('drgon');g.cb(ks)},0)};
+addEventListener('pointerup',dragEnd);addEventListener('pointercancel',dragEnd);
 
 Object.assign(D,{m_s:['Lanche','Snack'],cmed:['Editar refeição','Edit meal'],cmnew:['Criar refeição','Create meal'],cmadd:['Adicionar alimento','Add food'],yest:['Ontem','Yesterday'],cmeals:['Refeições','Meals'],myf:['Os meus','My foods'],
 prevd:['Dias anteriores','Previous days'],itms:['alimentos','foods'],itm1:['alimento','food'],addall:['Tudo','All'],rfood:['Alimentos recentes','Recent foods'],rnone2:['Ainda não registaste alimentos. Usa a pesquisa acima.','No foods logged yet. Use the search above.'],
 cmnone:['Guarda combinações que comes muitas vezes (ex.: "Pequeno-almoço habitual") para as adicionar de uma vez.','Save combos you eat often (e.g. "Usual breakfast") to add them in one tap.'],myfn:['Os alimentos que criares ou encontrares online aparecem aqui.','Foods you create or find online show up here.'],
 cmph:['Nome da refeição','Meal name'],itmsT:['Alimentos','Foods'],cmempty:['Ainda sem alimentos.','No foods yet.'],dlcm:['Apagar refeição','Delete meal'],cmreq:['Dá um nome e adiciona pelo menos um alimento.','Give it a name and add at least one food.'],
-tomeal:['Adicionar a','Add to'],mled:['Editar refeições','Edit meals'],mlh:['Muda os nomes, a ordem, ou acrescenta refeições (ex.: Pré-treino, Ceia).','Rename, reorder or add meals (e.g. Pre-workout, Supper).'],mladd:['Adicionar refeição','Add meal'],
-mlhid:['Escondidas','Hidden'],mlres:['Mostrar','Show'],mlkeep:['Os alimentos já registados numa refeição escondida não se perdem.','Foods already logged in a hidden meal are kept.'],mnew:['Nova refeição','New meal'],cmok:['Refeição guardada. Encontras em ＋ → Refeições.','Meal saved. Find it under ＋ → Meals.'],svcm:['Guardar como refeição','Save as meal']});
+tomeal:['Adicionar a','Add to'],mled:['Editar refeições','Edit meals'],mlh:['Muda os nomes, arrasta pelo ⠿ para mudar a ordem habitual, esconde com o 👁 ou acrescenta refeições (ex.: Pré-treino, Ceia).','Rename, drag by ⠿ to change the usual order, hide with 👁 or add meals (e.g. Pre-workout, Supper).'],mldrag:['Arrastar','Drag'],mlhide:['Esconder','Hide'],md_h:['Mantém o dedo numa refeição (ou arrasta pelo ⠿) para mudar a ordem só deste dia.','Hold a meal (or drag by ⠿) to reorder this day only.'],md_c:['Ordem só deste dia','Order for this day only'],md_r:['Voltar à habitual','Back to usual'],md_k:['Usar sempre','Always use'],mladd:['Adicionar refeição','Add meal'],
+mlhid:['Escondidas','Hidden'],mlres:['Mostrar','Show'],mlkeep:['Esconder (🙈) não apaga nada: os alimentos já registados numa refeição escondida continuam lá e a contar.','Hiding (🙈) deletes nothing: foods already logged in a hidden meal are kept and still count.'],mnew:['Nova refeição','New meal'],cmok:['Refeição guardada. Encontras em ＋ → Refeições.','Meal saved. Find it under ＋ → Meals.'],svcm:['Guardar como refeição','Save as meal']});

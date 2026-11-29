@@ -229,3 +229,11 @@ nav{gap:0}nav button{min-width:0}
 .lg{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:middle;margin:0 2px 0 6px}.lg.cn-ok{background:#2dc58a}.lg.cn-lo{background:#f2a93b}.lg.cn-hi{background:#e5534b}
 #eh{z-index:52}
 h2 .cnt{margin-left:6px;color:var(--mut);font-weight:600}
+
+/* arrastar refeições (21-food-add.js dragList) */
+.dh{touch-action:none;cursor:grab;color:var(--mut,#888);font-size:20px;line-height:1;padding:4px 2px;user-select:none;-webkit-user-select:none}
+.dgi{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.dgi input{-webkit-user-select:text;user-select:text}
+.dgi.drg{position:relative;z-index:5;box-shadow:0 10px 28px rgba(0,0,0,.35);opacity:.95;transition:none}
+.drgon .dgi:not(.drg){transition:transform .15s}
+.mloff input{opacity:.45;text-decoration:line-through}

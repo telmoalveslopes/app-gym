@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **28-11-2026 (noite)**, versão publicada **`appgym-v19`**.
+> Ler isto primeiro. Ponto de situação em **29-11-2026**, versão publicada **`appgym-v20`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -39,7 +39,7 @@
 - **Recordes**: ecrã 🏆 (Treino e Perfil) com 1RM estimado, mais pesado e melhor série; recordes por repetições (1, 2, 3, 5, 8, 10, 12, 15 RM) em cada exercício.
 
 **Nutrição**
-- Refeições com nomes à escolha, refeições guardadas, recentes, cópia do dia anterior, micronutrientes.
+- Refeições com nomes à escolha, **arrastar para mudar a ordem só desse dia** (ou «Usar sempre»), esconder com o 👁 sem apagar, refeições guardadas, recentes, cópia do dia anterior, micronutrientes.
 - Calorias e macros em modo «o que falta» ou «o que comi» (tocar no título do cartão, ou Definições → Geral → Personalização).
 - **Água** por quantidade (150–750 ml ou valor livre), cada registo apagável.
 - Pesquisa: lista da app (242), **alimentos da comunidade**, Open Food Facts (marcas) e USDA (genéricos, aceita português, simples primeiro, nomes em português), código de barras.
@@ -72,7 +72,7 @@ Feita na base de dados simulada (`npm run test:cloud -- 5182`) e na app publicad
 ## Próximos passos
 1. **Telmo: ligar o envio de emails** (Gmail com palavra-passe de app → Supabase SMTP) e colar os 5 modelos: `supabase/emails/LEIA-ME.md`. A palavra-passe de app do Gmail nunca vai para o código nem para o Claude.
 2. **Experimentar no iPhone com uma segunda conta real**: PT (aba Alunos) e alimentos da comunidade (criar um à mão numa conta → aprovar na conta do Telmo em Alunos → aparece na outra).
-3. **Base de alimentos**: próximos passos em `docs/ALIMENTOS.md` (Open Food Facts com prioridade a Portugal; tabela do INSA só depois de confirmar as condições de uso).
+3. **Base de alimentos — DECIDIR com o Telmo**: proposta de 29-11-2026 no fim de `docs/ALIMENTOS.md` (Open Food Facts com Portugal primeiro + confiança automática em vez da aprovação do admin). Outros passos em `docs/ALIMENTOS.md` (Open Food Facts com prioridade a Portugal; tabela do INSA só depois de confirmar as condições de uso).
 4. Chave USDA própria (opcional): grátis em https://fdc.nal.usda.gov/api-key-signup; vai para `src/config.js` como `usda` (pode ficar no código público). Passa de ~30 para 1000 pesquisas por hora.
 5. Testar o leitor de código de barras num iPhone real.
 6. Ideias ainda não feitas: lembretes por notificação, apagar conta dentro da app, boneco dos músculos mais detalhado.
@@ -96,7 +96,7 @@ Feita na base de dados simulada (`npm run test:cloud -- 5182`) e na app publicad
 - `npm run dev` → http://localhost:5173 (liga-se à base de dados REAL).
 - `npm run test:cloud` → cópia da app com base de dados FALSA em http://localhost:5181 (outra porta: `npm run test:cloud -- 5182`, pasta `.test-5182/`). Não termina sozinho. Na base falsa: o código do email certo é sempre `123456`; `MOCK.setRole('email','coach'|'admin')` faz de SQL Editor; `MOCK.fail=true` simula estar sem rede.
 - Testar os ecrãs com cliques e texto a sério, não só com chamadas de código. Ler também os erros da consola **depois** de recarregar (as mensagens antigas ficam na lista; usar um `console.log` de marca antes de recarregar).
-- Antes de publicar: `npm run check` (sintaxe, scripts em falta ou repetidos no `index.html`); se mexer em dados: `npm run test:cloud` e os testes de sincronização; subir `VERSION` em `src/sw.js` (agora `appgym-v19`); atualizar `docs/ESTADO.md` e este ficheiro.
+- Antes de publicar: `npm run check` (sintaxe, scripts em falta ou repetidos no `index.html`); se mexer em dados: `npm run test:cloud` e os testes de sincronização; subir `VERSION` em `src/sw.js` (agora `appgym-v20`); atualizar `docs/ESTADO.md` e este ficheiro.
 - Ficheiros `src/js/*.js` não são módulos: a ordem no `index.html` importa e cada ficheiro só pode aparecer uma vez.
 - O PowerShell 5.1 estraga acentos ao gravar ficheiros: usar as ferramentas de edição ou o Bash, não `Set-Content`.
 - Comandos com `rm` no texto (ex.: `A.rmE(`) podem ser bloqueados pela proteção do Bash: procurar com a ferramenta Grep.
