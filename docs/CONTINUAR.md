@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **29-11-2026**, versão publicada **`appgym-v22`**.
+> Ler isto primeiro. Ponto de situação em **30-11-2026**, versão publicada **`appgym-v23`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -20,13 +20,18 @@
 | Base de dados (estrutura) | `supabase/schema.sql` (pode ser corrido de novo sem estragar nada) |
 | Base de dados (Supabase) | projeto `app-gym`, ref. `zcqfceygctyqsjexangc`, Frankfurt, plano grátis: https://supabase.com/dashboard/project/zcqfceygctyqsjexangc (o Telmo entra com o GitHub; o browser da app Claude já tem sessão iniciada) |
 | Ligação à base de dados | `src/config.js` (URL e chave pública; NUNCA a `service_role`) |
-| Teste de segurança no servidor | `supabase/test-security.sql` → ver «Como correr SQL no Supabase». Resultado esperado: **60 ok, «nenhuma falha»**. Não grava nada. |
+| Teste de segurança no servidor | `supabase/test-security.sql` → ver «Como correr SQL no Supabase». Resultado esperado: **69 ok, «nenhuma falha»**. Não grava nada. |
 | Emails automáticos (modelos + guia SMTP) | `supabase/emails/LEIA-ME.md` |
 | Base de alimentos (estudo e próximos passos) | `docs/ALIMENTOS.md` |
+| Fast food (fontes e como refazer) | `docs/fastfood/LEIA-ME.md` |
+| Guia e mensagem para testadores | `docs/GUIA-TESTADORES.md` |
+| Revisão de segurança e arquitetura | `docs/SEGURANCA.md` |
 | Plano app nativa iPhone (ADIADO) | `docs/IPHONE-NATIVO.md` |
 | APK Android de teste | `npm run apk` → `AppGym-debug.apk` (não vai para o GitHub) |
 
 ## Feito (terminado e publicado)
+**30-11-2026 (`appgym-v23`)** · **Fast food** (968 produtos de tabelas oficiais: McDonald's, Domino's, Taco Bell, KFC, Pizza Hut, Telepizza). **Pesquisa de alimentos numa só lista** (app, fast food, os meus, comunidade, Open Food Facts automático, USDA quando há poucos resultados; sem repetidos; «mcdonalds» mostra tudo da cadeia). **Código de barras** com ZXing incluído (iPhone), «associar a um alimento que já tenho», campo de código ao criar alimento. **Cardio** com pace médio (escrever o pace calcula o tempo), andares/degraus nas escadas, velocidade/watts na bicicleta, FC, kcal. **Apagar treino** no histórico corrigido. **Deslizar para a esquerda para apagar** rotinas, treinos e alimentos, com «Anular». **Testadores**: «Reportar um problema» (Definições → Conta; tabela `app_feedback`), guia de início, cartão de reportes na aba Alunos (admin). **Segurança**: dados dos alunos validados no painel do PT, CSP, `npm run check` com teste dos dados e nomes repetidos. `schema.sql` corrido no Supabase real e `test-security.sql` **69/69 ok** (30-11-2026).
+
 **Hoje** · anéis de hábitos/calorias/treino, semana, nota e cartão do PT, tarefas e humor (podem esconder-se), animação ao marcar hábitos (o visto salta e o cartão desliza para o fim).
 
 **Hábitos** · diários e semanais (x vezes ou dias fixos). Os semanais contam por semana com teto: «3× por semana» feito 4× conta 3/3, e 1 de 3 dá 33 %. Mostram «x/3 esta semana».
@@ -70,7 +75,10 @@ Feita na base de dados simulada (`npm run test:cloud -- 5182`) e na app publicad
 - App publicada `appgym-v19`: sem erros na consola. Foi aqui que se encontrou e corrigiu um erro (um script incluído duas vezes); o `npm run check` agora apanha isso.
 
 ## Próximos passos
-0. **A MEIO (29-11-2026): fast food das cadeias em Portugal.** Tabelas oficiais já extraídas e verificadas (955 produtos) em `docs/fastfood/`. Ler `docs/fastfood/LEIA-ME.md`: falta limpar os nomes, extrair a Telepizza, pôr na app como categoria «Fast food», testar e publicar.
+0. **Testar no iPhone** a versão `appgym-v23`: leitor de código de barras com a câmara a sério (no browser do PC só deu para simular a câmara), deslizar para apagar com o dedo, pesquisa («big mac», «zinger», «leite mimosa»), pace na corrida.
+0a. **Antes de convidar testadores**: ligar o SMTP (ponto 1) ou desligar temporariamente «Confirm email» no Supabase; depois enviar a mensagem de `docs/GUIA-TESTADORES.md`. Os reportes aparecem na aba Alunos.
+0b. Fast food em falta: Burger King (tabela não encontrada), tipo de massa das pizzas repetidas da Pizza Hut (ver `docs/fastfood/LEIA-ME.md`).
+0c. Recomendações de segurança por decidir (palavra-passe mínima, MFA nas contas Supabase/GitHub, apagar conta na app): `docs/SEGURANCA.md` secção 3.
 1. **Telmo: ligar o envio de emails** (Gmail com palavra-passe de app → Supabase SMTP) e colar os 5 modelos: `supabase/emails/LEIA-ME.md`. A palavra-passe de app do Gmail nunca vai para o código nem para o Claude.
 2. **Experimentar no iPhone com uma segunda conta real**: PT (aba Alunos) e alimentos da comunidade (criar um à mão numa conta → aparece logo na outra como ⏳ → carregar em ✓ na outra → fica ✓; dois reportes de contas diferentes escondem-no).
 3. **Base de alimentos**: a proposta de 29-11-2026 está feita (ver `docs/ALIMENTOS.md`). Falta: tabela do INSA (depende das condições de uso) e ver no iPhone se a pesquisa de marcas portuguesas chega.
@@ -97,7 +105,7 @@ Feita na base de dados simulada (`npm run test:cloud -- 5182`) e na app publicad
 - `npm run dev` → http://localhost:5173 (liga-se à base de dados REAL).
 - `npm run test:cloud` → cópia da app com base de dados FALSA em http://localhost:5181 (outra porta: `npm run test:cloud -- 5182`, pasta `.test-5182/`). Não termina sozinho. Na base falsa: o código do email certo é sempre `123456`; `MOCK.setRole('email','coach'|'admin')` faz de SQL Editor; `MOCK.fail=true` simula estar sem rede.
 - Testar os ecrãs com cliques e texto a sério, não só com chamadas de código. Ler também os erros da consola **depois** de recarregar (as mensagens antigas ficam na lista; usar um `console.log` de marca antes de recarregar).
-- Antes de publicar: `npm run check` (sintaxe, scripts em falta ou repetidos no `index.html`); se mexer em dados: `npm run test:cloud` e os testes de sincronização; subir `VERSION` em `src/sw.js` (agora `appgym-v22`); atualizar `docs/ESTADO.md` e este ficheiro.
+- Antes de publicar: `npm run check` (sintaxe, scripts em falta ou repetidos no `index.html`); se mexer em dados: `npm run test:cloud` e os testes de sincronização; subir `VERSION` em `src/sw.js` (agora `appgym-v23`); atualizar `docs/ESTADO.md` e este ficheiro.
 - Ficheiros `src/js/*.js` não são módulos: a ordem no `index.html` importa e cada ficheiro só pode aparecer uma vez.
 - O PowerShell 5.1 estraga acentos ao gravar ficheiros: usar as ferramentas de edição ou o Bash, não `Set-Content`.
 - Comandos com `rm` no texto (ex.: `A.rmE(`) podem ser bloqueados pela proteção do Bash: procurar com a ferramenta Grep.
