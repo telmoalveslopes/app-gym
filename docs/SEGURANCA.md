@@ -21,8 +21,8 @@
 
 ## 3. Recomendações que ficam para o Telmo decidir (não feitas)
 1. **SMTP próprio** (ver `supabase/emails/LEIA-ME.md`): sem ele, poucos emails por hora; com vários testadores, as confirmações falham.
-2. Supabase → Authentication: **palavra-passe mínima de 8 caracteres** e, se o plano deixar, **proteção contra palavras-passe vazadas**. Ativar **2 fatores (MFA)** na conta do Supabase e do GitHub do Telmo (são as chaves de tudo).
-3. **Apagar conta dentro da app** (RGPD: quem testa deve conseguir apagar os seus dados). Hoje faz-se à mão no Supabase.
+2. ✅ (30-11-2026) Supabase → Authentication → Email: **palavra-passe mínima de 8 caracteres** (a app também avisa). A proteção contra palavras-passe vazadas só existe no plano Pro. Falta o Telmo ativar **2 fatores (MFA)** na conta do Supabase e do GitHub (são as chaves de tudo; tem de ser ele, com a app de autenticação).
+3. ✅ (30-11-2026) **Apagar conta dentro da app** (Definições → Conta → «Apagar conta»): função `delete_my_account` (só a própria conta; a conta admin não se apaga por aqui), tudo em cascata; testes 70–77 no `test-security.sql`.
 4. Plano grátis do Supabase **não tem cópias com recuo no tempo** (PITR). As cópias diárias da app (`app_backups`) cobrem os dados das pessoas; exportar de vez em quando a base toda (Database → Backups) é boa ideia.
 5. Junção entre aparelhos: quando dois aparelhos mudam ao mesmo tempo, a regra é «nunca perder», por isso algo apagado num aparelho pode voltar se o outro ainda o tinha. É de propósito (melhor voltar do que perder); se incomodar, a solução é guardar «apagados» (marcas) e só os aplicar depois de os dois aparelhos sincronizarem.
 

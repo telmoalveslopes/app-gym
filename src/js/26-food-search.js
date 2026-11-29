@@ -4,11 +4,11 @@
 // resultados (o limite da chave pública é pequeno); senão fica um botão discreto.
 // Sem repetidos: o mesmo nome (normalizado) só aparece uma vez; produtos online que já tens (código de barras) ou que já estão
 // na comunidade não voltam a aparecer; no Open Food Facts o mesmo nome+marca com códigos diferentes fica um.
-// Cadeias: «mcdonalds», «mac donalds», «mc donalds», «kfc», «pizza hut», «dominos», «taco bell», «telepizza» mostram tudo da cadeia.
+// Cadeias: «mcdonalds», «mac donalds», «mc donalds», «kfc», «pizza hut», «dominos», «taco bell», «telepizza», «burger king»/«bk» mostram tudo da cadeia.
 const sk=s=>norm(String(s||'')).replace(/['’`´®™]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-const FALIAS={macdonalds:'mcdonalds',mcdonald:'mcdonalds',macdonald:'mcdonalds',mcdonals:'mcdonalds',macdonals:'mcdonalds',mcd:'mcdonalds',mcdo:'mcdonalds',domino:'dominos',kentucky:'kfc',pizzahut:'pizzahut',tacobell:'tacobell',telepizzas:'telepizza'};
-const FCHAINS=new Set(['mcdonalds','dominos','kfc','pizzahut','tacobell','telepizza']);
-const fQ=q=>{let s=sk(q).replace(/\b(mac|mc) ?donald ?s?\b/g,'mcdonalds').replace(/\bpizza hut\b/g,'pizzahut').replace(/\btaco bell\b/g,'tacobell').replace(/\btele pizza\b/g,'telepizza');
+const FALIAS={macdonalds:'mcdonalds',mcdonald:'mcdonalds',macdonald:'mcdonalds',mcdonals:'mcdonalds',macdonals:'mcdonalds',mcd:'mcdonalds',mcdo:'mcdonalds',domino:'dominos',kentucky:'kfc',pizzahut:'pizzahut',tacobell:'tacobell',telepizzas:'telepizza',bk:'burgerking',burguer:'burger'};
+const FCHAINS=new Set(['mcdonalds','dominos','kfc','pizzahut','tacobell','telepizza','burgerking']);
+const fQ=q=>{let s=sk(q).replace(/\b(mac|mc) ?donald ?s?\b/g,'mcdonalds').replace(/\bpizza hut\b/g,'pizzahut').replace(/\btaco bell\b/g,'tacobell').replace(/\btele pizza\b/g,'telepizza').replace(/\bburg(u)?er ?king\b/g,'burgerking');
 const t=s.split(' ').filter(Boolean).map(w=>FALIAS[w]||w);return{s:t.join(' '),t,chain:t.some(w=>FCHAINS.has(w))}};
 const fKey=f=>{const c=f.c=='Fast food'?(' fast food '+(f.n.match(/\(([^()]+)\)$/)||['',''])[1].replace(/\s/g,'')):'';return sk(f.n+' '+(xn(f.n)!=f.n?xn(f.n):'')+c)};
 let FIDX=null;const fIdx=()=>FIDX||(FIDX=FOODS.map(f=>[f,fKey(f)]));

@@ -346,3 +346,20 @@ begin
 end $$;
 revoke execute on function public.send_feedback(text, text, jsonb), public.admin_feedback(bigint, text) from public, anon;
 grant execute on function public.send_feedback(text, text, jsonb), public.admin_feedback(bigint, text) to authenticated;
+
+-- =====================================================================
+-- Apagar a própria conta (30-11-2026, RGPD): Definições → Conta → «Apagar conta».
+-- Apaga a conta em auth.users; em cascata vão app_data, app_backups, profiles, coach_links, coach_plans e app_feedback.
+-- Os alimentos partilhados na comunidade ficam, mas sem autor (created_by passa a null).
+-- Só apaga a conta de quem chama (auth.uid()). A conta admin não se apaga por aqui (para o Telmo não ficar sem acesso).
+-- =====================================================================
+create or replace function public.delete_my_account() returns void
+language plpgsql security definer set search_path = public as $$
+declare u uuid := auth.uid();
+begin
+  if u is null then raise exception 'not allowed'; end if;
+  if public.is_admin(u) then raise exception 'admin account'; end if;
+  delete from auth.users where id = u;
+end $$;
+revoke execute on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;

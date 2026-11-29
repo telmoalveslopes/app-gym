@@ -1,7 +1,7 @@
 -- Teste das regras de segurança (RLS) na base de dados REAL, sem criar contas a sério.
 -- Cria utilizadores falsos, faz-se passar por cada um (admin, PT, aluno, intruso, anónimo) e tenta o que deve
 -- ser permitido e o que deve ser bloqueado. No fim desfaz TUDO (nada fica gravado). Correr no SQL Editor.
--- Cada linha do resultado deve dizer "ok" (69 linhas desde 30-11-2026).
+-- Cada linha do resultado deve dizer "ok" (77 linhas desde 30-11-2026).
 create temp table if not exists t_out (n int, result text);
 truncate t_out;
 do $$
@@ -130,7 +130,23 @@ begin
     select count(*) into n from public.app_feedback where msg like 'Teste: %' and user_id = s; o := o || '66 admin lê o reporte: ' || case when n = 1 then 'ok' else 'FALHOU' end || '|';
     perform public.admin_feedback((select id from public.app_feedback where msg like 'Teste: %' and user_id = s), 'done');
     select count(*) into n from public.app_feedback where msg like 'Teste: %' and status = 'done'; o := o || '67 admin marca como resolvido: ' || case when n = 1 then 'ok' else 'FALHOU' end || '|';
-    -- sem sessão (anon)
+    -- apagar a própria conta (30-11-2026)
+    perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
+    begin perform public.delete_my_account(); o := o || '70 admin apaga a própria conta: FALHOU|'; exception when others then o := o || '70 admin não se apaga por engano: ok|'; end;
+    perform set_config('request.jwt.claims', json_build_object('sub', x, 'role', 'authenticated')::text, true);
+    perform public.delete_my_account();
+    perform set_config('role', 'postgres', true);
+    select count(*) into n from auth.users where id = x; o := o || '71 conta apaga-se a si própria: ' || case when n = 0 then 'ok' else 'FALHOU' end || '|';
+    select count(*) into n from auth.users where id in (a, p, s); o := o || '72 as outras contas ficam: ' || case when n = 3 then 'ok' else 'FALHOU ' || n end || '|';
+    select count(*) into n from public.app_data where user_id = s; o := o || '73 dados das outras contas ficam: ' || case when n = 1 then 'ok' else 'FALHOU ' || n end || '|';
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', json_build_object('sub', s, 'role', 'authenticated')::text, true);
+    perform public.delete_my_account();
+    perform set_config('role', 'postgres', true);
+    select count(*) into n from public.app_data where user_id = s; o := o || '74 ao apagar, os dados vão junto: ' || case when n = 0 then 'ok' else 'FALHOU' end || '|';
+    select count(*) into n from public.app_backups where user_id = s; o := o || '75 e as cópias na nuvem também: ' || case when n = 0 then 'ok' else 'FALHOU' end || '|';
+    select count(*) into n from public.coach_links where student_id = s; o := o || '76 e as ligações ao PT: ' || case when n = 0 then 'ok' else 'FALHOU' end || '|';
+    perform set_config('role', 'authenticated', true);
     perform set_config('role', 'anon', true); perform set_config('request.jwt.claims', '{"role":"anon"}', true);
     begin select count(*) into n from public.app_data; o := o || '33 anónimo lê app_data: ' || case when n = 0 then 'ok (0 linhas)' else 'FALHOU' end || '|'; exception when others then o := o || '33 anónimo bloqueado: ok|'; end;
     begin perform public.join_coach(code); o := o || '34 anónimo usa funções: FALHOU|'; exception when others then o := o || '34 anónimo não usa funções: ok|'; end;
@@ -138,6 +154,7 @@ begin
     begin perform public.share_food('{"src":"user","name":"Anon","v":[1,1,1,1,1]}'::jsonb); o := o || '43 anónimo partilha: FALHOU|'; exception when others then o := o || '43 anónimo não partilha: ok|'; end;
     begin perform public.send_feedback('bug', 'Anon', '{}'::jsonb); o := o || '68 anónimo envia reporte: FALHOU|'; exception when others then o := o || '68 anónimo não envia reporte: ok|'; end;
     begin select count(*) into n from public.app_feedback; o := o || '69 anónimo lê reportes: ' || case when n = 0 then 'ok (0 linhas)' else 'FALHOU' end || '|'; exception when others then o := o || '69 anónimo não lê reportes: ok|'; end;
+    begin perform public.delete_my_account(); o := o || '77 anónimo apaga contas: FALHOU|'; exception when others then o := o || '77 anónimo não apaga contas: ok|'; end;
     raise exception 'FIM_DO_TESTE';
   exception when others then
     if sqlerrm <> 'FIM_DO_TESTE' then o := o || 'ERRO: ' || sqlerrm || '|'; end if;
@@ -145,6 +162,6 @@ begin
   insert into t_out select ord, v from unnest(string_to_array(trim(trailing '|' from o), '|')) with ordinality as z(v, ord);
 end $$;
 select result from t_out order by n;
--- resumo (a tabela acima tem as 69 linhas; aqui só o total e o que falhou)
+-- resumo (a tabela acima tem as 77 linhas; aqui só o total e o que falhou)
 select count(*) filter (where result not like '%FALHOU%' and result not like 'ERRO%') as ok, count(*) as total,
   coalesce(string_agg(result, ' | ') filter (where result like '%FALHOU%' or result like 'ERRO%'), 'nenhuma falha') as falhas from t_out;

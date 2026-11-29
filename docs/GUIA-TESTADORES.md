@@ -22,7 +22,7 @@ Dica: começa com 3–5 pessoas. Quando os reportes acalmarem, convida mais.
 > • **Android:** abre o link no **Chrome** → menu ⋮ → **Instalar app** (ou «Adicionar ao ecrã principal»).
 >
 > **2. Criar conta (para não perderes nada)**
-> Na app: aba **Perfil** → ⚙️ (canto de cima) → **Conta** → email e uma palavra-passe → **Criar conta**. Vai chegar um email: carrega no link **ou** escreve o código de 6 dígitos na app. Depois carrega em **Entrar**.
+> Na app: aba **Perfil** → ⚙️ (canto de cima) → **Conta** → email e uma palavra-passe (8 caracteres ou mais) → **Criar conta**. Vai chegar um email: carrega no link **ou** escreve na app o código (números) que vem no email. Depois carrega em **Entrar**.
 > Com conta, os teus dados ficam guardados na nuvem e voltam se mudares de telemóvel.
 >
 > **3. Pôr os teus dados**
@@ -38,7 +38,7 @@ Dica: começa com 3–5 pessoas. Quando os reportes acalmarem, convida mais.
 > ⚙️ → **Conta** → **🐞 Reportar um problema ou ideia**. Diz: **o que fizeste**, **o que esperavas** e **o que aconteceu** (ex.: «Na Nutrição carreguei em ＋ no Almoço, escrevi arroz e a lista ficou vazia»). A app junta sozinha a versão e os erros técnicos (não envia os teus treinos nem a tua comida).
 > Se não conseguires enviar, carrega em **Copiar texto** e manda-me por mensagem.
 >
-> **Privacidade:** os dados ficam no teu telemóvel e na tua conta (servidor na União Europeia, Frankfurt). Ninguém mais os vê, a não ser que tu te ligues a um personal trainer com o código dele. Podes exportar tudo em ⚙️ → **Dados**.
+> **Privacidade:** os dados ficam no teu telemóvel e na tua conta (servidor na União Europeia, Frankfurt). Ninguém mais os vê, a não ser que tu te ligues a um personal trainer com o código dele. Podes exportar tudo em ⚙️ → **Dados** e apagar a conta e todos os dados em ⚙️ → **Conta** → **Apagar conta**.
 >
 > Obrigado! 💪
 
