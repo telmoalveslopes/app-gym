@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **30-11-2026**, versão publicada **`appgym-v24`**.
+> Ler isto primeiro. Ponto de situação em **01-12-2026**, versão publicada **`appgym-v24`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -25,6 +25,7 @@
 | Base de alimentos (estudo e próximos passos) | `docs/ALIMENTOS.md` |
 | Fast food (fontes e como refazer) | `docs/fastfood/LEIA-ME.md` |
 | Guia e mensagem para testadores | `docs/GUIA-TESTADORES.md` |
+| **O que o Telmo ainda tem de fazer (passo a passo)** | `docs/PASSOS-TELMO.md` |
 | Revisão de segurança e arquitetura | `docs/SEGURANCA.md` |
 | Plano app nativa iPhone (ADIADO) | `docs/IPHONE-NATIVO.md` |
 | APK Android de teste | `npm run apk` → `AppGym-debug.apk` (não vai para o GitHub) |
@@ -78,8 +79,8 @@ Feita na base de dados simulada (`npm run test:cloud -- 5182`) e na app publicad
 0. **Testar no iPhone** a versão `appgym-v23`: leitor de código de barras com a câmara a sério (no browser do PC só deu para simular a câmara), deslizar para apagar com o dedo, pesquisa («big mac», «zinger», «leite mimosa»), pace na corrida.
 0a. **Antes de convidar testadores**: ligar o SMTP (ponto 1) ou desligar temporariamente «Confirm email» no Supabase; depois enviar a mensagem de `docs/GUIA-TESTADORES.md`. Os reportes aparecem na aba Alunos.
 0b. **Feito a 30-11-2026 (`appgym-v24`)**: Burger King (75) e massas da Pizza Hut no fast food; «Apagar conta» na app; palavra-passe mínima 8 no Supabase.
-0c. Falta o Telmo: MFA nas contas Supabase e GitHub; SMTP (ponto 1); chave USDA (ponto 4).
-1. **Telmo: ligar o envio de emails** (Gmail com palavra-passe de app → Supabase SMTP) e colar os 5 modelos: `supabase/emails/LEIA-ME.md`. A palavra-passe de app do Gmail nunca vai para o código nem para o Claude.
+0c. **01-12-2026: SMTP ligado** (Gmail, pelo Telmo); modelos dos 5 emails colados e limite de emails a 100/h (pelo Claude). Falta o Telmo (ver `docs/PASSOS-TELMO.md`): experimentar os emails com uma conta de teste, chave USDA, MFA no GitHub/Supabase, testar no iPhone, convidar testadores. Nome do remetente ficou «App GymTL» (confirmar se era de propósito).
+1. ~~Telmo: ligar o envio de emails~~ **feito a 01-12-2026** (Gmail com palavra-passe de app → Supabase SMTP) e colar os 5 modelos: `supabase/emails/LEIA-ME.md`. A palavra-passe de app do Gmail nunca vai para o código nem para o Claude.
 2. **Experimentar no iPhone com uma segunda conta real**: PT (aba Alunos) e alimentos da comunidade (criar um à mão numa conta → aparece logo na outra como ⏳ → carregar em ✓ na outra → fica ✓; dois reportes de contas diferentes escondem-no).
 3. **Base de alimentos**: a proposta de 29-11-2026 está feita (ver `docs/ALIMENTOS.md`). Falta: tabela do INSA (depende das condições de uso) e ver no iPhone se a pesquisa de marcas portuguesas chega.
 4. Chave USDA própria (opcional): grátis em https://fdc.nal.usda.gov/api-key-signup; vai para `src/config.js` como `usda` (pode ficar no código público). Passa de ~30 para 1000 pesquisas por hora.

@@ -1,5 +1,7 @@
 # Emails automáticos da App Gym
 
+> **Estado (01-12-2026): feito.** SMTP do Gmail ligado pelo Telmo; os 5 modelos estão colados no Supabase com os assuntos da tabela do passo 2; limite de envio 100/h; *Email OTP Length* = 6. Falta só experimentar (ver `docs/PASSOS-TELMO.md`, passo A).
+
 Os emails de conta (confirmar conta, nova password, entrar sem password, mudar email, código de segurança) são enviados **sozinhos** pelo Supabase. Esta pasta tem os modelos com o aspeto da app. Cada email traz:
 - um **código de 6 dígitos** para escrever na app (Definições → Conta e nuvem). Isto resolve o problema do iPhone: o link do email abre no Safari, e não na app do ecrã principal, mas o código escreve-se dentro da app;
 - o botão com o link, para quem preferir.
