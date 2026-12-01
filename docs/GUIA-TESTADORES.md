@@ -22,14 +22,14 @@ Dica: começa com 3–5 pessoas. Quando os reportes acalmarem, convida mais.
 > • **Android:** abre o link no **Chrome** → menu ⋮ → **Instalar app** (ou «Adicionar ao ecrã principal»).
 >
 > **2. Criar conta (para não perderes nada)**
-> Na app: aba **Perfil** → ⚙️ (canto de cima) → **Conta** → email e uma palavra-passe (8 caracteres ou mais) → **Criar conta**. Vai chegar um email: carrega no link **ou** escreve na app o código (números) que vem no email. Depois carrega em **Entrar**.
+> Na app: aba **Perfil** → ⚙️ (canto de cima) → **Conta** → **Criar conta** → email e uma palavra-passe (8 caracteres ou mais) → **Criar conta**. Vai chegar um email com um **código de 6 dígitos**: escreve-o na app e já estás dentro (se não chegar, vê no Spam).
 > Com conta, os teus dados ficam guardados na nuvem e voltam se mudares de telemóvel.
 >
 > **3. Pôr os teus dados**
 > ⚙️ → **Corpo** (sexo, idade, altura, peso, objetivo) e **Atividade** (passos, treinos, cardio) → **Guardar**. A app calcula as tuas calorias e macros.
 >
 > **4. Usar normalmente uns dias**
-> • **Nutrição:** ＋ numa refeição → escreve o que comeste («frango», «big mac», «leite mimosa»…) ou ▦ para ler o código de barras. Se um produto não existir, cria-o (com o código de barras: da próxima vez basta lê-lo).
+> • **Nutrição:** ＋ numa refeição → escreve o que comeste («frango», «big mac», «leite mimosa»…) ou ▦ para ler o código de barras. Se o código não for encontrado, escreve o nome do produto e escolhe-o: o código fica associado. Toca nos totais de uma refeição para a encolher; ⚙️ Colunas escolhe o que aparece; mantém o dedo numa refeição para mudar a ordem.
 > • **Treino:** ▶ Começar → kg e reps em cada série → ✓. Na corrida/escadas/bicicleta há campos próprios (pace, andares, FC…).
 > • **Hábitos** e **Hoje:** cria os teus hábitos e marca-os.
 > • Para apagar: desliza a rotina, o treino ou o alimento para a **esquerda** (dá para anular).
