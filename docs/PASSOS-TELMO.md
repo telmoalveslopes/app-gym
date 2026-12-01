@@ -5,7 +5,7 @@
 
 ---
 
-## Passo A — Experimentar os emails novos (5 minutos) ⭐ fazer primeiro
+## ✅ Passo A — Experimentar os emails novos (feito a 01-12-2026)
 Serve para confirmar que o Gmail está mesmo a enviar e que o email tem o aspeto da app.
 
 1. No iPhone, abre a App Gym (fecha-a de vez antes, para carregar a versão nova).
@@ -26,7 +26,7 @@ Serve para confirmar que o Gmail está mesmo a enviar e que o email tem o aspeto
 
 ---
 
-## Passo B — Chave da USDA (3 minutos, opcional mas recomendado)
+## ✅ Passo B — Chave da USDA (feito a 01-12-2026: já está na app)
 **Para que serve:** a pesquisa de alimentos genéricos (ex.: «chicken thigh», «arroz») usa a base americana USDA. Sem chave própria, a app usa uma chave pública partilhada que só dá ~30 pesquisas por hora **para toda a gente** — com vários testadores esgota depressa. Com a tua chave passa a 1000 por hora.
 
 1. Abre no telemóvel ou no PC: **https://fdc.nal.usda.gov/api-key-signup**
@@ -78,7 +78,7 @@ Fecha a app de vez e volta a abrir. Depois marca o que funcionou:
   - Se disser «Código não encontrado»: carrega em **Associar a um alimento que já tenho**, escolhe um alimento; lê outra vez o mesmo código → deve abrir logo esse alimento.
 - [ ] **Deslizar para apagar:** desliza um alimento registado para a **esquerda** até ao fim → apaga; carrega em **Anular** → volta. Faz o mesmo numa rotina (Treino).
 - [ ] **Pesquisa:** escreve «whopper», «big mac», «zinger», «leite mimosa» — tudo aparece numa só lista.
-- [ ] **Corrida com pace:** Treino → Iniciar treino livre → adicionar «Corrida» → escreve 5 (km) → no **Pace médio** escreve `5:30` → o tempo fica 27:30.
+- [ ] **Corrida com pace:** primeiro vê em ⚙️ → **Conta** (no fim) a **Versão da app**: tem de ser `appgym-v25` ou mais. Depois Treino → Iniciar treino livre → adicionar «Corrida» → escreve 5 no **KM** → **desce** até por baixo do botão «+ Série» → no **Pace médio** escreve `5:30` → o tempo fica 27:30.
 - [ ] **Reportar um problema:** ⚙️ → Conta → **Reportar um problema ou ideia** → escreve «teste» → Enviar. Depois vê na aba **Alunos** → «Reportes dos testadores».
 
 Se algo falhar: usa o «Reportar um problema» na própria app (eu vejo lá), ou diz-me aqui o que fizeste e o que viste.
