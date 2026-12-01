@@ -4,6 +4,13 @@
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
+## ▶ Próximo passo (combinado a 01-12-2026)
+**Enviar a app aos primeiros testadores** (passo E de `docs/PASSOS-TELMO.md`).
+- Rever com o Telmo a mensagem pronta da secção 2 de `docs/GUIA-TESTADORES.md` (link da app, como instalar no iPhone/Android, criar conta, o que testar, como reportar). Ajustar se ele quiser e dar-lha pronta a copiar para o WhatsApp.
+- Começar com 3 a 5 pessoas de confiança. Os reportes aparecem na aba **Alunos** → «Reportes dos testadores» (tabela `app_feedback`; o Claude pode lê-los no SQL Editor).
+- Ainda por fazer pelo Telmo (não bloqueia os testadores): passo C (dois passos no GitHub e Supabase) e confirmar no iPhone o pace da corrida com `appgym-v25` (⚙️ → Conta → «Versão da app»; o campo está por baixo de «+ Série»).
+- Já feito a 01-12-2026: SMTP + 5 modelos de email (testado pelo Telmo, chegou), chave USDA, conta de teste criada e apagada. A conta do Telmo é o Gmail dele; palavra-passe reposta por «Esqueci a password». Nome do remetente no SMTP: «App GymTL» (perguntar se é para ficar).
+
 ## Como começar
 1. Abrir uma conversa nova com a pasta `C:\App_ginásio`.
 2. Dizer, por exemplo: *"Lê o docs/CONTINUAR.md e o docs/ESTADO.md e continuamos."*
