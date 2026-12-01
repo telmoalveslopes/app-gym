@@ -13,13 +13,17 @@ const nit=n=>n+" "+x(n==1?"itm1":"itms"),fkc=l=>l.reduce((a,e)=>{const f=fInfo(e
 // --- adicionar alimento: primeiro o que já comeste (dias anteriores, recentes, refeições guardadas); pesquisar é um passo à parte ---
 function openFD(m){FS={m,v:'home',tab:'rec',q:'',c:'',sel:null,g:100,mk:null,cm:null,pick:0};drawFD()}
 function closeFD(){FS=null;$('#fd').style.display='none';if(tab=='alunos')R()}
-function drawFD(){const p=$('#fd'),s=FS;if(s.bcLink&&s.sel&&fInfo(s.sel)){S.barcodes[s.bcLink]=s.sel;s.bcLink=null;save();setTimeout(()=>alert(x('bc_linked')),50)}p.style.display='block';const bld=s.cm&&!s.pick,srch=s.v=='search'&&!s.sel&&!s.mk&&!bld;
+function drawFD(){const p=$('#fd'),s=FS;if(s.bcLink&&s.sel&&fInfo(s.sel)){S.barcodes[s.bcLink]=s.sel;const cf=S.cfoods.find(f=>f.n===s.sel);if(cf&&cf.src!='USDA'&&typeof shareFood=='function')shareFood(cf,cf.src=='Open Food Facts'?'off':'user','',s.bcLink);s.bcLink=null;save();setTimeout(()=>alert(x('bc_linked')),50)}p.style.display='block';const bld=s.cm&&!s.pick,srch=s.v=='search'&&!s.sel&&!s.mk&&!bld;
 const title=s.mk?x('cf').replace('+ ',''):bld?(s.cm.id?x('cmed'):x('cmnew')):s.pick?x('cmadd'):mname(s.m);
-const head=`<div style="display:flex;align-items:center;gap:6px">${srch?`<button class="btn alt sm" onclick="fdBack()">←</button>`:''}<h1 style="flex:1;font-size:24px">${esc(title)}</h1>${s.sel||s.mk||bld?'':`<button class="btn alt sm" onclick="FS.mk={n:FS.q.trim(),v:['','','','','']};drawFD()">${x('cf')}</button><button class="btn alt sm" onclick="openBC()">▦</button>`}<button class="btn red" onclick="closeFD()">✕</button></div>`;
-const body=s.mk?mkF():s.sel?selF():bld?cmF():srch?`<input id="fq" placeholder="${x('srchf')}" oninput="FS.q=this.value;listFD()"><div class="chips">${['',...Object.keys(FDB),'★'].map(c=>`<button class="chip ${s.c===c?'on':''}" data-c="${c}" onclick="FS.c=this.dataset.c;drawFD()">${c?cat(c):x('al')}</button>`).join('')}</div><div id="fl"></div>`:fdHome();
+const head=`<div style="display:flex;align-items:center;gap:6px">${s.v=='search'||s.sel||s.mk||s.cm?`<button class="btn alt sm" onclick="fdBack()" aria-label="${x('back')}">←</button>`:''}<h1 style="flex:1;font-size:24px">${esc(title)}</h1>${s.sel||s.mk||bld?'':`<button class="btn alt sm" onclick="FS.mk={n:FS.q.trim(),v:['','','','','']};drawFD()">${x('cf')}</button><button class="btn alt sm" onclick="openBC()">▦</button>`}<button class="btn red" onclick="closeFD()">✕</button></div>`;
+const body=s.mk?mkF():s.sel?selF():bld?cmF():srch?`<input id="fq" placeholder="${x('srchf')}" oninput="FS.q=this.value;listFD()"><div class="chips fchips">${['',...Object.keys(FDB),'★'].map(c=>`<button class="chip ${s.c===c?'on':''}" data-c="${c}" onclick="FS.c=this.dataset.c;drawFD()">${c?(FCI[c]||'')+' '+cat(c):x('al')}</button>`).join('')}</div><div id="fl"></div>`:fdHome();
 p.innerHTML=`<div class="w" style="padding-bottom:40px">${head}${body}</div>`;
-if(srch){const q=$('#fq');q.value=s.q;listFD();if(s.foc){s.foc=0;q.focus()}}if(s.sel)pvF()}
-function fdBack(){FS.q='';FS.c='';if(FS.pick)FS.pick=0;FS.v='home';drawFD()}
+if(srch){const q=$('#fq');q.value=s.q;listFD();if(s.foc){s.foc=0;q.focus()}const oc=p.querySelector('.fchips .on');if(oc&&s.c)oc.scrollIntoView({inline:'center',block:'nearest'})}if(s.sel)pvF()}
+// ← (ou deslizar da borda esquerda): volta UM passo, sem perder o que se escreveu na pesquisa
+//   alimento escolhido / criar alimento → lista de onde veio; categoria escolhida → todas; pesquisa → início; refeição a criar → início
+function fdBack(){const s=FS;if(!s)return;if(s.sel){s.sel=null}else if(s.mk){s.mk=null}else if(s.v=='search'&&s.c){s.c=''}else if(s.v=='search'){if(s.pick)s.pick=0;else s.v='home'}else if(s.cm){s.cm=null}else return closeFD();drawFD()}
+(()=>{let sx=0,sy=0,on=0;addEventListener('touchstart',e=>{const t=e.touches[0];on=FS&&t&&t.clientX<28&&$('#fd').style.display=='block';if(on){sx=t.clientX;sy=t.clientY}},{passive:true});
+addEventListener('touchend',e=>{if(!on)return;on=0;const t=e.changedTouches[0];if(t&&t.clientX-sx>70&&Math.abs(t.clientY-sy)<60)fdBack()},{passive:true})})();
 
 // dias anteriores com esta refeição (sem repetir combinações iguais)
 const fsig=l=>l.map(e=>e.n+'@'+e.g).sort().join('|');
@@ -83,32 +87,39 @@ function mealsDay(d,ks){S.mord=S.mord||{};S.mord[d]=ks;if(!mealCustom(d))delete 
 function mealsDayReset(d){if(S.mord)delete S.mord[d];save();R()}
 function mealsDayKeep(d){const o=mealList(d),by=new Map(S.meals.map(m=>[m.k,m])),on=o.filter(k=>by.has(k)&&!by.get(k).off);
 S.meals=[...on.map(k=>by.get(k)),...S.meals.filter(m=>!on.includes(m.k))];if(S.mord)delete S.mord[d];save();R()}
-// arrastar para reordenar: carregar no ⠿ arrasta logo; manter o dedo uns instantes noutro sítio livre do item também.
-// cb recebe a lista nova de data-k. handleOnly=1: só pelo ⠿ (linhas com campos de texto).
+// arrastar para reordenar: carregar no ⠿ arrasta logo; manter o dedo uns instantes noutro sítio do item também (até num alimento:
+// o toque que acaba o arrasto não abre nada). cb recebe a lista nova de data-k. handleOnly=1: só pelo ⠿ (linhas com campos de texto).
+// Suave (01-12-2026): o item segue o dedo e os outros DESLIZAM para o lugar novo (técnica FLIP: mede antes, muda a ordem, anima a
+// diferença), em vez de saltarem. Ao soltar, o item assenta no sítio com animação e só depois se grava/redesenha.
 // Os ouvintes de window são postos uma só vez; o item em arrasto fica em DRG.
-let DRG=null;
+let DRG=null,DRGW=null,DRGNC=0;
+const tyOf=el=>{const t=getComputedStyle(el).transform;if(!t||t=='none')return 0;const m=t.match(/matrix(3d)?\(([^)]+)\)/);if(!m)return 0;const v=m[2].split(',').map(Number);return m[1]?v[13]:v[5]};
 function dragList(box,sel,cb,handleOnly){if(!box)return;
 const items=()=>[...box.querySelectorAll(sel)];
-const start=(el,y)=>{DRG={box,sel,cb,items,el,y0:y,top0:el.getBoundingClientRect().top};el.classList.add('drg');box.classList.add('drgon');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}};
-box.addEventListener('pointerdown',e=>{if(e.button)return;const el=e.target.closest(sel);if(!el||!box.contains(el))return;
+const start=(el,y,lp)=>{DRG={box,sel,cb,items,el,y0:y,top0:el.getBoundingClientRect().top,lp};el.classList.add('drg');box.classList.add('drgon');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}};
+box.addEventListener('pointerdown',e=>{if(e.button||DRG)return;const el=e.target.closest(sel);if(!el||!box.contains(el))return;
 if(e.target.closest('.dh')){e.preventDefault();start(el,e.clientY);return}
-if(handleOnly||e.target.closest('button,input,a,select,textarea,[onclick]'))return;
-const sx=e.clientX,sy=e.clientY;DRGW={t:setTimeout(()=>{DRGW=null;start(el,sy)},380),sx,sy}});
+if(handleOnly||e.target.closest('button,input,a,select,textarea'))return;
+const sx=e.clientX,sy=e.clientY;DRGW={t:setTimeout(()=>{DRGW=null;start(el,sy,1)},380),sx,sy}});
 box.addEventListener('contextmenu',e=>{if(DRG||DRGW)e.preventDefault()})}
-let DRGW=null;
 addEventListener('pointermove',e=>{if(DRGW&&(Math.abs(e.clientX-DRGW.sx)>8||Math.abs(e.clientY-DRGW.sy)>8)){clearTimeout(DRGW.t);DRGW=null}
-const g=DRG;if(!g)return;e.preventDefault();const y=e.clientY,it=g.el;it.style.transform='';
-for(const o of g.items()){if(o===it)continue;const r=o.getBoundingClientRect(),mid=r.top+r.height/2,me=it.getBoundingClientRect();
-if(y<mid&&me.top>r.top){g.box.insertBefore(it,o);break}if(y>mid&&me.top<r.top)o.after(it)}
-const t=it.getBoundingClientRect().top;it.style.transform=`translateY(${(y-g.y0)-(t-g.top0)}px)`},{passive:false});
+const g=DRG;if(!g||g.end)return;e.preventDefault();const y=e.clientY,it=g.el;it.style.transform='';
+const others=g.items().filter(o=>o!==it),vis=new Map(others.map(o=>[o,o.getBoundingClientRect().top]));let moved=0;
+for(const o of others){const r=o.getBoundingClientRect(),top=r.top-tyOf(o),mid=top+r.height/2,me=it.getBoundingClientRect();
+if(y<mid&&me.top>top){g.box.insertBefore(it,o);moved=1;break}if(y>mid&&me.top<top){o.after(it);moved=1}}
+if(moved)others.forEach(o=>{o.style.transition='none';o.style.transform='';const dy=vis.get(o)-o.getBoundingClientRect().top;if(!dy)return;o.style.transform=`translateY(${dy}px)`;o.offsetHeight;o.style.transition='transform .24s cubic-bezier(.2,.8,.2,1)';o.style.transform=''});
+const t=it.getBoundingClientRect().top;it.style.transform=`translateY(${(y-g.y0)-(t-g.top0)}px) scale(1.02)`},{passive:false});
 addEventListener('touchmove',e=>{if(DRG)e.preventDefault()},{passive:false});
-const dragEnd=()=>{if(DRGW){clearTimeout(DRGW.t);DRGW=null}const g=DRG;if(!g)return;DRG=null;const it=g.el;it.classList.remove('drg');it.style.transform='';
-const ks=g.items().map(e=>e.dataset.k);setTimeout(()=>{g.box.classList.remove('drgon');g.cb(ks)},0)};
+// depois de um arrasto por toque longo, o «click» que o browser manda a seguir não deve abrir o alimento/refeição
+addEventListener('click',e=>{if(DRGNC&&Date.now()-DRGNC<500){e.preventDefault();e.stopPropagation()}DRGNC=0},true);
+const dragEnd=()=>{if(DRGW){clearTimeout(DRGW.t);DRGW=null}const g=DRG;if(!g||g.end)return;g.end=1;const it=g.el;DRGNC=Date.now();
+it.style.transition='transform .2s cubic-bezier(.2,.8,.2,1)';it.style.transform='';
+const ks=g.items().map(e=>e.dataset.k);setTimeout(()=>{it.classList.remove('drg');g.box.classList.remove('drgon');g.items().forEach(o=>{o.style.transition='';o.style.transform=''});if(DRG===g)DRG=null;g.cb(ks)},210)};
 addEventListener('pointerup',dragEnd);addEventListener('pointercancel',dragEnd);
 
 Object.assign(D,{m_s:['Lanche','Snack'],cmed:['Editar refeição','Edit meal'],cmnew:['Criar refeição','Create meal'],cmadd:['Adicionar alimento','Add food'],yest:['Ontem','Yesterday'],cmeals:['Refeições','Meals'],myf:['Os meus','My foods'],
 prevd:['Dias anteriores','Previous days'],itms:['alimentos','foods'],itm1:['alimento','food'],addall:['Tudo','All'],rfood:['Alimentos recentes','Recent foods'],rnone2:['Ainda não registaste alimentos. Usa a pesquisa acima.','No foods logged yet. Use the search above.'],
 cmnone:['Guarda combinações que comes muitas vezes (ex.: "Pequeno-almoço habitual") para as adicionar de uma vez.','Save combos you eat often (e.g. "Usual breakfast") to add them in one tap.'],myfn:['Os alimentos que criares ou encontrares online aparecem aqui.','Foods you create or find online show up here.'],
 cmph:['Nome da refeição','Meal name'],itmsT:['Alimentos','Foods'],cmempty:['Ainda sem alimentos.','No foods yet.'],dlcm:['Apagar refeição','Delete meal'],cmreq:['Dá um nome e adiciona pelo menos um alimento.','Give it a name and add at least one food.'],
-tomeal:['Adicionar a','Add to'],mled:['Editar refeições','Edit meals'],mlh:['Muda os nomes, arrasta pelo ⠿ para mudar a ordem habitual, esconde com o 👁 ou acrescenta refeições (ex.: Pré-treino, Ceia).','Rename, drag by ⠿ to change the usual order, hide with 👁 or add meals (e.g. Pre-workout, Supper).'],mldrag:['Arrastar','Drag'],mlhide:['Esconder','Hide'],md_h:['Mantém o dedo numa refeição (ou arrasta pelo ⠿) para mudar a ordem só deste dia.','Hold a meal (or drag by ⠿) to reorder this day only.'],md_c:['Ordem só deste dia','Order for this day only'],md_r:['Voltar à habitual','Back to usual'],md_k:['Usar sempre','Always use'],mladd:['Adicionar refeição','Add meal'],
+tomeal:['Adicionar a','Add to'],mled:['Editar refeições','Edit meals'],mlh:['Muda os nomes, arrasta pelo ⠿ para mudar a ordem habitual, esconde com o 👁 ou acrescenta refeições (ex.: Pré-treino, Ceia).','Rename, drag by ⠿ to change the usual order, hide with 👁 or add meals (e.g. Pre-workout, Supper).'],mldrag:['Arrastar','Drag'],mlhide:['Esconder','Hide'],md_h:['Mantém o dedo numa refeição (ou arrasta pelo ⠿) para mudar a ordem só deste dia. Toca nos totais para encolher.','Hold a meal (or drag by ⠿) to reorder this day only. Tap the totals to collapse.'],md_c:['Ordem só deste dia','Order for this day only'],md_r:['Voltar à habitual','Back to usual'],md_k:['Usar sempre','Always use'],mladd:['Adicionar refeição','Add meal'],
 mlhid:['Escondidas','Hidden'],mlres:['Mostrar','Show'],mlkeep:['Esconder (🙈) não apaga nada: os alimentos já registados numa refeição escondida continuam lá e a contar.','Hiding (🙈) deletes nothing: foods already logged in a hidden meal are kept and still count.'],mnew:['Nova refeição','New meal'],cmok:['Refeição guardada. Encontras em ＋ → Refeições.','Meal saved. Find it under ＋ → Meals.'],svcm:['Guardar como refeição','Save as meal']});

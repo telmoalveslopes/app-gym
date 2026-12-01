@@ -234,8 +234,8 @@ h2 .cnt{margin-left:6px;color:var(--mut);font-weight:600}
 .dh{touch-action:none;cursor:grab;color:var(--mut,#888);font-size:20px;line-height:1;padding:4px 2px;user-select:none;-webkit-user-select:none}
 .dgi{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .dgi input{-webkit-user-select:text;user-select:text}
-.dgi.drg{position:relative;z-index:5;box-shadow:0 10px 28px rgba(0,0,0,.35);opacity:.95;transition:none}
-.drgon .dgi:not(.drg){transition:transform .15s}
+.dgi.drg{position:relative;z-index:5;box-shadow:0 14px 34px rgba(0,0,0,.38);transition:box-shadow .2s}
+.drgon .dgi:not(.drg){pointer-events:none}
 .mloff input{opacity:.45;text-decoration:line-through}
 /* pesquisa de alimentos numa só lista (26-food-search.js) */
 .frw{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid var(--bd);cursor:pointer;border-radius:12px}
@@ -273,3 +273,30 @@ h2 .cnt{margin-left:6px;color:var(--mut);font-weight:600}
 @keyframes bcl{from{transform:translateY(-30px)}to{transform:translateY(30px)}}
 #btorch{position:absolute;right:10px;bottom:10px}
 #fbx{z-index:55}
+
+/* cartões das refeições (31-meal-cards.js) */
+.mc{padding-bottom:10px}
+.mkc{display:flex;flex-direction:column;align-items:flex-end;line-height:1.05}.mkc b{font-size:19px}.mkc small{color:var(--mut);font-size:12px}
+.mgr{display:flex;align-items:center;gap:6px}
+.mgrid{flex:1;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px;text-align:center;font-variant-numeric:tabular-nums}
+.mgrid small{display:block;color:var(--mut);font-size:11px;line-height:1.2}.mgrid span{font-size:14px}
+.mtot{margin:8px -4px 0;padding:6px 4px;border-top:1px solid var(--bd);cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent}
+.mtot:active{background:color-mix(in srgb,var(--area) 8%,transparent)}
+.mfk{width:58px;flex:none;text-align:right;font-weight:700;font-size:15px;color:var(--mut)}.mfk i{font-style:normal;margin-left:6px;opacity:.6}
+.mch::after{content:'';display:inline-block;width:9px;height:9px;margin-right:6px;border-right:2px solid;border-bottom:2px solid;transform:translateY(3px) rotate(-135deg);transition:transform .25s ease}.mc.fold .mch::after{transform:translateY(-2px) rotate(45deg)}
+.mfl{display:grid;grid-template-rows:1fr;transition:grid-template-rows .28s ease,opacity .28s ease}.mfl>div{overflow:hidden;min-height:0}
+.mc.fold .mfl{grid-template-rows:0fr;opacity:0}
+.mfr{padding:9px 0 8px;border-top:1px solid var(--bd);cursor:pointer}
+.mfn{font-size:15px;line-height:1.25}.mfq{color:#2fbf71;font-size:13px;margin:1px 0 3px}
+.mfr .mgrid span{color:var(--mut);font-size:13px}
+.mft{border-top:1px solid var(--bd);padding-top:8px;display:flex;gap:14px}.mft .lnk{font-size:14px}
+.fchips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.fchips::-webkit-scrollbar{display:none}.fchips .chip{flex:none;white-space:nowrap}
+.fcgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
+.fcgrid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:12px;line-height:1.2;cursor:pointer}
+.fcgrid button span{font-size:22px}
+.fsec .cnt{color:var(--mut);font-weight:600;margin-left:4px}.fmore{display:block;margin:4px 0 8px 52px;font-size:14px}
+.afl{display:block;margin-top:8px}.afl>span{display:block;font-size:13px;color:var(--mut);margin:0 2px 4px}.afl input{text-align:left}.afl small{display:block;color:var(--mut);font-size:12px;margin:4px 2px 0}
+.apw{display:flex;gap:6px;align-items:center}.apw input{flex:1;min-width:0}
+.amsg{margin-top:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#e5534b 12%,var(--card));border:1px solid color-mix(in srgb,#e5534b 35%,var(--bd));font-size:14px;line-height:1.4}
+#fd .w>div:first-child h1{font-size:22px!important;line-height:1.15}#fd .w>div:first-child .btn.sm{white-space:nowrap}
+.amsg.ok{background:color-mix(in srgb,#2fbf71 12%,var(--card));border-color:color-mix(in srgb,#2fbf71 35%,var(--bd))}

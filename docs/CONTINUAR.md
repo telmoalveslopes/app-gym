@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **01-12-2026**, versão publicada **`appgym-v25`**.
+> Ler isto primeiro. Ponto de situação em **01-12-2026**, versão publicada **`appgym-v26`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -8,7 +8,7 @@
 **Enviar a app aos primeiros testadores** (passo E de `docs/PASSOS-TELMO.md`).
 - Rever com o Telmo a mensagem pronta da secção 2 de `docs/GUIA-TESTADORES.md` (link da app, como instalar no iPhone/Android, criar conta, o que testar, como reportar). Ajustar se ele quiser e dar-lha pronta a copiar para o WhatsApp.
 - Começar com 3 a 5 pessoas de confiança. Os reportes aparecem na aba **Alunos** → «Reportes dos testadores» (tabela `app_feedback`; o Claude pode lê-los no SQL Editor).
-- Ainda por fazer pelo Telmo (não bloqueia os testadores): passo C (dois passos no GitHub e Supabase) e confirmar no iPhone o pace da corrida com `appgym-v25` (⚙️ → Conta → «Versão da app»; o campo está por baixo de «+ Série»).
+- Ainda por fazer pelo Telmo (não bloqueia os testadores): passo C (dois passos no GitHub e Supabase). Ver no iPhone a `appgym-v26` (⚙️ → Conta → «Versão da app»): refeições novas, arrastar, ← na pesquisa, ecrã da conta, pace em Definições → Atividade.
 - Já feito a 01-12-2026: SMTP + 5 modelos de email (testado pelo Telmo, chegou), chave USDA, conta de teste criada e apagada. A conta do Telmo é o Gmail dele; palavra-passe reposta por «Esqueci a password». Nome do remetente no SMTP: «App GymTL» (perguntar se é para ficar).
 
 ## Como começar
@@ -38,6 +38,8 @@
 | APK Android de teste | `npm run apk` → `AppGym-debug.apk` (não vai para o GitHub) |
 
 ## Feito (terminado e publicado)
+**01-12-2026 (`appgym-v26`)** · Pedidos do Telmo antes dos testadores: refeições com totais e alimentos com macros, encolher/estender e «⚙️ Colunas» (estilo FatSecret); arrastar refeições suave; ← na pesquisa e resultados por secções/categorias; código de barras mais fiável (variantes, escrever o nome se não houver); ecrã de conta por passos (8 caracteres, código de 6 dígitos); pace nas Atividades. Detalhe em `docs/ESTADO.md` histórico.
+
 **30-11-2026 (`appgym-v23`)** · **Fast food** (968 produtos de tabelas oficiais: McDonald's, Domino's, Taco Bell, KFC, Pizza Hut, Telepizza). **Pesquisa de alimentos numa só lista** (app, fast food, os meus, comunidade, Open Food Facts automático, USDA quando há poucos resultados; sem repetidos; «mcdonalds» mostra tudo da cadeia). **Código de barras** com ZXing incluído (iPhone), «associar a um alimento que já tenho», campo de código ao criar alimento. **Cardio** com pace médio (escrever o pace calcula o tempo), andares/degraus nas escadas, velocidade/watts na bicicleta, FC, kcal. **Apagar treino** no histórico corrigido. **Deslizar para a esquerda para apagar** rotinas, treinos e alimentos, com «Anular». **Testadores**: «Reportar um problema» (Definições → Conta; tabela `app_feedback`), guia de início, cartão de reportes na aba Alunos (admin). **Segurança**: dados dos alunos validados no painel do PT, CSP, `npm run check` com teste dos dados e nomes repetidos. `schema.sql` corrido no Supabase real e `test-security.sql` **69/69 ok** (30-11-2026).
 
 **Hoje** · anéis de hábitos/calorias/treino, semana, nota e cartão do PT, tarefas e humor (podem esconder-se), animação ao marcar hábitos (o visto salta e o cartão desliza para o fim).
@@ -114,7 +116,7 @@ Feita na base de dados simulada (`npm run test:cloud -- 5182`) e na app publicad
 - `npm run dev` → http://localhost:5173 (liga-se à base de dados REAL).
 - `npm run test:cloud` → cópia da app com base de dados FALSA em http://localhost:5181 (outra porta: `npm run test:cloud -- 5182`, pasta `.test-5182/`). Não termina sozinho. Na base falsa: o código do email certo é sempre `123456`; `MOCK.setRole('email','coach'|'admin')` faz de SQL Editor; `MOCK.fail=true` simula estar sem rede.
 - Testar os ecrãs com cliques e texto a sério, não só com chamadas de código. Ler também os erros da consola **depois** de recarregar (as mensagens antigas ficam na lista; usar um `console.log` de marca antes de recarregar).
-- Antes de publicar: `npm run check` (sintaxe, scripts em falta ou repetidos no `index.html`); se mexer em dados: `npm run test:cloud` e os testes de sincronização; subir `VERSION` em `src/sw.js` (agora `appgym-v24`); atualizar `docs/ESTADO.md` e este ficheiro.
+- Antes de publicar: `npm run check` (sintaxe, scripts em falta ou repetidos no `index.html`); se mexer em dados: `npm run test:cloud` e os testes de sincronização; subir `VERSION` em `src/sw.js` (agora `appgym-v26`); atualizar `docs/ESTADO.md` e este ficheiro.
 - Ficheiros `src/js/*.js` não são módulos: a ordem no `index.html` importa e cada ficheiro só pode aparecer uma vez.
 - O PowerShell 5.1 estraga acentos ao gravar ficheiros: usar as ferramentas de edição ou o Bash, não `Set-Content`.
 - Comandos com `rm` no texto (ex.: `A.rmE(`) podem ser bloqueados pela proteção do Bash: procurar com a ferramenta Grep.

@@ -23,12 +23,19 @@ function fsRow(f){const nm=f.c=='Fast food'?xn(f.n).replace(/\s*\([^()]+\)$/,'')
 return `<div class="frw" data-n="${esc(f.n)}" onclick="FS.sel=this.dataset.n;FS.g=fInfo(FS.sel).u||100;drawFD()"><span class="fic">${FCI[f.c]||'🍽️'}</span><div class="grow"><div class="fnm1">${esc(nm)}</div><div class="mut">${fSub(f)} · ${g} g = ${Math.round(f.v[0]*g/100)} kcal</div></div><span class="fkc"><b>${Math.round(f.v[0])}</b><small>kcal/100g</small></span>${FS.pick?'':`<button class="qadd" data-n="${esc(f.n)}" onclick="event.stopPropagation();qAdd(this.dataset.n,${g},this)">＋</button>`}</div>`}
 const fsSec=(t,load)=>`<div class="fsec">${t}${load?' <span class="spin"></span>':''}</div>`;
 // --- lista ---
-function listFD(){const Q=fQ(FS.q||''),raw=(FS.q||'').trim(),e=$('#fl');if(!e)return;if(FS.lq!==raw){FS.lq=raw;FS.lim=0}const lnk=FS.bcLink?`<div class="card" style="margin:10px 0">🔗 ${x('bc_lnkh').replace('{c}',esc(FS.bcLink))} <button class="lnk" onclick="FS.bcLink=null;listFD()">${x('cn')}</button></div>`:'';
-if(!Q.t.length&&!FS.c){const rf=recentFG(12);e.innerHTML=lnk+`<div class="mut" style="margin:10px 2px">${x('fs_hint')}</div>`+(rf.length?fsSec('🕘 '+x('rfood'))+rf.map(([f])=>fsRow(f)).join(''):'');FS.nl=0;return}
+function listFD(){const Q=fQ(FS.q||''),raw=(FS.q||'').trim(),e=$('#fl');if(!e)return;if(FS.lq!==raw){FS.lq=raw;FS.lim=0;FS.xs={}}const lnk=FS.bcLink?`<div class="card" style="margin:10px 0">🔗 ${x('bc_lnkh').replace('{c}',esc(FS.bcLink))} <button class="lnk" onclick="FS.bcLink=null;listFD()">${x('cn')}</button></div>`:'';
+if(!Q.t.length&&!FS.c){const rf=recentFG(12);e.innerHTML=lnk+`<div class="mut" style="margin:10px 2px">${x('fs_hint')}</div>`+fsSec('🗂️ '+x('fg_cat'))+`<div class="fcgrid">${[...Object.keys(FDB),'★'].map(c=>`<button data-c="${esc(c)}" onclick="FS.c=this.dataset.c;drawFD()"><span>${FCI[c]||'🍽️'}</span>${esc(c=='★'?x('myf'):cat(c))}</button>`).join('')}</div>`+(rf.length?fsSec('🕘 '+x('rfood'))+rf.map(([f])=>fsRow(f)).join(''):'');FS.nl=0;return}
 const loc=fLocal(Q),lim=Q.chain||FS.c?600:(FS.lim||25);FS.nl=loc.length;FS.locK=new Set(loc.map(f=>sk(f.n)));
-e.innerHTML=lnk+(loc.length?loc.slice(0,lim).map(fsRow).join(''):'')+(loc.length>lim?`<button class="btn alt full" onclick="FS.lim=(FS.lim||25)+50;listFD()">${x('fs_more').replace('{n}',loc.length-lim)}</button>`:'')+
+e.innerHTML=lnk+(FS.c?(loc.length?loc.slice(0,lim).map(fsRow).join(''):'')+(loc.length>lim?`<button class="btn alt full" onclick="FS.lim=(FS.lim||25)+50;listFD()">${x('fs_more').replace('{n}',loc.length-lim)}</button>`:''):fsGroups(loc,Q))+
 (FS.c?'':`<div id="fsh"></div><div id="ores"></div>`)+(!loc.length&&FS.c?`<div class="mut" style="margin:12px 2px">${x('nores')}</div>`:'');
 if(FS.c)return;if(typeof shSearch=='function')shSearch(raw);drawFR();onlAuto(raw)}
+// resultados da app arrumados por secções (01-12-2026): os meus → alimentos → marcas → fast food (fast food primeiro se se pediu uma
+// cadeia; secção com o melhor resultado primeiro entre alimentos/marcas). Cada secção mostra 6 e tem «Ver mais».
+const FGRP=[['my','★',f=>f.c=='★'],['ff','🍔',f=>f.c=='Fast food'],['br','🏷️',f=>f.c=='Marcas e rótulos'||f.c=='Suplementos e barras'],['gen','🍎',()=>1]];
+function fsGroups(loc,Q){if(!loc.length)return'';const g={};loc.forEach((f,i)=>{const k=FGRP.find(z=>z[2](f))[0];(g[k]=g[k]||[]).push([f,i])});
+const ord=Object.keys(g).sort((a,b)=>(a=='my'?-1:b=='my'?1:0)||(Q.chain?(a=='ff'?-1:b=='ff'?1:0):(a=='ff'?1:b=='ff'?-1:0))||g[a][0][1]-g[b][0][1]);
+FS.xs=FS.xs||{};return ord.map(k=>{const l=g[k],n=FS.xs[k]?(Q.chain&&k=='ff'?600:FS.xs[k]):(Q.chain&&k=='ff'?40:6),ic=FGRP.find(z=>z[0]==k)[1];
+return fsSec(ic+' '+x('fg_'+k)+` <span class="cnt">${l.length}</span>`)+l.slice(0,n).map(([f])=>fsRow(f)).join('')+(l.length>n?`<button class="lnk ar fmore" onclick="FS.xs['${k}']=${n}+30;listFD()">${x('fs_more').replace('{n}',l.length-n)} ›</button>`:'')}).join('')}
 // comunidade + online (redesenha só a parte de baixo)
 function drawFR(){const a=$('#fsh');if(a)a.innerHTML=shList();drawOR()}
 function shVis(){if(!FS)return[];const own=new Set([...S.cfoods,...FOODS].map(f=>sk(f.n))),seen=new Set();
@@ -72,4 +79,4 @@ else{const known=S.barcodes[r.id];if(known&&fInfo(known))f=fInfo(known);else{con
 if(!j||j.status!=1)throw 0;f=offFood(j.product,r.id);o.st=st;if(offEmpty(f)){drawOR();FS.sel=null;FS.mk={n:f.n,v:['','','','',''],bc:String(r.id),why:'offnv'};drawFD();return}f.src='Open Food Facts';S.cfoods.push(f);S.barcodes[r.id]=f.n;if(typeof shareFood=='function')shareFood({...f,brand:j.product.brands||''},'off',r.id,r.id)}catch(e){o.st='err';drawOR();return}}}
 save();FS.sel=f.n;FS.g=f.u||100;drawFD()}
 Object.assign(D,{fs_hint:['Escreve o que comeste: «frango», «big mac», «leite mimosa», «zinger»… Procura na lista da app, no fast food, nos teus, na comunidade e nas marcas online, tudo de uma vez.','Type what you ate: "chicken", "big mac", "zinger"… It searches the app list, fast food, your foods, the community and online brands, all at once.'],
-fs_more:['Ver mais {n}','Show {n} more'],fs_onl:['Marcas e produtos (online)','Brands and products (online)'],fs_gen:['Genéricos (USDA)','Generic foods (USDA)'],fs_usdab:['Procurar também alimentos genéricos (USDA)','Also search generic foods (USDA)']});
+fs_more:['Ver mais {n}','Show {n} more'],fg_my:['Os meus','My foods'],fg_ff:['Fast food','Fast food'],fg_br:['Marcas e suplementos','Brands and supplements'],fg_gen:['Alimentos','Foods'],fg_cat:['Ver por categoria','Browse by category'],fs_onl:['Marcas e produtos (online)','Brands and products (online)'],fs_gen:['Genéricos (USDA)','Generic foods (USDA)'],fs_usdab:['Procurar também alimentos genéricos (USDA)','Also search generic foods (USDA)']});
