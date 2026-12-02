@@ -1,0 +1,31 @@
+# Notas para o Claude (o que se aprendeu a trabalhar nesta app)
+
+> Copiadas da memória do Claude no PC do Telmo a 02-12-2026, para que uma sessão na nuvem (Claude Code na app Claude do iPhone, com o PC desligado) saiba o mesmo.
+> Quando se aprender algo novo que não esteja no código nem no `docs/ESTADO.md`, acrescentar aqui (com data dd-mm-aaaa).
+
+## Quem usa e como
+- O Telmo usa **iPhone** (não Android). A App Gym chega lá como web app (Safari → Adicionar ao ecrã principal) a partir de https://telmoalveslopes.github.io/app-gym/. Um push para `main` publica sozinho.
+- Não há Mac/Xcode: não sugerir APK nem adb para o telemóvel dele. App nativa **adiada** (28-11-2026): não começar sem ele pedir; plano em `docs/IPHONE-NATIVO.md`.
+- Escreve em português de Portugal, prático e concreto. Separar o que está confirmado do que está pendente; nunca dar algo por resolvido sem verificar.
+
+## Os dados nunca se perdem
+- Ele usa a app todos os dias; perder histórico de treino ou nutrição seria grave. Regras no `CLAUDE.md` («Dados dos utilizadores»): `fix()` só acrescenta campos; `npm run test:cloud` antes de publicar mudanças a dados; `docs/ESTADO.md` com histórico datado.
+- Se o formato dos dados mudar, acrescentar uma amostra do formato novo em `tests/data-safety.mjs` (corre no `npm run check`).
+
+## Testar a sério
+- 28-11-2026: um erro no login chegou ao iPhone porque o teste punha os valores nos campos por código; e um script incluído duas vezes no `index.html` só se viu na consola do site publicado.
+- Por isso: testar os ecrãs com cliques e texto a sério, e ler os erros da consola **depois** de recarregar (pôr um `console.log` de marca antes).
+- `npm run test:cloud` serve uma **cópia** da app com base de dados falsa (porta 5181; `npm run test:cloud -- 5182` para outra) e não termina sozinho. **A cópia é feita quando arranca: depois de mudar o código, reiniciar o servidor**, senão testa-se o código antigo.
+
+## Armadilhas já encontradas
+- **Barras invertidas perdidas em expressões regulares**: a 02-12-2026 o painel do PT não mostrava nada dos alunos porque a data era validada com `/^d{4}-dd-dd$/` em vez de `/^\d{4}-\d\d-\d\d$/`. Dentro de template strings (`` `...` ``) o `\d` também se perde. Confirmar sempre o ficheiro depois de escrever uma regex.
+- Funções ou ações `A.xxx` com o mesmo nome em dois ficheiros: a segunda apaga a primeira sem aviso (o `npm run check` apanha).
+- Os ficheiros `src/js/*.js` não são módulos: a ordem no `index.html` importa e cada um só aparece uma vez.
+- Arrastar para mudar a ordem: tirar o foco da caixa que está a ser escrita antes de reordenar (senão o valor vai para o item errado).
+- No PC: o PowerShell 5.1 estraga acentos ao gravar (usar as ferramentas de edição); heredocs no Bash com aspas e acentos graves falham às vezes (escrever o script num ficheiro).
+
+## Decisões do Telmo a manter
+- Pesquisa de alimentos numa **só lista** («não quero ser eu a escolher» a fonte).
+- Alimentos da comunidade com confiança automática (✓/⏳, 2 reportes escondem); não voltar à aprovação pelo admin.
+- «Os meus» alimentos só se escondem (`hid`), para os registos antigos continuarem a contar.
+- Remetente dos emails «App GymTL» (por confirmar se era de propósito).

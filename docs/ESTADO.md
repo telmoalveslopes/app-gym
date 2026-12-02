@@ -98,6 +98,7 @@ Nota: no plano grátis, um projeto Supabase sem uso durante 7 dias fica em pausa
 6. Commit e push para `main` (publica sozinho).
 
 ## 6. Histórico de alterações
+- **02-12-2026 (2)**: para o Telmo trabalhar no telemóvel com o PC desligado (Claude Code na app Claude, sessões na nuvem): a memória do Claude do PC passou para `docs/NOTAS-CLAUDE.md` e o `CLAUDE.md` ganhou a secção «Sessões na nuvem» (sem Supabase no browser, como verificar e como publicar). Só documentação; a app não mudou.
 - **02-12-2026** (`appgym-v27`), os 8 reportes do Telmo na tabela `app_feedback` (ids 5 a 12, lidos no SQL Editor):
   - **#5 Hábitos, semana**: os 7 círculos de cada hábito vão sempre de **segunda a domingo** (semana atual); hoje destacado, dias futuros esbatidos e sem toque. Antes eram os últimos 7 dias com «Hoje» a andar.
   - **#10 Músculos**: «Adução» aparecia como glúteos. Os músculos vinham do grupo do exercício; agora há regras por nome (`GRULE` em `24-more.js`, antes da regra do grupo). Revistos os 580: adução → adutores; abdução/clamshell/monster walk → glúteos; peso morto → isquiotibiais/glúteos/lombar (já não «dorsais»); RDL/good morning → isquiotibiais; agachamentos/afundos/leg press → quadríceps + glúteos; pullover → dorsais; elevações laterais/frontais/posteriores, face pull, rotações; supino fechado e flexões diamante → tríceps + peito; rosca martelo/inversa → antebraço; oblíquos (russian twist, lenhador, Pallof…); cardio (remo, natação, bicicleta, boxe, clean/snatch, thruster…).

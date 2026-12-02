@@ -11,6 +11,7 @@
 - **02-12-2026**: tratados os reportes 5 a 12 (todos do Telmo) na `appgym-v27`; o 9 fica `seen` (ligar à app Saúde não dá numa web app).
 
 ## Claude Code no telemóvel com o PC desligado
+- **02-12-2026: tudo passou a estar no GitHub** para isto funcionar: as notas da memória do Claude do PC estão em `docs/NOTAS-CLAUDE.md` e o `CLAUDE.md` tem as regras para as sessões na nuvem (sem Supabase no browser, como publicar).
 - O repositório `telmoalveslopes/app-gym` está no GitHub e a conta Claude tem um ambiente na nuvem («Default»). No iPhone: app Claude (ou claude.ai/code no Safari) → **Code** → repositório `telmoalveslopes/app-gym` → ambiente Default. Corre nos servidores da Anthropic, sem o PC.
 - Na nuvem: não há o browser com sessão no Supabase (não dá para ler os reportes nem correr SQL; o Telmo cola o texto do reporte no chat); a sessão trabalha num ramo próprio (`claude/...`) e a app só vai para o ar quando esse ramo entrar no `main` (merge pedido na sessão ou pelo pull request no GitHub).
 
@@ -34,6 +35,7 @@
 | Pasta local | `C:\App_ginásio` |
 | Estado completo, estrutura do código e histórico | `docs/ESTADO.md` |
 | Regras para o Claude | `CLAUDE.md` |
+| O que o Claude aprendeu (quem é o Telmo, armadilhas, decisões) | `docs/NOTAS-CLAUDE.md` |
 | Base de dados (estrutura) | `supabase/schema.sql` (pode ser corrido de novo sem estragar nada) |
 | Base de dados (Supabase) | projeto `app-gym`, ref. `zcqfceygctyqsjexangc`, Frankfurt, plano grátis: https://supabase.com/dashboard/project/zcqfceygctyqsjexangc (o Telmo entra com o GitHub; o browser da app Claude já tem sessão iniciada) |
 | Ligação à base de dados | `src/config.js` (URL e chave pública; NUNCA a `service_role`) |

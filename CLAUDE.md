@@ -1,7 +1,14 @@
 # App Gym — regras para o Claude
 
-Ao começar uma conversa nova, ler `docs/CONTINUAR.md` (ponto de situação e próximo passo) e `docs/ESTADO.md` (estado completo).
-No fim de cada sessão de trabalho, atualizar o `docs/CONTINUAR.md` com o que ficou feito e o que falta.
+Ao começar uma conversa nova, ler `docs/CONTINUAR.md` (ponto de situação e próximo passo), `docs/ESTADO.md` (estado completo) e `docs/NOTAS-CLAUDE.md` (o que se aprendeu: quem é o Telmo, armadilhas, decisões).
+No fim de cada sessão de trabalho, atualizar o `docs/CONTINUAR.md` com o que ficou feito e o que falta. O que se aprender e não estiver no código vai para `docs/NOTAS-CLAUDE.md` (não só para a memória do PC: as sessões na nuvem não a veem).
+
+## Sessões na nuvem (Claude Code na app Claude do iPhone, PC desligado) — pedido do Telmo, 02-12-2026
+- Tudo o que é preciso está neste repositório: código, testes, `supabase/`, `docs/`. O que o git ignora (`node_modules`, `www`, `android`, APK, `.test*`) refaz-se com `npm install`, `npm run build`, `npm run apk`.
+- Começar com `npm install` e `npm run check`. O Node está no PATH (a nota do `C:\Program Files\nodejs` é só do PC).
+- **Não há o browser com sessão no Supabase**: não dá para ler os reportes nem correr SQL. Pedir ao Telmo que cole o texto do reporte (aba Alunos → «Reportes dos testadores»). SQL que seja preciso correr fica no repositório e anotado em `docs/CONTINUAR.md` para o Claude do PC (ou o Telmo) correr depois.
+- **Ver o ecrã**: se houver um browser sem janela (ex.: Playwright/Chromium) usar o `npm run test:cloud` e testar com cliques a sério; se não houver, dizer claramente ao Telmo que o ecrã não foi visto e o que ele deve experimentar no iPhone.
+- **Publicar**: a regra de publicação automática mantém-se. Tentar `git push origin HEAD:main`. Se a sessão não deixar fazer push para o `main`, enviar o ramo, abrir o pull request e dizer ao Telmo para carregar em «Merge» (no cartão Changes da sessão ou no GitHub). Só vai para o ar depois de entrar no `main`.
 
 ## Publicação automática (pedido do Telmo, 26-11-2026)
 - O ramo `main` do repositório `telmoalveslopes/app-gym` publica sozinho no GitHub Pages:
