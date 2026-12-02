@@ -15,7 +15,7 @@ const mSum=l=>l.reduce((a,e)=>{const f=fInfo(e.n);if(f)f.v.forEach((y,i)=>a[i]=(
 const mGrid=(v,lab)=>`<div class="mgrid" style="--n:${mcols().length}">${mcols().map(i=>`<div>${lab?`<small>${mcLab(i)}</small>`:''}<span>${mcNum(v[i])}</span></div>`).join('')}</div>`;
 function mealCard(d,m,lg){const l=lg[m]||[],v=mSum(l),kk=Math.round(v[0]||0),yd=!l.length&&yday(m),fo=mfolded(m)&&l.length;
 const foods=l.map((e,i)=>{const f=fInfo(e.n);if(!f)return'';const fv=f.v.map(y=>(+y||0)*e.g/100);
-return swW('f',m+'|'+i,`<div class="mfr" onclick="A.edF('${m}',${i})"><div class="mfn">${esc(xn(e.n))}</div><div class="mfq">${mcNum(e.g)} g</div><div class="mgr">${mGrid(fv)}<span class="mfk">${Math.round(fv[0])}<i>›</i></span></div></div>`,'srow')}).join('');
+return swW('f',m+'|'+i,`<div class="mfr" onclick="A.edF('${m}',${i})"><div class="mfn">${esc(xn(e.n))}</div><div class="mfq">${qtyT(e.n,e.g)}</div><div class="mgr">${mGrid(fv)}<span class="mfk">${Math.round(fv[0])}<i>›</i></span></div></div>`,'srow')}).join('');
 return `<div class="card dgi mc${fo?' fold':''}" data-k="${esc(m)}"><div class="meal"><span class="dh" title="${x('mldrag')}">⠿</span><b class="grow">${esc(mname(m))}</b><span class="mkc"><b>${kk}</b><small>kcal</small></span><button class="ibtn s ar" onclick="openFD('${m}')">＋</button></div>
 ${l.length?`<div class="mgr mtot" onclick="mFold(this,'${m}')">${mGrid(v,1)}<span class="mfk mch" aria-label="${x('mc_tg')}"></span></div>
 <div class="mfl"><div>${foods}<div class="mft"><button class="lnk ar" onclick="saveAsCM('${m}')">💾 ${x('svcm')}</button></div></div></div>`

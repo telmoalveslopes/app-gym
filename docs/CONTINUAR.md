@@ -1,8 +1,18 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **01-12-2026**, versão publicada **`appgym-v26`**.
+> Ler isto primeiro. Ponto de situação em **02-12-2026**, versão publicada **`appgym-v27`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
+
+## Reportes da app (como os ler e tratar)
+- Ficam na tabela `app_feedback` (o Telmo vê-os em Alunos → «Reportes dos testadores»). O Claude lê-os no SQL Editor (ver «Como correr SQL no Supabase»), numa só linha:
+  `select json_agg(t order by created_at) from (select f.id, f.kind, f.status, f.created_at, u.email, f.msg, f.info from public.app_feedback f left join auth.users u on u.id=f.user_id) t;`
+- Depois de corrigir e publicar, marcar: `update public.app_feedback set status='done' where id in (...);` (`seen` = visto mas por fazer).
+- **02-12-2026**: tratados os reportes 5 a 12 (todos do Telmo) na `appgym-v27`; o 9 fica `seen` (ligar à app Saúde não dá numa web app).
+
+## Claude Code no telemóvel com o PC desligado
+- O repositório `telmoalveslopes/app-gym` está no GitHub e a conta Claude tem um ambiente na nuvem («Default»). No iPhone: app Claude (ou claude.ai/code no Safari) → **Code** → repositório `telmoalveslopes/app-gym` → ambiente Default. Corre nos servidores da Anthropic, sem o PC.
+- Na nuvem: não há o browser com sessão no Supabase (não dá para ler os reportes nem correr SQL; o Telmo cola o texto do reporte no chat); a sessão trabalha num ramo próprio (`claude/...`) e a app só vai para o ar quando esse ramo entrar no `main` (merge pedido na sessão ou pelo pull request no GitHub).
 
 ## ▶ Próximo passo (combinado a 01-12-2026)
 **Enviar a app aos primeiros testadores** (passo E de `docs/PASSOS-TELMO.md`).
@@ -38,6 +48,8 @@
 | APK Android de teste | `npm run apk` → `AppGym-debug.apk` (não vai para o GitHub) |
 
 ## Feito (terminado e publicado)
+**02-12-2026 (`appgym-v27`)** · Reportes do Telmo: semana dos hábitos de segunda a domingo; músculos certos em todos os exercícios (adução = adutores…); metas personalizadas sem fechar o teclado, barra Guardar sempre visível, metas em gramas ou % das kcal com aviso; editor de rotinas com séries (tipo W/D/F e valores que entram no treino) e arrastar pelo ⠿; pesquisa de exercícios sem hífens; alimentos com doses («2 tortita · 12 g»), ml nos líquidos e rótulo completo ao criar; hábitos automáticos (calorias, proteína, macros, treino N×/semana, cardio da Atividade, passos). Corrigido erro grave do painel do PT (não mostrava os dados dos alunos desde 30-11). Detalhe em `docs/ESTADO.md`.
+
 **01-12-2026 (`appgym-v26`)** · Pedidos do Telmo antes dos testadores: refeições com totais e alimentos com macros, encolher/estender e «⚙️ Colunas» (estilo FatSecret); arrastar refeições suave; ← na pesquisa e resultados por secções/categorias; código de barras mais fiável (variantes, escrever o nome se não houver); ecrã de conta por passos (8 caracteres, código de 6 dígitos); pace nas Atividades. Detalhe em `docs/ESTADO.md` histórico.
 
 **30-11-2026 (`appgym-v23`)** · **Fast food** (968 produtos de tabelas oficiais: McDonald's, Domino's, Taco Bell, KFC, Pizza Hut, Telepizza). **Pesquisa de alimentos numa só lista** (app, fast food, os meus, comunidade, Open Food Facts automático, USDA quando há poucos resultados; sem repetidos; «mcdonalds» mostra tudo da cadeia). **Código de barras** com ZXing incluído (iPhone), «associar a um alimento que já tenho», campo de código ao criar alimento. **Cardio** com pace médio (escrever o pace calcula o tempo), andares/degraus nas escadas, velocidade/watts na bicicleta, FC, kcal. **Apagar treino** no histórico corrigido. **Deslizar para a esquerda para apagar** rotinas, treinos e alimentos, com «Anular». **Testadores**: «Reportar um problema» (Definições → Conta; tabela `app_feedback`), guia de início, cartão de reportes na aba Alunos (admin). **Segurança**: dados dos alunos validados no painel do PT, CSP, `npm run check` com teste dos dados e nomes repetidos. `schema.sql` corrido no Supabase real e `test-security.sql` **69/69 ok** (30-11-2026).

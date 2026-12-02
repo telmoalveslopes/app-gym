@@ -73,7 +73,67 @@ const EXNEW={'Bíceps':['Rosca spider'],'Trapézio':['Encolhimentos Kelso'],'Omb
 const EXNEWT={'Nórdico invertido':'br','Agachamento cossaco':'wb','Dead hang':'d','Hip thrust unilateral':'wb','Ponte de glúteos Kas':'wr'};
 Object.entries(EXNEW).forEach(([g,l])=>l.forEach(n=>{if(EXM.has(n))return;const e={n,g,t:EXNEWT[n]||'wr'};EX.push(e);EXM.set(n,e)}));
 const exEquip=n=>EXD[n]?EXD[n][0]:/smith/i.test(n)?'Smith':/máquina|machine|leg press|peck|hack/i.test(n)?x('eq_m'):/cabo|polia/i.test(n)?x('eq_c'):/halter/i.test(n)?x('eq_h'):/kettlebell/i.test(n)?'Kettlebell':/elástico/i.test(n)?x('eq_e'):/landmine/i.test(n)?'Landmine':/barra/i.test(n)?x('eq_b'):x('eq_pc');
-const exRegs=n=>{const d=EXD[n];if(d)return[d[1],d[2]];const g=GREG[exInfo(n).g]||[[],[]];return g};
+// regras por nome (02-12-2026, reporte do Telmo: «adução» não é glúteo). Vêm antes da regra do grupo; a primeira que bate ganha. [grupo ou '', regex, principais, secundários]
+const GRULE=[
+['','^Adução|Adução de anca',['adds'],[]],
+['','Abdução|Clamshell|Fire hydrant|Monster walk|Passada lateral',['glutes'],[]],
+['','Peso morto sumo',['glutes','hams','adds'],['quads','lowback','traps']],
+['','Agachamento sumo',['glutes','quads','adds'],['hams']],
+['','Kickback de glúteo|Extensão de anca|Hip thrust|Ponte de glúteos|Frog pump|Ponte com uma perna|Pull-through',['glutes'],['hams']],
+['','Hiperextensão reversa',['glutes','hams'],['lowback']],
+['','Kettlebell swing',['glutes','hams'],['lowback','delts','forearm']],
+['','Step-up',['quads','glutes'],['hams','adds']],
+['','Rack pull',['lowback','traps','glutes'],['hams','lats','forearm']],
+['','romeno|pernas estendidas|Good morning',['hams'],['glutes','lowback']],
+['','^Peso morto com barra hexagonal',['quads','glutes','hams'],['lowback','traps','forearm']],
+['','^Peso morto',['hams','glutes','lowback'],['quads','traps','forearm','lats']],
+['','Afundos laterais',['quads','adds','glutes'],[]],
+['','^Afundos|búlgaro|split|Agachamento pistol',['quads','glutes'],['hams','adds']],
+['','Extensão de (pernas|joelho)|[Ss]issy|Agachamento Spanish',['quads'],[]],
+['','^Leg press|Prensa de pernas|^Agachamento',['quads','glutes'],['adds','hams']],
+['','Flexão de pernas|Nordic|Deslizamento de isquiotibiais',['hams'],['calves']],
+['','tibiais',['calves'],[]],
+['Peito','Pullover',['chest','lats'],['triceps']],
+['','Pullover|braços estendidos',['lats'],['chest','triceps']],
+['','Remada alta no cabo para trás',['rdelts','traps'],['lats','biceps']],
+['','^Remada alta',['delts','traps'],['biceps']],
+['','Face pull|posteriores|Peck deck invertido|Pull-apart|Rotação externa|Cuban press',['rdelts'],['traps']],
+['','Rotação interna',['delts'],['chest']],
+['','Elevações laterais|Elevação lateral',['delts'],['traps']],
+['','Elevações frontais',['delts'],['chest']],
+['','Elevações em Y|Elevação Y-T-W',['rdelts','traps'],['delts','lowback']],
+['','Superman com remada',['lowback','rdelts'],['traps']],
+['','Remada renegada',['lats','abs'],['triceps','delts']],
+['','Muscle-up',['lats','triceps'],['chest','biceps']],
+['','Barra fixa supinada para bíceps',['biceps','lats'],['forearm']],
+['','Supino de pegada fechada|Flexões diamante|Flexões de tríceps|Press JM',['triceps','chest'],['delts']],
+['Tríceps','Paralelas|Mergulhos',['triceps'],['chest','delts']],
+['','Crucifixo|Cruzamento|Press Svend',['chest'],['delts']],
+['','Rosca martelo|Rotação de pulso',['biceps','forearm'],[]],
+['','Rosca inversa|pegada inversa|Zottman',['forearm','biceps'],[]],
+['','Overhead carry',['delts','abs'],['traps','obl']],
+['','Passeio',['traps','forearm'],['abs','obl']],
+['Abdominais','Russian twist|Lenhador|Pallof|oblíquo|Prancha lateral|Rotação de tronco|Inclinação lateral|Windshield|Bicicleta abdominal|Escaladores cruzados',['obl'],['abs']],
+['Abdominais','Mountain climbers',['abs'],['quads','delts']],
+['Abdominais','',['abs'],['obl']],
+['','Bird dog',['lowback','glutes'],['abs','rdelts']],
+['','Ponte lombar',['glutes','lowback'],['hams']],
+['Cardio e corpo inteiro','^Remo|máquina de remo',['lats','quads','glutes'],['hams','biceps','rdelts']],
+['Cardio e corpo inteiro','^Natação',['lats','delts'],['chest','triceps','quads']],
+['Cardio e corpo inteiro','^Ski ',['lats','triceps','abs'],['delts']],
+['Cardio e corpo inteiro','Boxe|boxe|boxing',['delts','chest'],['triceps','abs','obl']],
+['Cardio e corpo inteiro','Battle ropes|Corda naval',['delts'],['abs','forearm']],
+['Cardio e corpo inteiro','Thruster|wall ball|Man maker|Devil press|Clean and press|Clean and jerk',['quads','glutes','delts'],['triceps','abs','traps']],
+['Cardio e corpo inteiro','[Cc]lean|[Ss]natch',['quads','glutes','hams','traps'],['delts','lowback']],
+['Cardio e corpo inteiro','Turkish|halo|Windmill',['delts','abs','obl'],['glutes']],
+['Cardio e corpo inteiro','Arremesso',['abs','obl','delts'],['chest']],
+['Cardio e corpo inteiro','Bear crawl|Crab walk',['delts','abs'],['quads','triceps']],
+['Cardio e corpo inteiro','Escalada|VersaClimber',['lats','forearm','biceps'],['quads','abs']],
+['Cardio e corpo inteiro','Assault bike',['quads'],['glutes','delts','hams']],
+['Cardio e corpo inteiro','Bicicleta|Spinning|Ciclismo',['quads'],['glutes','hams','calves']],
+['Cardio e corpo inteiro','trenó|pneu',['quads','glutes'],['hams','delts','calves']],
+].map(([g,r,p,s])=>[g,r?new RegExp(r):null,p,s]);
+const exRegs=n=>{const d=EXD[n];if(d)return[d[1],d[2]];const gg=exInfo(n).g,r=GRULE.find(([g,re])=>(!g||g==gg)&&(!re||re.test(n)));if(r)return[r[2],r[3]];return GREG[gg]||[[],[]]};
 // boneco: frente e costas com os músculos pintados (p = principais, s = secundários, h = mapa de calor 0..1)
 const BODY={f:{chest:'<ellipse cx="41.5" cy="46" rx="8.5" ry="6"/><ellipse cx="58.5" cy="46" rx="8.5" ry="6"/>',delts:'<circle cx="29.5" cy="39" r="6"/><circle cx="70.5" cy="39" r="6"/>',biceps:'<ellipse cx="24.5" cy="57" rx="4.3" ry="9"/><ellipse cx="75.5" cy="57" rx="4.3" ry="9"/>',
 forearm:'<ellipse cx="21.5" cy="80" rx="3.8" ry="10"/><ellipse cx="78.5" cy="80" rx="3.8" ry="10"/>',abs:'<rect x="43.5" y="54" width="13" height="28" rx="4"/>',obl:'<ellipse cx="37.5" cy="68" rx="3.6" ry="9"/><ellipse cx="62.5" cy="68" rx="3.6" ry="9"/>',
@@ -143,3 +203,27 @@ eq:['Equipamento','Equipment'],eq_m:['Máquina','Machine'],eq_c:['Cabo','Cable']
 rm_t:['Recordes por repetições','Rep records'],rm_h:['O peso mais alto que já fizeste para pelo menos estas repetições.','The heaviest weight you have done for at least these reps.'],rc_t:['Recordes','Records'],rc_h:['O teu melhor em cada exercício. Toca para ver a evolução e os recordes por repetições.','Your best in each exercise. Tap to see progress and rep records.'],rc_e1:['1RM estimado','Est. 1RM'],rc_hv:['Mais pesado','Heaviest'],rc_bs:['Melhor série','Best set'],rc_rp:['Mais reps','Most reps'],srex:['Procurar exercício','Search exercise'],
 cl_all:['Tudo','All'],cl_ok:['na meta','on target'],cl_lo:['abaixo','under'],cl_hi:['acima','over'],cl_hab:['Quanto mais escuro, mais hábitos cumpridos.','Darker means more habits done.'],
 sv_ch:['Guardar alterações','Save changes'],uns_q:['Tens alterações por guardar. Sair sem guardar?','You have unsaved changes. Leave without saving?'],pers:['Personalização','Personalisation'],ps_nut:['Na Nutrição mostrar','In Nutrition show'],ps_left:['O que falta','Remaining'],ps_eat:['O que comi','Eaten'],ps_home:['Ecrã ao abrir a app','Screen when opening the app'],ps_today:['Mostrar no Hoje','Show on Today'],unib:['Unilateral','Unilateral'],unis:['cada lado','each side']});
+
+// --- hábitos automáticos (02-12-2026, reportes do Telmo) ---
+// Campo novo e opcional nos hábitos: h.ak (o hábito marca-se sozinho com os registos; também se pode marcar à mão):
+//  'kcal' calorias do dia a ±10 % da meta · 'prot' proteína ≥ 90 % da meta · 'mac' calorias a ±10 % e P/C/G a ±15 %
+//  'wk' houve treino nesse dia (semanal: «Treinar 4× por semana») · 'car:<tipo>' houve esse cardio no treino (tipos da Atividade)
+//  'stp' passos (marca-se à mão: uma web app no iPhone não consegue ler a app Saúde)
+const AKC={run:/corrida|sprint|running/,walk:/caminhada|hiking|walk/,tread:/passadeira|treadmill/,bike:/bicicleta|ciclismo|assault bike|cycling/,spin:/spinning|bicicleta estatica/,swim:/natacao(?! \()|swimming/,ell:/eliptica|elliptical/,row:/remo|rowing/,stair:/escada|stair/,hiit:/hiit|circuito|burpee/,team:/futebol|basquet|football|basketball/,padel:/padel|tenis|tennis/};
+function akNut(d){const t=tot(d),g=goal();return{t,g,kok:t[0]>0&&g[0]>0&&Math.abs(t[0]-g[0])<=g[0]*.1}}
+function akDone(k,d){if(!k||d>day())return false;
+if(k=='wk')return S.workouts.some(w=>w.date===d);
+if(k.startsWith('car:')){const re=AKC[k.slice(4)];return S.workouts.some(w=>w.date===d&&w.ex.some(e=>{const s=norm(e.name+' '+(EN[e.name]||''));return re?re.test(s):exInfo(e.name).g=='Cardio e corpo inteiro'}))}
+if(k=='kcal'||k=='prot'||k=='mac'){const{t,g,kok}=akNut(d);if(k=='kcal')return kok;if(k=='prot')return g[1]>0&&t[1]>=g[1]*.9;return kok&&[1,2,3].every(i=>g[i]>0&&Math.abs(t[i]-g[i])<=g[i]*.15)}
+return false}
+function akSub(h,d){const k=h.ak;if(k=='kcal'||k=='prot'||k=='mac'){const{t,g}=akNut(d);return k=='kcal'?`🎯 ${Math.round(t[0])}/${g[0]} kcal`:k=='prot'?`🥩 ${Math.round(t[1])}/${g[1]} g`:`P ${Math.round(t[1])}/${g[1]} · C ${Math.round(t[2])}/${g[2]} · G ${Math.round(t[3])}/${g[3]}`}
+if(k=='stp')return `👣 ${x('ak_stph')}`;return ''}
+// propostas: o que ainda não existe, a partir das metas e da Atividade (dias de musculação, cardio, passos)
+function akList(){const s=S.set,o=[['kcal','🎯',['Meta de calorias','Calorie goal'],'d',0],['prot','🥩',['Meta de proteína','Protein goal'],'d',0],['mac','📊',['Meta de macros','Macros goal'],'d',0]];
+if(+s.sd>0)o.push(['wk','🏋️',[`Treinar ${s.sd}× por semana`,`Train ${s.sd}× a week`],'w',+s.sd]);else o.push(['wk','🏋️',['Treinar 3× por semana','Train 3× a week'],'w',3]);
+(s.cardio||[]).forEach(c=>{const C=typeof CARDIO!='undefined'&&CARDIO[c.t];if(!C||!(+c.n>0))return;o.push(['car:'+c.t,C[1],[`${C[2][0]} ${c.n}× por semana`,`${C[2][1]} ${c.n}× a week`],'w',Math.min(7,+c.n)])});
+if(+s.stp>0)o.push(['stp','👣',[`${(+s.stp).toLocaleString(LC())} passos por dia`,`${(+s.stp).toLocaleString(LC())} steps a day`],'d',0]);
+return o.filter(([k])=>!S.habits.some(h=>h.ak==k))}
+function akCard(){const l=akList();if(!l.length)return'';return `<div class="card"><h2>⚡ ${x('ak_t')}</h2><div class="mut" style="margin-bottom:8px">${x('ak_h')}</div><div class="chips" style="flex-wrap:wrap">${l.map(([k,e,n,f,t])=>`<button class="chip" onclick="akAdd('${k}',this)">＋ ${e} ${esc(lx(n))}</button>`).join('')}</div></div>`}
+function akAdd(k,el){const r=akList().find(z=>z[0]==k);if(!r)return;const[,e,n,f,t]=r;S.habits.push({id:Date.now(),done:{},name:lx(n),emoji:e,f,days:[],t:f=='w'?t:0,aw:0,ak:k});save();if(el&&el.closest('#st'))el.outerHTML=`<span class="chip on">✓ ${e} ${esc(lx(n))}</span>`;else R()}
+Object.assign(D,{ak_t:['Hábitos automáticos','Automatic habits'],ak_h:['Marcam-se sozinhos com o que registas (comida, treinos, cardio). Toca para criar.','They tick themselves from what you log (food, workouts, cardio). Tap to create.'],ak_stph:['marca à mão (o iPhone não deixa ler a app Saúde)','tick by hand (iPhone does not let web apps read Health)']});

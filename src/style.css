@@ -104,6 +104,7 @@ nav button.on{background:color-mix(in srgb,var(--area) 18%,transparent);color:va
 .dots7 button{flex:1;border:0;background:var(--bg);border-radius:10px;padding:4px 0 5px;font-size:10px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
 .dots7 button i{width:14px;height:14px;border-radius:50%;border:2px solid var(--bd);display:block}
 .dots7 button.on i{background:var(--area);border-color:var(--area)}
+.dots7 button.fu{opacity:.35}
 .dots7 button.td{outline:1.5px solid color-mix(in srgb,var(--area) 60%,transparent)}
 .badge{font-size:13px;font-weight:700;background:var(--bg);border-radius:12px;padding:4px 9px;white-space:nowrap}
 .rt2{display:flex;align-items:center;gap:10px;margin-top:10px}
@@ -300,3 +301,5 @@ h2 .cnt{margin-left:6px;color:var(--mut);font-weight:600}
 .amsg{margin-top:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#e5534b 12%,var(--card));border:1px solid color-mix(in srgb,#e5534b 35%,var(--bd));font-size:14px;line-height:1.4}
 #fd .w>div:first-child h1{font-size:22px!important;line-height:1.15}#fd .w>div:first-child .btn.sm{white-space:nowrap}
 .amsg.ok{background:color-mix(in srgb,#2fbf71 12%,var(--card));border-color:color-mix(in srgb,#2fbf71 35%,var(--bd))}
+
+#gsdb,#sdb{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6}
