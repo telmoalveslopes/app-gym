@@ -33,10 +33,15 @@
 - (03-12-2026) No SQL Editor do Supabase o Ctrl+Enter às vezes não corre a consulta (fica o resultado antigo): carregar no botão **Run** e confirmar pelas linhas devolvidas (`returning id, status`).
 - (03-12-2026) Ao escrever JS com `\n` dentro de um script Python num heredoc, o `\n` pode virar uma quebra de linha a sério e partir as strings do JS: usar `chr(92)+'n'` e correr `npm run check`.
 
+- (03-12-2026) **Supabase: o `service_role` não tem permissões por defeito nas tabelas deste projeto.** Uma Edge Function que use a chave de servidor precisa de `grant select/insert/... to service_role` (ver `supabase/reminders.sql`). O sintoma era `data` a vir `null` sem erro à vista.
+- (03-12-2026) **Edge Functions pelo painel**: Edge Functions → Deploy a new function → Via editor (pôr o código no Monaco por JS) → Deploy. Depois, em Settings, desligar «Verify JWT» quando o `pg_cron` a chama sem login (as chaves novas `sb_publishable` não são JWT). Para ver os erros: Logs → clicar na linha sem método.
+- (03-12-2026) No browser do PC não dá para testar notificações (permissão bloqueada) nem escrever num `<input type=time>` com o teclado: usar o `form_input`. Não redesenhar o ecrã no `onchange` de uma hora ou de um texto.
+- (03-12-2026) Variáveis globais (`let`) com o mesmo nome em dois ficheiros param a app inteira (SyntaxError). O `npm run check` apanha isso desde a `appgym-v35`. Usar prefixos próprios em ficheiros novos (ex.: `HVW`, `RMS`).
+
 ## Decisões do Telmo a manter
 - Pesquisa de alimentos numa **só lista** («não quero ser eu a escolher» a fonte).
 - Alimentos da comunidade com confiança automática (✓/⏳, 2 reportes escondem); não voltar à aprovação pelo admin.
 - «Os meus» alimentos só se escondem (`hid`), para os registos antigos continuarem a contar.
-- Remetente dos emails «App GymTL» (por confirmar se era de propósito).
+- Remetente dos emails «App GymTL»: confirmado pelo Telmo a 03-12-2026 (fica assim).
 - Memória do Molhe (02-12-2026): fica só no PC; o Telmo disse «agora não» a pô-la no GitHub. Só a App Gym está toda no GitHub.
 - Trabalho pelo iPhone (03-12-2026): reportes chegam à nuvem pelo botão «📋 Copiar os novos para o Claude»; o Telmo marca ✓ na app. Guia em `docs/TELEMOVEL.md`.

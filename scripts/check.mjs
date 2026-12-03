@@ -14,6 +14,9 @@ old=ver(String(execFileSync('git',['show','HEAD:src/sw.js'],{cwd:path.join(d,'..
 if(ch.length&&old===ver(sw)){bad++;console.error(`ERRO: mudaste ${ch.length} ficheiro(s) em src/ mas a VERSION do src/sw.js continua '${old}'. Sobe-a (sem isso o iPhone não recebe a versão nova).`)}}catch(e){}}
 // nomes repetidos entre ficheiros (o último substitui o primeiro sem aviso)
 {const {dupNames}=await import('./dupnames.mjs');const dn=dupNames(d+'/js');if(dn.length){bad++;dn.forEach(z=>console.error('ERRO: '+z))}}
+// variáveis let/const repetidas entre ficheiros: no browser o 2.º script falha inteiro (SyntaxError «already been declared»).
+// Compilar todos juntos pela ordem do index.html apanha isso (03-12-2026: «let HF» repetido parou a app).
+{const vm=await import('node:vm'),refs=[...html.matchAll(/src="(js\/[^"]+)"/g)].map(m=>m[1]);try{new vm.Script(refs.map(r=>fs.readFileSync(path.join(d,r),'utf8')).join(';'+String.fromCharCode(10)))}catch(e){bad++;console.error('ERRO (todos os scripts juntos):',e.message)}}
 // dados das pessoas: fixData só acrescenta e a junção não perde nada (tests/data-safety.mjs)
 try{console.log(String(execFileSync('node',[path.join(d,'..','tests','data-safety.mjs')],{stdio:'pipe'})).trim())}catch(e){bad++;console.error(String(e.stdout||'')+String(e.stderr||''))}
 console.log(bad?'FALHOU':`OK (${js.length} ficheiros)`);process.exit(bad?1:0);

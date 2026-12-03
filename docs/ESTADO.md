@@ -104,6 +104,30 @@ Nota: no plano grátis, um projeto Supabase sem uso durante 7 dias fica em pausa
 - **03-12-2026 (7)** (`appgym-v34`): aviso «Adicionaste… · Anular» como na FatSecret: some ao fim de 3,5 s (antes 6 s; os avisos de apagar continuam com 6 s), sobe devagar do fundo (0,42 s, sem salto na primeira vez) e pode-se arrastar para baixo para o tirar da frente (`swtDrag`/`swHide` em `27-swipe.js`). No ecrã de adicionar alimentos fica junto ao fundo.
 - **03-12-2026 (8)** (só documentação): conversas antigas da App Gym revistas e arquivadas; o que estava em falta ficou junto em `docs/CONTINUAR.md` → «⏳ Pendente». Corrigida em `docs/NOTAS-CLAUDE.md` uma nota com o `
 - **03-12-2026 (9)** (só documentação): o Telmo confirmou a `appgym-v34`, o código de barras no iPhone e os dois passos (passo C). O #20 não voltou a acontecer. Falta testar o deslizar para apagar e decidir o nome do remetente.
+- **03-12-2026 (10)** (`appgym-v35`), pedidos do Telmo:
+  - **Histórico de treinos** (`36-hist.js`):
+    - no Treino ficam só os 3 últimos e o botão «📅 Histórico completo (N)»;
+    - o ecrã novo tem pesquisa por treino ou exercício, sem fechar o teclado, e filtro por rotina (as 8 mais usadas);
+    - os treinos aparecem agrupados por mês, com o resumo de cada mês (treinos, tempo e volume) e uma linha curta por treino (dia, nome, 🏆, tempo, volume, séries e exercícios);
+    - o mês atual e o anterior aparecem abertos; os outros abrem-se com um toque;
+    - os recordes são calculados numa só passagem (`prsAll`);
+    - deslizar para apagar continua a funcionar.
+  - **Boneco dos músculos mais detalhado** (`24-more.js`):
+    - silhueta nova e músculos com a forma real: peitoral, deltoide, abdominais em gomos, oblíquos, as 3 cabeças do quadríceps, adutores, gémeos, trapézio em losango, dorsais em asa, lombar, glúteos e isquiotibiais em 2 cabeças;
+    - desenha-se só o lado esquerdo e espelha-se (`MIR`);
+    - as chaves das regiões são as mesmas, por isso os exercícios e o mapa de calor não mudaram.
+  - **Lembretes por notificação** (`37-remind.js`, campo novo `S.rem`, `sw.js` com `push` e `notificationclick`):
+    - chegam com a app fechada, enviados pelo servidor (Edge Function `reminders` + `pg_cron` a cada minuto, `supabase/reminders.sql`);
+    - modelos: treinar (não toca se já treinou), pequeno-almoço, almoço, jantar, água, pesar e hábitos, mais um personalizado;
+    - cada lembrete tem texto, hora e dias à escolha, e pode ser ligado, desligado ou apagado (com Anular);
+    - funcionam por conta e valem em todos os aparelhos ligados;
+    - no iPhone só com a app no ecrã principal.
+  - `npm run check` passa a compilar todos os scripts juntos, para apanhar `let`/`const` repetidos entre ficheiros: um `let HF` repetido parava a app inteira.
+  - `tests/data-safety.mjs` inclui agora `rem` (45 verificações).
+  - Testado com cliques na base de dados simulada: histórico com 98 treinos, pesquisa, filtros, abrir e fechar meses, lembretes (acrescentar, dias, ligar e desligar, hora, texto, apagar e Anular) e os estados do ecrã.
+  - A função foi testada no servidor real: chave pública e execução ok; as tabelas não se leem sem login.
+  - Não deu para testar no PC uma notificação a chegar de verdade, porque o browser bloqueia: fica para o iPhone.
+- Documento novo `docs/PARA-FAZER.md`, com o que não é urgente.
 ` partido.
 - **03-12-2026 (6)** (`appgym-v33`): animações do adicionar alimentos mais discretas, a pedido do Telmo («nada forçado»): o ＋ muda para ✓ verde com a cor a passar devagar e o ícone a aparecer com um fade curto (sem crescer). «✓ Adicionado» e «✓ N» aparecem com um fade de 0,28 s, só quando são novos (ao redesenhar ficam quietos). O aviso «Adicionaste…» sobe só 14 px em vez de entrar de fora do ecrã. Com «reduzir movimento» ligado no iPhone não há animações.
 - **03-12-2026 (5)** (`appgym-v32`), reportes 31–34 do Telmo e estado «adiado»:

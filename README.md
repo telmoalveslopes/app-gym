@@ -85,6 +85,8 @@ docs/IPHONE-NATIVO.md plano para passar a app nativa no iPhone (TestFlight/App S
 docs/GUIA-TESTADORES.md  mensagem e guia para quem vai testar a app
 docs/SEGURANCA.md     revisão de segurança e arquitetura (30-11-2026)
 docs/TELEMOVEL.md     trabalhar na app só com o iPhone (Claude Code na nuvem, reportes, publicar)
+docs/PARA-FAZER.md    ideias e tarefas não urgentes
+supabase/reminders.sql + supabase/functions/reminders/  lembretes por notificação (servidor)
 scripts/  serve.mjs (dev), build.mjs (src -> www), check.mjs (sintaxe, scripts no index, nomes repetidos, teste dos dados), apk.mjs, test-cloud.mjs, icons.cjs
 ```
 Dados: ficam no aparelho (`localStorage`, chave `appgym1`, com cópia diária) e, com conta, na base de dados Supabase (`app_data` + `app_backups`). Tudo explicado em **[docs/ESTADO.md](docs/ESTADO.md)**: estado do projeto, como ligar a base de dados, garantias e histórico. Os ficheiros `js/` NÃO são módulos ES: a ordem no `index.html` importa.

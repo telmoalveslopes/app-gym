@@ -1,19 +1,36 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **03-12-2026**, versão publicada **`appgym-v34`**.
+> Ler isto primeiro. Ponto de situação em **03-12-2026**, versão publicada **`appgym-v35`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
-## ⏳ Pendente (tudo num só sítio, 03-12-2026)
-**Do Telmo** (atualizado a 03-12-2026, noite):
-1. Testar no iPhone o **deslizar para apagar**: arrastar um alimento registado (ou uma rotina) para a esquerda até ao fim → apaga; «Anular» → volta. (Já confirmado: `appgym-v34` testada, código de barras funciona, dois passos ligados.)
-2. Decidir o nome do remetente dos emails (está «App GymTL»; vê-se ao pedir «Esqueci a password»). Muda-se no Supabase → Authentication → Emails → SMTP Settings → Sender name; o Claude pode fazê-lo no browser.
-- Resolvidos: #20 (ecrã preto) não voltou a acontecer → marcar `done`. Sessão na nuvem no iPhone: o Telmo não tem interesse por agora (não perguntar mais).
+## ⏳ Pendente (tudo num só sítio, atualizado a 03-12-2026, noite)
+**Do Telmo:**
+1. Experimentar no iPhone a `appgym-v35`:
+   - **Lembretes:** ⚙️ → Geral → 🔔 Lembretes → «Ligar notificações neste aparelho». Só funciona com a app aberta pelo ícone do ecrã principal. Depois «Enviar um teste» e criar um lembrete para daqui a 2–3 minutos.
+   - **Histórico de treinos:** Treino → «📅 Histórico completo».
+   - **Boneco dos músculos novo:** abrir um exercício.
+2. Marcar o #20 como ✓ Resolvido na app (Alunos → Reportes).
+- Já confirmado pelo Telmo a 03-12-2026:
+  - `appgym-v34`, código de barras, dois passos e deslizar para apagar: funcionam;
+  - #20 não voltou a acontecer;
+  - remetente «App GymTL» fica assim;
+  - sessão na nuvem no iPhone: não interessa por agora (não perguntar).
 
-**Do Claude** (quando o Telmo quiser):
+**Do Claude:**
 1. ▶ Enviar a app aos primeiros testadores (ver «Próximo passo» abaixo).
-2. Reportes adiados (`later`): 9, 15, 17, 24 — não dão numa web app; só voltam se houver app nativa (adiada).
-3. Ideias não feitas: lembretes por notificação, boneco dos músculos mais detalhado, tabela do INSA nos alimentos.
+2. Tudo o que não é urgente está em **`docs/PARA-FAZER.md`**: reportes adiados 9/15/17/24, INSA, lembretes mais espertos e testes com 2 contas.
+
+## Lembretes por notificação (03-12-2026, `appgym-v35`)
+- **App:** `src/js/37-remind.js`. Os lembretes ficam em `S.rem`, que vai para a nuvem com o resto dos dados. Os eventos `push` e `notificationclick` estão em `src/sw.js`.
+- **Servidor:** a Edge Function `reminders` (código em `supabase/functions/reminders/index.ts`) foi publicada pelo painel do Supabase, com **Verify JWT desligado**. Para a mudar: Edge Functions → reminders → Code → colar → Deploy.
+- **Base de dados:** `supabase/reminders.sql` já foi corrido a 03-12-2026. Cria:
+  - `push_subs` (um aparelho por linha, RLS: cada um só vê os seus);
+  - `push_vapid` (chaves criadas pela própria função; só o servidor as lê);
+  - as permissões do `service_role`, que neste projeto não as tem por defeito;
+  - o `pg_cron` «app-gym-reminders», que corre a cada minuto.
+- **Verificação:** `curl .../functions/v1/reminders?pk=1` deve dar a chave pública. Um POST vazio deve dar `{"ok":true,"sent":N}`.
+- **iPhone:** só funciona com a app adicionada ao ecrã principal e iOS 16.4 ou mais recente. O browser da app Claude no PC bloqueia notificações, por isso o envio a um aparelho a sério só se testa no iPhone.
 
 ## Reportes da app (como os ler e tratar)
 - Ficam na tabela `app_feedback` (o Telmo vê-os em Alunos → «Reportes dos testadores»). O Claude lê-os no SQL Editor (ver «Como correr SQL no Supabase»), numa só linha:
@@ -54,7 +71,8 @@
 | Estado completo, estrutura do código e histórico | `docs/ESTADO.md` |
 | Regras para o Claude | `CLAUDE.md` |
 | O que o Claude aprendeu (quem é o Telmo, armadilhas, decisões) | `docs/NOTAS-CLAUDE.md` |
-| Base de dados (estrutura) | `supabase/schema.sql` (pode ser corrido de novo sem estragar nada) |
+| Base de dados (estrutura) | `supabase/schema.sql` (pode ser corrido de novo sem estragar nada) + `supabase/reminders.sql` (lembretes) |
+| Coisas por fazer, não urgentes | `docs/PARA-FAZER.md` |
 | Base de dados (Supabase) | projeto `app-gym`, ref. `zcqfceygctyqsjexangc`, Frankfurt, plano grátis: https://supabase.com/dashboard/project/zcqfceygctyqsjexangc (o Telmo entra com o GitHub; o browser da app Claude já tem sessão iniciada) |
 | Ligação à base de dados | `src/config.js` (URL e chave pública; NUNCA a `service_role`) |
 | Teste de segurança no servidor | `supabase/test-security.sql` → ver «Como correr SQL no Supabase». Resultado esperado: **77 ok, «nenhuma falha»**. Não grava nada. |
@@ -120,19 +138,8 @@ Feita na base de dados simulada (`npm run test:cloud -- 5182`) e na app publicad
 - PT (aba Alunos, 4 separadores do aluno) e admin (painel de alimentos): ok.
 - App publicada `appgym-v19`: sem erros na consola. Foi aqui que se encontrou e corrigiu um erro (um script incluído duas vezes); o `npm run check` agora apanha isso.
 
-## Histórico dos próximos passos (antigo; o que está em falta passou para «⏳ Pendente» no topo)
-0. **Testar no iPhone** a versão `appgym-v23`: leitor de código de barras com a câmara a sério (no browser do PC só deu para simular a câmara), deslizar para apagar com o dedo, pesquisa («big mac», «zinger», «leite mimosa»), pace na corrida.
-0a. **Antes de convidar testadores**: ligar o SMTP (ponto 1) ou desligar temporariamente «Confirm email» no Supabase; depois enviar a mensagem de `docs/GUIA-TESTADORES.md`. Os reportes aparecem na aba Alunos.
-0b. **Feito a 30-11-2026 (`appgym-v24`)**: Burger King (75) e massas da Pizza Hut no fast food; «Apagar conta» na app; palavra-passe mínima 8 no Supabase.
-0d. **01-12-2026 (`appgym-v25`)**: chave USDA posta; versão da app visível em Definições → Conta; emails testados pelo Telmo (ok). Por confirmar: o Telmo não viu o pace da corrida no iPhone (no browser funciona) — ver se o iPhone mostra `appgym-v25` e se o campo está por baixo de «+ Série».
-0c. **01-12-2026: SMTP ligado** (Gmail, pelo Telmo); modelos dos 5 emails colados e limite de emails a 100/h (pelo Claude). Falta o Telmo (ver `docs/PASSOS-TELMO.md`): experimentar os emails com uma conta de teste, chave USDA, MFA no GitHub/Supabase, testar no iPhone, convidar testadores. Nome do remetente ficou «App GymTL» (confirmar se era de propósito).
-1. ~~Telmo: ligar o envio de emails~~ **feito a 01-12-2026** (Gmail com palavra-passe de app → Supabase SMTP) e colar os 5 modelos: `supabase/emails/LEIA-ME.md`. A palavra-passe de app do Gmail nunca vai para o código nem para o Claude.
-2. **Experimentar no iPhone com uma segunda conta real**: PT (aba Alunos) e alimentos da comunidade (criar um à mão numa conta → aparece logo na outra como ⏳ → carregar em ✓ na outra → fica ✓; dois reportes de contas diferentes escondem-no).
-3. **Base de alimentos**: a proposta de 29-11-2026 está feita (ver `docs/ALIMENTOS.md`). Falta: tabela do INSA (depende das condições de uso) e ver no iPhone se a pesquisa de marcas portuguesas chega.
-4. ~~Chave USDA própria~~ **feito a 01-12-2026** (`src/config.js`, `usda`).
-5. Testar o leitor de código de barras num iPhone real.
-6. Ideias ainda não feitas: lembretes por notificação, apagar conta dentro da app, boneco dos músculos mais detalhado.
-7. **App nativa no iPhone: ADIADO pelo Telmo (28-11-2026). Não começar sem ele pedir.** Tudo em `docs/IPHONE-NATIVO.md`.
+## Histórico dos próximos passos
+O antigo está no git; o que ainda falta está em «⏳ Pendente» (no topo) e em `docs/PARA-FAZER.md`.
 
 ## Como correr SQL no Supabase (o Claude consegue fazer sozinho)
 1. Abrir no browser da app Claude: https://supabase.com/dashboard/project/zcqfceygctyqsjexangc/sql/new (já tem sessão iniciada).
@@ -152,7 +159,7 @@ Feita na base de dados simulada (`npm run test:cloud -- 5182`) e na app publicad
 - `npm run dev` → http://localhost:5173 (liga-se à base de dados REAL).
 - `npm run test:cloud` → cópia da app com base de dados FALSA em http://localhost:5181 (outra porta: `npm run test:cloud -- 5182`, pasta `.test-5182/`). Não termina sozinho. Na base falsa: o código do email certo é sempre `123456`; `MOCK.setRole('email','coach'|'admin')` faz de SQL Editor; `MOCK.fail=true` simula estar sem rede.
 - Testar os ecrãs com cliques e texto a sério, não só com chamadas de código. Ler também os erros da consola **depois** de recarregar (as mensagens antigas ficam na lista; usar um `console.log` de marca antes de recarregar).
-- Antes de publicar: `npm run check` (sintaxe, scripts em falta ou repetidos no `index.html`); se mexer em dados: `npm run test:cloud` e os testes de sincronização; subir `VERSION` em `src/sw.js` (agora `appgym-v34`; obrigatório, o check falha sem isso); atualizar `docs/ESTADO.md` e este ficheiro.
+- Antes de publicar: `npm run check` (sintaxe, scripts em falta ou repetidos no `index.html`); se mexer em dados: `npm run test:cloud` e os testes de sincronização; subir `VERSION` em `src/sw.js` (agora `appgym-v35`; obrigatório, o check falha sem isso); atualizar `docs/ESTADO.md` e este ficheiro.
 - Ficheiros `src/js/*.js` não são módulos: a ordem no `index.html` importa e cada ficheiro só pode aparecer uma vez.
 - O PowerShell 5.1 estraga acentos ao gravar ficheiros: usar as ferramentas de edição ou o Bash, não `Set-Content`.
 - Comandos com `rm` no texto (ex.: `A.rmE(`) podem ser bloqueados pela proteção do Bash: procurar com a ferramenta Grep.

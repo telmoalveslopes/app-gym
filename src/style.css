@@ -53,7 +53,7 @@ nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-b
 nav button{flex:1;background:none;border:0;border-radius:28px;padding:8px 0 6px;font-size:10.5px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}nav button.on{background:var(--ac2);color:var(--ac);font-weight:700}
 #rt{display:none;position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:456px;margin:0 auto;background:var(--ac);color:var(--on);border-radius:20px;padding:10px 12px;align-items:center;gap:8px;font-weight:700;z-index:20}
 #rt b{font-size:24px;flex:1}#rt button{background:rgba(0,0,0,.18);color:inherit;border:0;border-radius:12px;padding:8px 10px;font-weight:700}
-#pk,#st,#fd,#gl,#bc,#eh,#ml,#co,#mp,#rc,#fbx,#exl{display:none;position:fixed;inset:0;background:var(--bg);z-index:50;overflow:auto;padding-top:env(safe-area-inset-top,0px)}
+#pk,#st,#fd,#gl,#bc,#eh,#ml,#co,#mp,#rc,#fbx,#exl,#rmd{display:none;position:fixed;inset:0;background:var(--bg);z-index:50;overflow:auto;padding-top:env(safe-area-inset-top,0px)}
 .pkf{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
 .nr{margin:16px 0}.nrt{display:flex;align-items:baseline;gap:6px;font-size:16px}.nrt b:first-child{font-size:17px}.pc{margin-left:auto;font-size:16px;font-weight:700}.pc.g{color:#6fd69a}.pc.r{color:#e5322d}
 .nb{height:12px;background:var(--bd);border-radius:8px;margin-top:7px;overflow:hidden}.nb i{display:block;height:100%;border-radius:8px;background:var(--mut);opacity:.75}.nb i.g{background:#6fd69a;opacity:1}.nb i.r{background:#e5322d;opacity:1}
@@ -335,3 +335,14 @@ body.wbon main{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}body
 @keyframes fin{from{opacity:0;transform:translateY(3px)}}
 @media (prefers-reduced-motion:reduce){.qadd .qi,.fdok .qi,.fadd.fin,.fdok.fin{animation:none}}
 #exl{z-index:51}.eqsel{width:auto;max-width:58%;font-weight:700}
+/* histórico de treinos (03-12-2026) */
+.clamp1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow{display:flex;align-items:center;gap:12px;padding:10px 14px;margin:6px 0;cursor:pointer}
+.hday{width:44px;flex:none;display:flex;flex-direction:column;align-items:center;line-height:1.1;border-radius:12px;padding:6px 0;background:color-mix(in srgb,var(--area) 14%,transparent)}
+.hday b{font-size:20px}.hday span{font-size:12px;color:var(--mut);text-transform:lowercase}
+.hmon{display:flex;align-items:center;gap:8px;margin:18px 2px 4px;cursor:pointer}.hmon b{font-size:18px}
+.hchev{font-size:22px;transition:transform .2s}.hchev.on{transform:rotate(90deg)}
+/* lembretes (03-12-2026) */
+#rmd{z-index:52}.rmrow{transition:opacity .2s}.rmrow.off{opacity:.55}.rmrow .tgl{padding:0}
+.rmd{display:flex;gap:4px;justify-content:space-between}.rmd button{flex:1;min-width:0;height:32px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--mut);font-weight:700;font-size:13px;padding:0}
+.rmd button.on{background:var(--ac);border-color:var(--ac);color:var(--on)}

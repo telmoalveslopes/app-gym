@@ -76,7 +76,7 @@ Fecha a app de vez e volta a abrir. Depois marca o que funcionou:
 
 - [x] **Código de barras** (funciona no iPhone, 03-12-2026): Nutrição → ＋ numa refeição → ▦ → aponta para uma embalagem (iogurte, bolachas). Deve ler sozinho e abrir o produto.
   - Se disser «Código não encontrado»: carrega em **Associar a um alimento que já tenho**, escolhe um alimento; lê outra vez o mesmo código → deve abrir logo esse alimento.
-- [ ] **Deslizar para apagar:** desliza um alimento registado para a **esquerda** até ao fim → apaga; carrega em **Anular** → volta. Faz o mesmo numa rotina (Treino).
+- [x] **Deslizar para apagar** (confirmado a 03-12-2026): desliza um alimento registado para a **esquerda** até ao fim → apaga; carrega em **Anular** → volta. Faz o mesmo numa rotina (Treino).
 - [ ] **Pesquisa:** escreve «whopper», «big mac», «zinger», «leite mimosa» — tudo aparece numa só lista.
 - [ ] **Corrida com pace:** primeiro vê em ⚙️ → **Conta** (no fim) a **Versão da app**: tem de ser `appgym-v25` ou mais. Depois Treino → Iniciar treino livre → adicionar «Corrida» → escreve 5 no **KM** → **desce** até por baixo do botão «+ Série» → no **Pace médio** escreve `5:30` → o tempo fica 27:30.
 - [ ] **Reportar um problema:** ⚙️ → Conta → **Reportar um problema ou ideia** → escreve «teste» → Enviar. Depois vê na aba **Alunos** → «Reportes dos testadores».
