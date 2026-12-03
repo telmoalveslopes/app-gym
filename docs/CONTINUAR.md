@@ -4,6 +4,19 @@
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
+## ⏳ Pendente (tudo num só sítio, 03-12-2026)
+**Do Telmo** (só ele pode fazer):
+1. Experimentar no iPhone a `appgym-v34`: adicionar alimentos como na FatSecret (＋ sem fechar, «✓ Adicionado», aviso «Adicionaste… · Anular» que se arrasta para baixo), lista 📚 Exercícios com filtros, apagar o hábito Treinar. Dizer o que ainda não estiver bem.
+2. Reporte #20 (ecrã preto): dizer se ainda acontece (está `seen`).
+3. Dizer o que viu quando tentou abrir o Claude Code na app Claude do iPhone (02-12 não conseguiu). Guia: `docs/TELEMOVEL.md`.
+4. Passo C de `docs/PASSOS-TELMO.md` (dois passos no GitHub/Supabase) e testar o código de barras e o deslizar com o dedo no iPhone.
+5. Confirmar se o remetente dos emails «App GymTL» fica assim.
+
+**Do Claude** (quando o Telmo quiser):
+1. ▶ Enviar a app aos primeiros testadores (ver «Próximo passo» abaixo).
+2. Reportes adiados (`later`): 9, 15, 17, 24 — não dão numa web app; só voltam se houver app nativa (adiada).
+3. Ideias não feitas: lembretes por notificação, boneco dos músculos mais detalhado, tabela do INSA nos alimentos.
+
 ## Reportes da app (como os ler e tratar)
 - Ficam na tabela `app_feedback` (o Telmo vê-os em Alunos → «Reportes dos testadores»). O Claude lê-os no SQL Editor (ver «Como correr SQL no Supabase»), numa só linha:
   `select json_agg(t order by created_at) from (select f.id, f.kind, f.status, f.created_at, u.email, f.msg, f.info from public.app_feedback f left join auth.users u on u.id=f.user_id) t;`
@@ -95,7 +108,7 @@
 - Aba **Alunos** (só PT/admin): lista com alertas, e em cada aluno Progresso, Dia (comida, água, peso, treino com séries, hábitos), Treino (evolução das cargas) e Plano (rotinas de raiz com objetivo por exercício, refeições, hábitos, metas, pesagens, nota, copiar de outro aluno).
 - O aluno recebe tudo sozinho: rotinas no Treino, refeições nas refeições guardadas, hábitos nos Hábitos, ecrã «O meu plano». O PT só LÊ os dados do aluno.
 
-**Contas e emails** · conta por email; a app aceita o **código de 6 dígitos** do email (confirmar conta e nova password). Os modelos de email bonitos estão feitos; **falta o Telmo ligar o SMTP** (ver próximos passos).
+**Contas e emails** · conta por email; a app aceita o **código de 6 dígitos** do email (confirmar conta e nova password). SMTP ligado (Gmail) e 5 modelos de email colados a 01-12-2026; testado pelo Telmo.
 
 **Os dados nunca se perdem** · aparelho (`localStorage` `appgym1` + cópia diária) e nuvem (`app_data` + cópia diária em `app_backups`), junção quando dois aparelhos mudam ao mesmo tempo, recuperação de dados estragados. `fix()` só acrescenta campos; `SV` = 2.
 
@@ -109,7 +122,7 @@ Feita na base de dados simulada (`npm run test:cloud -- 5182`) e na app publicad
 - PT (aba Alunos, 4 separadores do aluno) e admin (painel de alimentos): ok.
 - App publicada `appgym-v19`: sem erros na consola. Foi aqui que se encontrou e corrigiu um erro (um script incluído duas vezes); o `npm run check` agora apanha isso.
 
-## Próximos passos
+## Histórico dos próximos passos (antigo; o que está em falta passou para «⏳ Pendente» no topo)
 0. **Testar no iPhone** a versão `appgym-v23`: leitor de código de barras com a câmara a sério (no browser do PC só deu para simular a câmara), deslizar para apagar com o dedo, pesquisa («big mac», «zinger», «leite mimosa»), pace na corrida.
 0a. **Antes de convidar testadores**: ligar o SMTP (ponto 1) ou desligar temporariamente «Confirm email» no Supabase; depois enviar a mensagem de `docs/GUIA-TESTADORES.md`. Os reportes aparecem na aba Alunos.
 0b. **Feito a 30-11-2026 (`appgym-v24`)**: Burger King (75) e massas da Pizza Hut no fast food; «Apagar conta» na app; palavra-passe mínima 8 no Supabase.
@@ -141,7 +154,7 @@ Feita na base de dados simulada (`npm run test:cloud -- 5182`) e na app publicad
 - `npm run dev` → http://localhost:5173 (liga-se à base de dados REAL).
 - `npm run test:cloud` → cópia da app com base de dados FALSA em http://localhost:5181 (outra porta: `npm run test:cloud -- 5182`, pasta `.test-5182/`). Não termina sozinho. Na base falsa: o código do email certo é sempre `123456`; `MOCK.setRole('email','coach'|'admin')` faz de SQL Editor; `MOCK.fail=true` simula estar sem rede.
 - Testar os ecrãs com cliques e texto a sério, não só com chamadas de código. Ler também os erros da consola **depois** de recarregar (as mensagens antigas ficam na lista; usar um `console.log` de marca antes de recarregar).
-- Antes de publicar: `npm run check` (sintaxe, scripts em falta ou repetidos no `index.html`); se mexer em dados: `npm run test:cloud` e os testes de sincronização; subir `VERSION` em `src/sw.js` (agora `appgym-v30`; obrigatório, o check falha sem isso); atualizar `docs/ESTADO.md` e este ficheiro.
+- Antes de publicar: `npm run check` (sintaxe, scripts em falta ou repetidos no `index.html`); se mexer em dados: `npm run test:cloud` e os testes de sincronização; subir `VERSION` em `src/sw.js` (agora `appgym-v34`; obrigatório, o check falha sem isso); atualizar `docs/ESTADO.md` e este ficheiro.
 - Ficheiros `src/js/*.js` não são módulos: a ordem no `index.html` importa e cada ficheiro só pode aparecer uma vez.
 - O PowerShell 5.1 estraga acentos ao gravar ficheiros: usar as ferramentas de edição ou o Bash, não `Set-Content`.
 - Comandos com `rm` no texto (ex.: `A.rmE(`) podem ser bloqueados pela proteção do Bash: procurar com a ferramenta Grep.

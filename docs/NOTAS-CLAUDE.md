@@ -29,14 +29,14 @@
 - **Service worker desde a `appgym-v28`**: a app abre da cache da versão. Esquecer de subir `VERSION` = o iPhone não recebe a mudança (o `npm run check` apanha). Script novo em `src/js/` → acrescentar também à lista `JS` do `sw.js`. Em localhost o SW é «rede primeiro»; para testar o modo publicado, mudar `DEV=false` na cópia `.test-5182/sw.js` (não no `src/`) e no fim tirar o registo do SW e as caches no browser. O painel do browser da app Claude não aceita SW em `127.0.0.2`.
 - **Login no Supabase pelo browser da app Claude**: a sessão expira; entrar pelo GitHub pede a palavra-passe, que o Claude não pode escrever. Pedir ao Telmo para entrar no painel (ou colar os reportes).
 
+- (03-12-2026) Conversas antigas da App Gym arquivadas a pedido do Telmo (era confuso ter muitas abertas). Tudo o que interessava delas está nos `docs/`; não é preciso reabri-las.
 - (03-12-2026) No SQL Editor do Supabase o Ctrl+Enter às vezes não corre a consulta (fica o resultado antigo): carregar no botão **Run** e confirmar pelas linhas devolvidas (`returning id, status`).
-- (03-12-2026) Ao escrever JS com `
-` dentro de um script Python num heredoc, o `
-` pode virar uma quebra de linha a sério e partir as strings do JS: usar `chr(92)+'n'` e correr `npm run check`.
+- (03-12-2026) Ao escrever JS com `\n` dentro de um script Python num heredoc, o `\n` pode virar uma quebra de linha a sério e partir as strings do JS: usar `chr(92)+'n'` e correr `npm run check`.
 
 ## Decisões do Telmo a manter
 - Pesquisa de alimentos numa **só lista** («não quero ser eu a escolher» a fonte).
 - Alimentos da comunidade com confiança automática (✓/⏳, 2 reportes escondem); não voltar à aprovação pelo admin.
 - «Os meus» alimentos só se escondem (`hid`), para os registos antigos continuarem a contar.
 - Remetente dos emails «App GymTL» (por confirmar se era de propósito).
+- Memória do Molhe (02-12-2026): fica só no PC; o Telmo disse «agora não» a pô-la no GitHub. Só a App Gym está toda no GitHub.
 - Trabalho pelo iPhone (03-12-2026): reportes chegam à nuvem pelo botão «📋 Copiar os novos para o Claude»; o Telmo marca ✓ na app. Guia em `docs/TELEMOVEL.md`.
