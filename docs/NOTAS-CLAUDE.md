@@ -6,6 +6,7 @@
 ## Quem usa e como
 - O Telmo usa **iPhone** (não Android). A App Gym chega lá como web app (Safari → Adicionar ao ecrã principal) a partir de https://telmoalveslopes.github.io/app-gym/. Um push para `main` publica sozinho.
 - Não há Mac/Xcode: não sugerir APK nem adb para o telemóvel dele. App nativa **adiada** (28-11-2026): não começar sem ele pedir; plano em `docs/IPHONE-NATIVO.md`.
+- **Usa a app em inglês** (visto nos reportes de 03-12-2026, `info.lang='en'`): testar também em inglês o que se mudar (nomes de exercícios passam por `xn()`, textos por `x()`).
 - Escreve em português de Portugal, prático e concreto. Separar o que está confirmado do que está pendente; nunca dar algo por resolvido sem verificar.
 
 ## Os dados nunca se perdem

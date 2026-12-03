@@ -303,3 +303,23 @@ h2 .cnt{margin-left:6px;color:var(--mut);font-weight:600}
 .amsg.ok{background:color-mix(in srgb,#2fbf71 12%,var(--card));border-color:color-mix(in srgb,#2fbf71 35%,var(--bd))}
 
 #gsdb,#sdb{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6}
+
+/* treino em curso (03-12-2026): topo preso com os dados escolhidos, barra nos outros ecrãs */
+.wtop{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);padding-bottom:8px}.wtop .top{position:static;padding-bottom:6px}
+.wkbar{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:8px 6px 8px 12px}
+.wkk{flex:1;display:grid;gap:6px}.wkk>div{min-width:0}.wkk span{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wkk b{display:block;font-size:18px;color:var(--area,var(--ac))}
+.wkc{background:none;border:0;color:var(--mut);font-size:20px;padding:4px 6px}
+#wb{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:456px;margin:0 auto;z-index:24}
+#wb button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;background:var(--ac);color:var(--on);border:0;border-radius:18px;padding:10px 14px;font:inherit;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#wb small{display:block;font-size:11px;opacity:.85}#wb b{font-size:15px}.wbr{font-weight:700;white-space:nowrap}
+body.wbon main{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}body.wbon #rt{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+.mklab .mkr{border-bottom:1px solid var(--bd);padding:6px 0;margin:0}.mklab .mkr.sub{padding-left:18px}.mklab .mkr.sub span{font-size:14px;color:var(--mut)}.mklab .mkr small{font-size:12px}
+.favb{background:none;border:0;font-size:26px;line-height:1;color:var(--mut);padding:2px 4px}.favb.on{color:#f5b301}
+/* calendário do Perfil (03-12-2026): número em cima, três barrinhas (treino · nutrição · hábitos), futuro esbatido */
+.cal button{flex-direction:column;gap:3px}.cal button b{font-weight:600;font-size:12px;color:var(--tx)}.cal .cfut{opacity:.35}.cal .cfut b{color:var(--mut)}
+.cal i.cdn{background:none;aspect-ratio:auto;padding:4px 0;font-size:11px;text-transform:lowercase}
+.cbar{display:flex;gap:2px;width:70%}.cbar i,.clg i{flex:1;height:4px;border-radius:2px;background:color-mix(in srgb,var(--mut) 25%,transparent);aspect-ratio:auto}
+.cbar .bt.on,.clg .bt.on{background:var(--c-tr)}.cbar .bn.ok,.clg .bn.ok{background:#2dc58a}.cbar .bn.lo,.clg .bn.lo{background:#f5d142}.cbar .bn.hi,.clg .bn.hi{background:#e5534b}
+.clg{display:inline-flex;align-items:center;gap:3px;margin:2px 10px 2px 0;white-space:nowrap}.clg i{display:inline-block;flex:none;width:14px}
+:root{--c-cal-h:#a78bfa}
+.wkch{flex-wrap:wrap;overflow:visible}.wkch .chip{color:var(--tx);font:inherit;font-size:14px}.wkch .chip.on{color:var(--on)}

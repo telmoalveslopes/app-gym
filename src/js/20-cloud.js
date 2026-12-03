@@ -18,7 +18,7 @@ function mergeS(a,b){const o={...a,...b},byId=(x,y,k)=>{const m=new Map();(x||[]
 ['habits','workouts','routines','tasks'].forEach(k=>o[k]=byId(a[k],b[k],'id'));['cfoods','custom'].forEach(k=>o[k]=byId(a[k],b[k],'n'));o.cmeals=byId(a.cmeals,b.cmeals,'id');o.meals=byId(a.meals,b.meals,'k');
 ['nlog','mood','wlog','barcodes','exRest','coach','mord'].forEach(k=>o[k]={...(a[k]||{}),...(b[k]||{})});
 o.habits.forEach(h=>{const ha=(a.habits||[]).find(y=>y.id===h.id);if(ha)h.done={...(ha.done||{}),...(h.done||{})}});
-o.workouts.sort((p,q)=>p.id-q.id);o.W=b.W||a.W||null;o.set={...(a.set||{}),...(b.set||{})};o.since=[a.since,b.since].filter(Boolean).sort()[0];o._at=Math.max(a._at||0,b._at||0);return o}
+o.fav=[...new Set([...(Array.isArray(a.fav)?a.fav:[]),...(Array.isArray(b.fav)?b.fav:[])])];o.workouts.sort((p,q)=>p.id-q.id);o.W=b.W||a.W||null;o.set={...(a.set||{}),...(b.set||{})};o.since=[a.since,b.since].filter(Boolean).sort()[0];o._at=Math.max(a._at||0,b._at||0);return o}
 const isEmpty=s=>!s.workouts.length&&!Object.keys(s.nlog||{}).length&&!(s.tasks||[]).length&&!Object.keys(s.mood||{}).length&&!s.habits.some(h=>Object.keys(h.done||{}).length);
 // volta do link do email: mostra se confirmou ou se o link já não servia
 function authUrl(){const h=new URLSearchParams((location.hash||'').slice(1)),q=new URLSearchParams(location.search);

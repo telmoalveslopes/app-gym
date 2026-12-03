@@ -16,7 +16,7 @@
 </head><body>
 <main id="m"></main>
 <div id="rt"><span>⏱</span><b id="rtt"></b><button onclick="rtP()" id="rtp">⏸</button><button onclick="rtA(-15)">−15</button><button onclick="rtA(15)">+15</button><button onclick="RT=null;drawRT()">✕</button></div>
-<button id="gear" onclick="openST()">⚙️</button><nav id="n"></nav>
+<button id="gear" onclick="openST()">⚙️</button><div id="wb"></div><nav id="n"></nav>
 <div id="pk"></div><div id="st"></div><div id="fd"></div><div id="gl"></div><div id="bc"></div><div id="eh"></div><div id="ml"></div><div id="co"></div><div id="mp"></div><div id="rc"></div>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
@@ -55,6 +55,9 @@
 <script src="js/29-feedback.js"></script>
 <script src="js/30-account.js"></script>
 <script src="js/31-meal-cards.js"></script>
+<script src="js/32-workout-bar.js"></script>
+<script src="js/33-food-fav.js"></script>
+<script src="js/34-share-routine.js"></script>
 <script src="js/99-main.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http')){const sw=navigator.serviceWorker,had=!!sw.controller;let rl=0;
 sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')r.update().catch(()=>{})})).catch(()=>{});

@@ -29,7 +29,9 @@ const v3=clone(v2);v3.workouts.push({id:6,date:'2026-11-22',name:'Corrida',dur:3
 // formato de 02-12-2026: séries nas rotinas (ex[i][5]), hábitos automáticos (ak), doses e líquidos nos alimentos (un, ml), metas em % (gpm, pp, pc, pf)
 const v4=clone(v3);v4.routines.push({id:2,name:'Pull',ex:[['Remada com barra',2,90,0,'',[{ty:'w',kg:40,reps:10},{ty:'n',kg:70,reps:8}]]]});v4.habits.push({id:8,name:'Meta de calorias',emoji:'🎯',done:{},ak:'kcal'},{id:9,name:'Corrida 3× por semana',emoji:'🏃',done:{'2026-11-22':1},f:'w',days:[],t:3,ak:'car:run'});
 v4.cfoods.push({n:'Tortitas',c:'★',u:6,un:'tortita',v:[383,8,80,1,0]},{n:'Bebida X',c:'★',u:250,ml:1,v:[40,1,8,0,0]});v4.set=Object.assign(v4.set,{mode:'custom',gpm:'p',pp:35,pc:40,pf:25,gk:2400,gp:210,gc:240,gf:67});
-for(const [nm,s0] of [['v1 (sem versão)',v1],['v2',v2],['v3 (cx, hid)',v3],['v4 (séries nas rotinas, ak, doses, %)',v4]]){const a=clone(s0),b=ctx.fixData(clone(s0));
+// formato de 03-12-2026: favoritos (fav), dados da barra do treino (set.wkpi), treino a meio com a hora da última série (W.ls)
+const v5=clone(v4);v5.fav=['Tortitas','Arroz branco cozido'];v5.set.wkpi=['du','sl'];v5.W={name:'Push',t:1764750000000,ls:1764750600000,ex:[{name:'Supino reto com barra',t:'wr',rest:90,sets:[{reps:8,kg:60,time:0,dist:0,ok:1,ty:'n'}]}]};
+for(const [nm,s0] of [['v1 (sem versão)',v1],['v2',v2],['v3 (cx, hid)',v3],['v4 (séries nas rotinas, ak, doses, %)',v4],['v5 (fav, wkpi, W.ls)',v5]]){const a=clone(s0),b=ctx.fixData(clone(s0));
  const lost=kept(a,b);ok(!lost.length,nm+': '+lost.slice(0,5).join('; '));ok((b.v||1)>=(a.v||1)&&b.v===ctx.SV,nm+': versão '+b.v);
  const c=ctx.fixData(clone(b));ok(JSON.stringify(c)===JSON.stringify(b),nm+': fixData duas vezes muda os dados');}
 // junção de dois aparelhos
@@ -39,4 +41,5 @@ for(const [nm,s0] of [['v1 (sem versão)',v1],['v2',v2],['v3 (cx, hid)',v3],['v4
   ok(side.routines.every(r=>m.routines.some(z=>z.id===r.id)),'junção perdeu rotinas');ok(side.cfoods.every(f=>m.cfoods.some(z=>z.n===f.n)),'junção perdeu alimentos');
   ok(Object.keys(side.nlog).every(d=>d in m.nlog),'junção perdeu dias de alimentação');ok(Object.keys(side.habits[0].done).every(d=>m.habits[0].done[d]),'junção perdeu hábitos marcados')}
   ok(m.workouts.find(w=>w.id===6).ex[0].cx.hr===152,'junção perdeu os detalhes do cardio')}}
+{const A=ctx.fixData(clone(v5)),B=ctx.fixData(clone(v5));A.fav.push('Bebida X');B.fav=['Escondido'];for(const [x,y] of [[A,B],[B,A]]){const m=ctx.mergeS(clone(x),clone(y));ok([...A.fav,...B.fav].every(f=>m.fav.includes(f)),'junção perdeu favoritos');ok(m.W&&m.W.ls===v5.W.ls,'junção perdeu o treino a meio')}}
 console.log(fails?`DADOS: ${fails} de ${n} verificações FALHARAM`:`DADOS: ${n} verificações ok (nada se perde)`);process.exit(fails?1:0);

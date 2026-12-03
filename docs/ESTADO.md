@@ -1,6 +1,6 @@
 # App Gym: estado do projeto
 
-> Documento de referência, atualizado a cada alteração. Última atualização: **03-12-2026, versão `appgym-v28`**.
+> Documento de referência, atualizado a cada alteração. Última atualização: **03-12-2026, versão `appgym-v29`**.
 > Para retomar o trabalho noutra conversa, ler primeiro **[CONTINUAR.md](CONTINUAR.md)**.
 
 ## 1. O que é
@@ -81,6 +81,9 @@ Nota: no plano grátis, um projeto Supabase sem uso durante 7 dias fica em pausa
 - `src/js/29-feedback.js`: «Reportar um problema» (Definições → Conta), erros técnicos guardados no aparelho (`appgym_errs`), guia de início (aparece uma vez), reportes para o admin (aba Alunos).
 - `src/js/30-account.js`: apagar a conta.
 - `src/js/31-meal-cards.js`: cartões das refeições na Nutrição (totais por refeição e por alimento nas colunas escolhidas `S.set.mcols`, encolher/estender guardado em `S.set.mfold`).
+- `src/js/32-workout-bar.js`: treino em curso: minimizar (`WMIN`), barra «Treino em curso» nos outros ecrãs, barra do topo com dados à escolha (`S.set.wkpi`), ✓ numa série vazia usa os valores da vez anterior, redesenho ao voltar à app.
+- `src/js/33-food-fav.js`: alimentos favoritos (`S.fav`, separador «★ Favoritos» ao adicionar comida).
+- `src/js/34-share-routine.js`: partilhar uma rotina por código de texto (`AGR1.…`) e «Importar rotina».
 - `src/vendor/zxing.min.js`: leitor de códigos de barras para o iPhone (o Safari não tem `BarcodeDetector`).
 - `tests/data-safety.mjs` e `scripts/dupnames.mjs`: correm no `npm run check` (dados antigos não se perdem; nomes repetidos entre ficheiros).
 - `supabase/emails/`: modelos dos emails automáticos e guia para ligar o envio (SMTP) e colar os modelos (`LEIA-ME.md`).
@@ -98,6 +101,21 @@ Nota: no plano grátis, um projeto Supabase sem uso durante 7 dias fica em pausa
 6. Commit e push para `main` (publica sozinho).
 
 ## 6. Histórico de alterações
+- **03-12-2026 (2)** (`appgym-v29`), os 15 reportes novos da tabela `app_feedback` (ids 13 a 27; o 13 é de outro testador, os outros do Telmo, que usa a app em inglês):
+  - **#26** durações a partir de 60 min em horas: «1 h 15 min» no histórico/Hoje/PT/Evolução; cronómetro do treino «1:15:00».
+  - **#25** treino a meio: ao abrir a app ela vai logo para o treino (antes abria no ecrã inicial e parecia que o treino se tinha perdido; continuava guardado em `S.W`). Na conta do Telmo o treino de hoje ficou gravado.
+  - **#21** botão «⌄ Minimizar» no treino: dá para ver a aba Treino e as outras; aparece por cima do menu uma barra «Treino em curso · nome · tempo · Continuar ›».
+  - **#27** barra do topo do treino presa ao descer, com até 4 dados à escolha no ⚙ (duração, volume, séries feitas, séries por fazer, exercícios por fazer, % feito, repetições, tempo desde a última série). Guardado em `S.set.wkpi` (campo novo).
+  - **#18** ✓ numa série vazia usa os valores da vez anterior (os que aparecem a cinzento), como na Hevy; sem anterior, os da série de cima.
+  - **#16** unilateral: o aviso «↔ Unilateral · cada lado · tocar para mudar» passou a botão; a escolha fica guardada por exercício (`S.exUni`, já existia, mas o botão ↔ sozinho não se percebia).
+  - **#19** 21 exercícios sem nome em inglês (incl. «Extensão de tríceps unilateral no cabo» → «Single Arm Cable Triceps Extension»).
+  - **#14** favoritos (☆ no ecrã do alimento, separador «★ Favoritos» com a última quantidade usada; `S.fav`, junta-se entre aparelhos) e recentes **por refeição** (no almoço só o que se comeu ao almoço; os outros ficam em «Recentes noutras refeições»).
+  - **#13** «Criar alimento» como um rótulo: nomes completos (Energia, Gordura, dos quais saturados, mono, poli, trans, Hidratos de carbono, dos quais açúcares, Fibra, Proteína, Sal, Sódio, Colesterol) numa só lista; vitaminas e minerais à parte. Os valores guardam-se como antes. (O leitor de código de barras já existe: ▦ ao adicionar comida.)
+  - **#22** partilhar rotina: 📤 em cada rotina cria uma mensagem com um código (`AGR1.…`); quem recebe faz Treino → «📥 Importar rotina» e cola. Fica com uma cópia só sua, sem ligação entre contas. Sem servidor (no iPhone um link abriria no Safari, que tem dados separados da app).
+  - **#23** calendário do Perfil em «Tudo»: três barrinhas fixas por dia (treino laranja · nutrição verde/amarelo/vermelho pela meta · hábitos violeta, mais forte = mais feitos), legenda com as mesmas cores, dias futuros esbatidos, dias da semana com 3 letras.
+  - **#20** ecrã preto ao voltar de outra app: sem erro registado e não reproduzido no PC; ao voltar à app força-se uma pintura nova. Fica `seen` até o Telmo confirmar.
+  - **Não dá numa web app** (ficam `seen`): #15/#24 aviso/temporizador no ecrã bloqueado (o Safari pára a app em segundo plano; o som e a vibração no fim do descanso continuam com a app aberta), #17 widget. Só com a app nativa (adiada) ou notificações por servidor.
+  - Teste de dados com o formato novo (`fav`, `set.wkpi`, `W.ls`) e junção de favoritos: 41 verificações ok. Testado com cliques no browser (treino, minimizar, recarregar a meio, ⚙ da barra, unilateral, favoritos, recentes, criar alimento, partilhar/importar, calendário).
 - **03-12-2026** (`appgym-v28`), otimização (medida com um ano de dados simulados: 365 dias de comida, 209 treinos; os ecrãs já desenhavam em 2–4 ms, por isso o trabalho foi no armazenamento, na rede e no arranque):
   - **Espaço no iPhone**: o Safari só dá ~5 MB ao `localStorage` (≈2,5 milhões de caracteres) para tudo. Um ano de dados ocupa ~0,6 milhões e a app guardava até 7 cópias diárias + 5 marcadas (≈7 milhões): passados uns meses **a gravação principal ia falhar** («sem espaço»). Agora as cópias locais ficam dentro de 1,2 milhões de caracteres (fica sempre pelo menos a mais recente, e a cópia acabada de fazer antes de uma junção nunca é a apagada), e se faltar espaço a app apaga cópias antigas antes de deixar de gravar. Testado a imitar o limite do Safari: com 7+3 cópias antigas gravou sem aviso; com 3 anos de dados também. As cópias na nuvem não mudam.
   - **Menos dados enviados**: cada alteração enviava os dados todos duas vezes (`app_data` e `app_backups`). A cópia do dia na nuvem passa a subir no máximo de 30 em 30 minutos (e sempre na primeira vez de cada dia ou de cada conta). Com um ano de dados são ~0,6 MB a menos por envio.
