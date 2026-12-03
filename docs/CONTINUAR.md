@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **03-12-2026**, versão publicada **`appgym-v29`**.
+> Ler isto primeiro. Ponto de situação em **03-12-2026**, versão publicada **`appgym-v30`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -8,6 +8,7 @@
 - Ficam na tabela `app_feedback` (o Telmo vê-os em Alunos → «Reportes dos testadores»). O Claude lê-os no SQL Editor (ver «Como correr SQL no Supabase»), numa só linha:
   `select json_agg(t order by created_at) from (select f.id, f.kind, f.status, f.created_at, u.email, f.msg, f.info from public.app_feedback f left join auth.users u on u.id=f.user_id) t;`
 - Depois de corrigir e publicar, marcar: `update public.app_feedback set status='done' where id in (...);` (`seen` = visto mas por fazer).
+- **03-12-2026 (tarde)**: reportes 28–30 tratados na `appgym-v30` e marcados `done`.
 - **03-12-2026**: tratados os reportes 13 a 27 na `appgym-v29` (ver «Feito»). Marcados `done`: 13, 14, 16, 18, 19, 21, 22, 23, 25, 26, 27. Ficam `seen`: 9, 15, 17, 24 (não dá numa web app) e 20 (ecrã preto: correção às cegas, confirmar com o Telmo).
 - Truque para ler o resultado no SQL Editor: a grelha corta o texto; clicar na célula → «View full cell content» e ler o texto da página.
 - **02-12-2026**: tratados os reportes 5 a 12 (todos do Telmo) na `appgym-v27`; o 9 fica `seen` (ligar à app Saúde não dá numa web app).
@@ -136,7 +137,7 @@ Feita na base de dados simulada (`npm run test:cloud -- 5182`) e na app publicad
 - `npm run dev` → http://localhost:5173 (liga-se à base de dados REAL).
 - `npm run test:cloud` → cópia da app com base de dados FALSA em http://localhost:5181 (outra porta: `npm run test:cloud -- 5182`, pasta `.test-5182/`). Não termina sozinho. Na base falsa: o código do email certo é sempre `123456`; `MOCK.setRole('email','coach'|'admin')` faz de SQL Editor; `MOCK.fail=true` simula estar sem rede.
 - Testar os ecrãs com cliques e texto a sério, não só com chamadas de código. Ler também os erros da consola **depois** de recarregar (as mensagens antigas ficam na lista; usar um `console.log` de marca antes de recarregar).
-- Antes de publicar: `npm run check` (sintaxe, scripts em falta ou repetidos no `index.html`); se mexer em dados: `npm run test:cloud` e os testes de sincronização; subir `VERSION` em `src/sw.js` (agora `appgym-v29`; obrigatório, o check falha sem isso); atualizar `docs/ESTADO.md` e este ficheiro.
+- Antes de publicar: `npm run check` (sintaxe, scripts em falta ou repetidos no `index.html`); se mexer em dados: `npm run test:cloud` e os testes de sincronização; subir `VERSION` em `src/sw.js` (agora `appgym-v30`; obrigatório, o check falha sem isso); atualizar `docs/ESTADO.md` e este ficheiro.
 - Ficheiros `src/js/*.js` não são módulos: a ordem no `index.html` importa e cada ficheiro só pode aparecer uma vez.
 - O PowerShell 5.1 estraga acentos ao gravar ficheiros: usar as ferramentas de edição ou o Bash, não `Set-Content`.
 - Comandos com `rm` no texto (ex.: `A.rmE(`) podem ser bloqueados pela proteção do Bash: procurar com a ferramenta Grep.

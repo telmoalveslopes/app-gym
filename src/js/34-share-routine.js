@@ -20,3 +20,7 @@ async function rtShare(id){const r=S.routines.find(y=>y.id==id);if(!r)return;con
 try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name=='AbortError')return}
 try{await navigator.clipboard.writeText(t);alert(x('rsh_ok'))}catch(e){prompt(x('rsh_ok'),t)}}
 function rtImport(){const v=prompt(x('rim_q'));if(v==null)return;const r=rtParse(v);if(!r)return alert(x('rim_bad'));S.routines.push({id:Date.now(),name:r.name,ex:r.ex});save();R();alert(x('rim_ok').replace('{n}',r.name))}
+// menus «⋯» das rotinas (reporte #28: partilhar e importar não precisam de estar sempre à vista). RMN = 'h' (cabeçalho) ou id da rotina
+let RMN=null;
+Object.assign(D,{edr:['Editar','Edit'],dlr:['Apagar','Delete']});
+Object.assign(A,{rmn(k){RMN=RMN==k?null:k;R()},rdel(id){RMN=null;const r=SWA.r(id);R();if(r&&typeof swToast=='function')swToast(r)}});

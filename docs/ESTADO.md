@@ -1,6 +1,6 @@
 # App Gym: estado do projeto
 
-> Documento de referência, atualizado a cada alteração. Última atualização: **03-12-2026, versão `appgym-v29`**.
+> Documento de referência, atualizado a cada alteração. Última atualização: **03-12-2026, versão `appgym-v30`**.
 > Para retomar o trabalho noutra conversa, ler primeiro **[CONTINUAR.md](CONTINUAR.md)**.
 
 ## 1. O que é
@@ -101,6 +101,7 @@ Nota: no plano grátis, um projeto Supabase sem uso durante 7 dias fica em pausa
 6. Commit e push para `main` (publica sozinho).
 
 ## 6. Histórico de alterações
+- **03-12-2026 (3)** (`appgym-v30`), reportes 28–30 do Telmo: **#28** partilhar/importar rotinas saíram da vista: cada rotina tem um «⋯» (Editar, Partilhar, Apagar com «Anular») e «Importar rotina» está no «⋯» ao lado de «＋ Nova rotina»; **#29** o «📋 Copiar de ontem» saiu dos cartões das refeições (continua em ＋ → «Dias anteriores»); **#30** o «⋯» do detalhe do treino funcionava mas abria o menu no fundo da página: agora abre logo por baixo (Editar, Guardar como rotina, Apagar).
 - **03-12-2026 (2)** (`appgym-v29`), os 15 reportes novos da tabela `app_feedback` (ids 13 a 27; o 13 é de outro testador, os outros do Telmo, que usa a app em inglês):
   - **#26** durações a partir de 60 min em horas: «1 h 15 min» no histórico/Hoje/PT/Evolução; cronómetro do treino «1:15:00».
   - **#25** treino a meio: ao abrir a app ela vai logo para o treino (antes abria no ecrã inicial e parecia que o treino se tinha perdido; continuava guardado em `S.W`). Na conta do Telmo o treino de hoje ficou gravado.

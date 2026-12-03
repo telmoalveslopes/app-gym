@@ -19,7 +19,7 @@ return swW('f',m+'|'+i,`<div class="mfr" onclick="A.edF('${m}',${i})"><div class
 return `<div class="card dgi mc${fo?' fold':''}" data-k="${esc(m)}"><div class="meal"><span class="dh" title="${x('mldrag')}">⠿</span><b class="grow">${esc(mname(m))}</b><span class="mkc"><b>${kk}</b><small>kcal</small></span><button class="ibtn s ar" onclick="openFD('${m}')">＋</button></div>
 ${l.length?`<div class="mgr mtot" onclick="mFold(this,'${m}')">${mGrid(v,1)}<span class="mfk mch" aria-label="${x('mc_tg')}"></span></div>
 <div class="mfl"><div>${foods}<div class="mft"><button class="lnk ar" onclick="saveAsCM('${m}')">💾 ${x('svcm')}</button></div></div></div>`
-:`<div class="mut" style="margin-top:6px">${x('mempty')}${yd?` · <button class="lnk ar" style="font-size:14px" onclick="A.cpM('${m}')">📋 ${x('cpy')} (${yd})</button>`:''}</div>`}</div>`}
+:`<div class="mut" style="margin-top:6px">${x('mempty')}</div>`}</div>`}
 // encolher/estender sem redesenhar o ecrã (a animação é do CSS)
 function mFold(el,m){const c=el.closest('.mc');if(!c)return;const on=!c.classList.contains('fold');c.classList.toggle('fold',on);S.set.mfold=S.set.mfold||{};if(on)S.set.mfold[m]=1;else delete S.set.mfold[m];save()}
 function mFoldAll(on){S.set.mfold={};if(on)mealList(ND).forEach(k=>S.set.mfold[k]=1);save();R()}
