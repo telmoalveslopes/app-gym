@@ -36,10 +36,10 @@ const dlab=(d,i)=>i==1?x('yest'):new Date(d+'T12:00').toLocaleDateString(LC(),{w
 // recentes (reporte #14): com mk só os dessa refeição (o que comi no pós-treino aparece no pós-treino, não no almoço); skip = nomes a saltar
 function recentFG(n,mk,skip){const out=[],seen=new Set(skip||[]);for(let i=0;i<60&&out.length<n;i++){const lg=S.nlog[back(i)]||{};Object.keys(lg).filter(m=>m!='w'&&Array.isArray(lg[m])&&(!mk||m===mk)).forEach(m=>lg[m].slice().reverse().forEach(e=>{const f=fInfo(e.n);if(f&&!seen.has(e.n)&&out.length<n){seen.add(e.n);out.push([f,e.g])}}))}return out}
 function fRow(f,g){return `<div class="row"><div class="grow" style="cursor:pointer" data-n="${esc(f.n)}" data-g="${g}" onclick="FS.sel=this.dataset.n;FS.g=+this.dataset.g;drawFD()">${esc(xn(f.n))}<div class="mut">${g} g · ${Math.round(f.v[0]*g/100)} kcal</div>${fAddB(f.n)}</div><button class="qadd" data-n="${esc(f.n)}" onclick="qAdd(this.dataset.n,${g},this)">＋</button></div>`}
-const fAddB=n=>FS&&FS.addN&&FS.addN[n]>0?`<span class="fadd">✓ ${x('fa_a')}</span>`:'';
-const fdX=()=>FS&&FS.ok&&!FS.ed?`<button class="btn fdok" onclick="closeFD()" aria-label="${x('fa_ok')}">✓ ${FS.ok}</button>`:`<button class="btn red" onclick="closeFD()">✕</button>`;
+const fAddB=(n,nw)=>FS&&FS.addN&&FS.addN[n]>0?`<span class="fadd${nw||FS.just===n?' fin':''}">✓ ${x('fa_a')}</span>`:'';
+const fdX=a=>FS&&FS.ok&&!FS.ed?`<button class="btn fdok${a==1?' fin':''}" onclick="closeFD()" aria-label="${x('fa_ok')}">✓ <span class="${a==2?'qi':''}">${FS.ok}</span></button>`:`<button class="btn red" onclick="closeFD()">✕</button>`;
 // depois de adicionar: conta, marca os nomes e mostra «Desfazer» (tira exatamente os registos acabados de pôr)
-function fdAdded(objs,label){if(!FS||!objs.length)return;const d=ND,m=FS.m;FS.ok+=objs.length;objs.forEach(o=>FS.addN[o.n]=(FS.addN[o.n]||0)+1);const h=$('#fdx');if(h)h.innerHTML=fdX();
+function fdAdded(objs,label){if(!FS||!objs.length)return;const d=ND,m=FS.m;const was=FS.ok;FS.ok+=objs.length;objs.forEach(o=>FS.addN[o.n]=(FS.addN[o.n]||0)+1);const h=$('#fdx');if(h)h.innerHTML=fdX(was?2:1);
 swToast({m:x('fa_t').replace('{n}',label).replace('{m}',mname(m)),u(){const l=(S.nlog[d]||{})[m]||[];objs.forEach(o=>{const i=l.indexOf(o);if(i>=0)l.splice(i,1);if(FS){FS.ok=Math.max(0,FS.ok-1);if(FS.addN[o.n])FS.addN[o.n]--}});saveN(d)}})}
 function fdHome(){const s=FS,rf=recentFG(20,FS.m),ro=recentFG(15,null,rf.map(([f])=>f.n)),pd=prevDays();
 const search=`<button class="fsrch" onclick="FS.v='search';FS.foc=1;drawFD()"><span>🔍</span>${x('srchf')}</button>`;
@@ -53,8 +53,8 @@ else if(s.tab=='ml')b=`<button class="btn ar full" onclick="FS.cm={n:'',items:[]
 else b=S.cfoods.some(f=>!f.hid)?`<div class="mut" style="margin:10px 2px 0">${x('sw_hint')}</div><div class="card" style="padding-top:2px;padding-bottom:2px">${S.cfoods.filter(f=>!f.hid).reverse().map(f=>swW('c',f.n,fRow(f,f.u||100),'srow')).join('')}</div>`:`<div class="card empty">${x('myfn')}</div>`;
 return search+tabs+b}
 function logAdd(l){const d=ND,a=S.nlog[d]=S.nlog[d]||{},o=l.map(e=>({n:e.n,g:+e.g||0}));a[FS.m]=(a[FS.m]||[]).concat(o);saveN(d);return o}
-function qAdd(n,g,b){const o=logAdd([{n,g}]);R();fdAdded(o,xn(n));if(b){b.textContent='✓';b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='＋';b.classList.remove('on')},1300);
-const r=b.closest('.row,.frw'),gr=r&&r.querySelector('.grow');if(gr&&!gr.querySelector('.fadd'))gr.insertAdjacentHTML('beforeend',fAddB(n))}try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}}
+function qAdd(n,g,b){const o=logAdd([{n,g}]);R();fdAdded(o,xn(n));if(b){b.innerHTML='<i class="qi">✓</i>';b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>{b.innerHTML='<i class="qi">＋</i>';b.classList.remove('on')},1400);
+const r=b.closest('.row,.frw'),gr=r&&r.querySelector('.grow');if(gr&&!gr.querySelector('.fadd'))gr.insertAdjacentHTML('beforeend',fAddB(n,1))}try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}}
 function addDay(d){const o=logAdd((S.nlog[d]||{})[FS.m]||[]);R();fdAdded(o,x('fa_n').replace('{k}',o.length));drawFD()}
 function addCM(id){const c=S.cmeals.find(y=>y.id==id);if(!c)return;const o=logAdd(c.items);R();fdAdded(o,c.n);drawFD()}
 
@@ -75,7 +75,7 @@ function fUM(m){FS.um=m;drawFD()}
 function pvF(){const f=fInfo(FS.sel),k=(+FS.g||0)/100,e=$('#fp');if(!e)return;const cal=MACC.map(([i,,,m])=>f.v[i]*m),ct=cal.reduce((a,b)=>a+b,0)||1;let acc=0;
 const cg=ct>0&&cal.some(v=>v)?MACC.map(([,c],j)=>{const a=acc;acc+=cal[j]/ct*100;return `${c} ${a}% ${acc}%`}).join(','):'var(--bd) 0 100%';
 e.innerHTML=`<div class="fmac"><div class="donut" style="background:conic-gradient(${cg})"><div><b>${Math.round(f.v[0]*k)}</b><span>kcal</span></div></div><div class="ftiles">${MACC.map(([i,c,l],j)=>`<div style="--c:${c}"><span>${l[L=='en'?1:0]}</span><b>${r1(f.v[i]*k)} g</b><i><u style="width:${Math.round(cal[j]/ct*100)}%"></u></i></div>`).join('')}</div></div>`}
-function addF(){if(FS.pick){FS.cm.items.push({n:FS.sel,g:+FS.g||0});FS.sel=null;FS.pick=0;FS.v='home';FS.q='';drawFD();return}if(FS.ed)return fdSaveEd();const n=FS.sel,o=logAdd([{n,g:FS.g}]);R();FS.sel=null;fdAdded(o,xn(n));drawFD()}
+function addF(){if(FS.pick){FS.cm.items.push({n:FS.sel,g:+FS.g||0});FS.sel=null;FS.pick=0;FS.v='home';FS.q='';drawFD();return}if(FS.ed)return fdSaveEd();const n=FS.sel,o=logAdd([{n,g:FS.g}]);R();FS.sel=null;fdAdded(o,xn(n));FS.just=n;drawFD();FS.just=null}
 // editar um registo (#33): mesma quantidade em gramas ou doses; mudar a refeição move-o
 function fdSaveEd(){const {m,i}=FS.ed,d=ND,a=S.nlog[d]||{},l=a[m]||[],e=l[i],g=Math.round((+FS.g||0)*10)/10;if(!e||!(g>0))return closeFD();e.g=g;
 if(FS.m!==m){l.splice(i,1);a[FS.m]=(a[FS.m]||[]).concat(e)}saveN(d);closeFD();R()}

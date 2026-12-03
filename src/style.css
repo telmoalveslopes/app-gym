@@ -259,7 +259,7 @@ h2 .cnt{margin-left:6px;color:var(--mut);font-weight:600}
 .swbg button{border:0;background:none;color:#fff;font:inherit;font-weight:700;font-size:15px;padding:0 22px;min-width:104px;transform:scale(calc(.8 + var(--p,0)*.25));transition:transform .15s}
 .swd.swgo .swbg button{transform:scale(1.12)}
 .swd.swout{height:0!important;margin:0;opacity:0}
-#swt{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#222;color:#fff;box-shadow:0 8px 30px #0005;transform:translateY(140%);opacity:0;transition:.25s;pointer-events:none}
+#swt{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#222;color:#fff;box-shadow:0 8px 30px #0005;transform:translateY(14px);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .22s ease;pointer-events:none}
 #swt.on{transform:none;opacity:1;pointer-events:auto}#swt span{flex:1;font-size:14px}#swt button{border:0;background:#fff2;color:#fff;font:inherit;font-weight:700;padding:8px 12px;border-radius:10px}
 /* detalhes do cardio (28-cardio.js) */
 .cxb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd)}
@@ -327,5 +327,11 @@ body.wbon main{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}body
 /* adicionar alimentos como na FatSecret (03-12-2026) */
 .fadd{display:inline-flex;align-items:center;gap:4px;margin-top:5px;font-size:12px;font-weight:700;color:#fff;background:#1f9d55;border-radius:999px;padding:3px 10px}
 .fdok{background:#2dc58a;color:#05210f;font-weight:800;border-radius:999px;padding:9px 18px;font-size:16px}
-.qadd{transition:background .2s,color .2s,transform .15s}.qadd.on{background:#2dc58a;color:#05210f;transform:scale(1.08)}
+/* movimento discreto (03-12-2026, pedido do Telmo: «nada forçado»): cores que mudam devagar, ícones e etiquetas que aparecem com um fade curto */
+.qadd{transition:background-color .3s ease,color .3s ease}.qadd.on{background:#2dc58a;color:#05210f}
+.qadd .qi,.fdok .qi{display:inline-block;font-style:normal;animation:qin .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes qin{from{opacity:0;transform:scale(.7)}}
+.fadd.fin,.fdok.fin{animation:fin .28s ease-out}
+@keyframes fin{from{opacity:0;transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){.qadd .qi,.fdok .qi,.fadd.fin,.fdok.fin{animation:none}}
 #exl{z-index:51}.eqsel{width:auto;max-width:58%;font-weight:700}

@@ -101,6 +101,7 @@ Nota: no plano grátis, um projeto Supabase sem uso durante 7 dias fica em pausa
 6. Commit e push para `main` (publica sozinho).
 
 ## 6. Histórico de alterações
+- **03-12-2026 (6)** (`appgym-v33`): animações do adicionar alimentos mais discretas, a pedido do Telmo («nada forçado»): o ＋ muda para ✓ verde com a cor a passar devagar e o ícone a aparecer com um fade curto (sem crescer). «✓ Adicionado» e «✓ N» aparecem com um fade de 0,28 s, só quando são novos (ao redesenhar ficam quietos). O aviso «Adicionaste…» sobe só 14 px em vez de entrar de fora do ecrã. Com «reduzir movimento» ligado no iPhone não há animações.
 - **03-12-2026 (5)** (`appgym-v32`), reportes 31–34 do Telmo e estado «adiado»:
   - Reportes: novo estado `later` (⏸ Adiar / ↺ Reabrir na lista do admin; `supabase/schema.sql` atualizado e corrido no Supabase). O botão de copiar só leva os `new`. 9, 15, 17 e 24 passaram a `later`.
   - **#34** adicionar alimentos como na FatSecret: o ＋ adiciona sem fechar, o alimento fica com «✓ Adicionado», aparece «Adicionaste X à refeição Y · Anular» e dá para adicionar o mesmo outra vez. Adicionar a partir do ecrã do alimento volta à lista (com a pesquisa). Em cima, «✓ N» fecha (`FS.ok`, `FS.addN`, `fdAdded` em `21-food-add.js`).
