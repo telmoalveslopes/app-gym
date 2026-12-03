@@ -46,7 +46,7 @@ Serve para confirmar que o Gmail está mesmo a enviar e que o email tem o aspeto
 
 ---
 
-## Passo C — Proteger as contas com dois passos (10–15 minutos)
+## ✅ Passo C — Proteger as contas com dois passos (feito: o Telmo confirmou a 03-12-2026)
 **Porquê:** quem entrar na tua conta GitHub ou Supabase consegue mudar a app e ver a base de dados de todos os utilizadores. Com dois passos, só a palavra-passe não chega: é preciso também o código do teu telemóvel.
 
 ### C1. Instalar uma app de códigos no iPhone (2 minutos)
@@ -74,7 +74,7 @@ Serve para confirmar que o Gmail está mesmo a enviar e que o email tem o aspeto
 ## Passo D — Testar a app no iPhone (15 minutos)
 Fecha a app de vez e volta a abrir. Depois marca o que funcionou:
 
-- [ ] **Código de barras:** Nutrição → ＋ numa refeição → ▦ → aponta para uma embalagem (iogurte, bolachas). Deve ler sozinho e abrir o produto.
+- [x] **Código de barras** (funciona no iPhone, 03-12-2026): Nutrição → ＋ numa refeição → ▦ → aponta para uma embalagem (iogurte, bolachas). Deve ler sozinho e abrir o produto.
   - Se disser «Código não encontrado»: carrega em **Associar a um alimento que já tenho**, escolhe um alimento; lê outra vez o mesmo código → deve abrir logo esse alimento.
 - [ ] **Deslizar para apagar:** desliza um alimento registado para a **esquerda** até ao fim → apaga; carrega em **Anular** → volta. Faz o mesmo numa rotina (Treino).
 - [ ] **Pesquisa:** escreve «whopper», «big mac», «zinger», «leite mimosa» — tudo aparece numa só lista.

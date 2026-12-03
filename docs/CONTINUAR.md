@@ -5,12 +5,10 @@
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
 ## ⏳ Pendente (tudo num só sítio, 03-12-2026)
-**Do Telmo** (só ele pode fazer):
-1. Experimentar no iPhone a `appgym-v34`: adicionar alimentos como na FatSecret (＋ sem fechar, «✓ Adicionado», aviso «Adicionaste… · Anular» que se arrasta para baixo), lista 📚 Exercícios com filtros, apagar o hábito Treinar. Dizer o que ainda não estiver bem.
-2. Reporte #20 (ecrã preto): dizer se ainda acontece (está `seen`).
-3. Dizer o que viu quando tentou abrir o Claude Code na app Claude do iPhone (02-12 não conseguiu). Guia: `docs/TELEMOVEL.md`.
-4. Passo C de `docs/PASSOS-TELMO.md` (dois passos no GitHub/Supabase) e testar o código de barras e o deslizar com o dedo no iPhone.
-5. Confirmar se o remetente dos emails «App GymTL» fica assim.
+**Do Telmo** (atualizado a 03-12-2026, noite):
+1. Testar no iPhone o **deslizar para apagar**: arrastar um alimento registado (ou uma rotina) para a esquerda até ao fim → apaga; «Anular» → volta. (Já confirmado: `appgym-v34` testada, código de barras funciona, dois passos ligados.)
+2. Decidir o nome do remetente dos emails (está «App GymTL»; vê-se ao pedir «Esqueci a password»). Muda-se no Supabase → Authentication → Emails → SMTP Settings → Sender name; o Claude pode fazê-lo no browser.
+- Resolvidos: #20 (ecrã preto) não voltou a acontecer → marcar `done`. Sessão na nuvem no iPhone: o Telmo não tem interesse por agora (não perguntar mais).
 
 **Do Claude** (quando o Telmo quiser):
 1. ▶ Enviar a app aos primeiros testadores (ver «Próximo passo» abaixo).
@@ -30,7 +28,7 @@
 - **02-12-2026**: tratados os reportes 5 a 12 (todos do Telmo) na `appgym-v27`; o 9 fica `seen` (ligar à app Saúde não dá numa web app).
 
 ## Claude Code no telemóvel com o PC desligado
-- **03-12-2026: guia passo a passo para o Telmo em `docs/TELEMOVEL.md`.** Na `appgym-v31` a lista de reportes (aba Alunos) tem o botão «📋 Copiar os novos para o Claude»: o Telmo cola o texto na sessão da nuvem e, no fim, marca ✓ Resolvido na própria app nos números que o Claude indicar. Falta saber o que o Telmo viu quando tentou abrir a sessão no iPhone (02-12 não conseguiu).
+- **03-12-2026: guia passo a passo para o Telmo em `docs/TELEMOVEL.md`.** Na `appgym-v31` a lista de reportes (aba Alunos) tem o botão «📋 Copiar os novos para o Claude»: o Telmo cola o texto na sessão da nuvem e, no fim, marca ✓ Resolvido na própria app nos números que o Claude indicar. (03-12-2026: o Telmo não tem interesse nisto por agora; não perguntar.)
 - **02-12-2026: tudo passou a estar no GitHub** para isto funcionar: as notas da memória do Claude do PC estão em `docs/NOTAS-CLAUDE.md` e o `CLAUDE.md` tem as regras para as sessões na nuvem (sem Supabase no browser, como publicar).
 - O repositório `telmoalveslopes/app-gym` está no GitHub e a conta Claude tem um ambiente na nuvem («Default»). No iPhone: app Claude (ou claude.ai/code no Safari) → **Code** → repositório `telmoalveslopes/app-gym` → ambiente Default. Corre nos servidores da Anthropic, sem o PC.
 - Na nuvem: não há o browser com sessão no Supabase (não dá para ler os reportes nem correr SQL; o Telmo cola o texto do reporte no chat); a sessão trabalha num ramo próprio (`claude/...`) e a app só vai para o ar quando esse ramo entrar no `main` (merge pedido na sessão ou pelo pull request no GitHub).
