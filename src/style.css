@@ -259,8 +259,8 @@ h2 .cnt{margin-left:6px;color:var(--mut);font-weight:600}
 .swbg button{border:0;background:none;color:#fff;font:inherit;font-weight:700;font-size:15px;padding:0 22px;min-width:104px;transform:scale(calc(.8 + var(--p,0)*.25));transition:transform .15s}
 .swd.swgo .swbg button{transform:scale(1.12)}
 .swd.swout{height:0!important;margin:0;opacity:0}
-#swt{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#222;color:#fff;box-shadow:0 8px 30px #0005;transform:translateY(14px);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .22s ease;pointer-events:none}
-#swt.on{transform:none;opacity:1;pointer-events:auto}#swt span{flex:1;font-size:14px}#swt button{border:0;background:#fff2;color:#fff;font:inherit;font-weight:700;padding:8px 12px;border-radius:10px}
+#swt{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#222;color:#fff;box-shadow:0 8px 30px #0005;transform:translateY(calc(100% + 28px));opacity:0;transition:transform .28s cubic-bezier(.4,0,1,1),opacity .24s ease-in;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#swt.on{transform:none;opacity:1;pointer-events:auto;transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .3s ease-out}#swt.low{bottom:calc(14px + env(safe-area-inset-bottom,0px))}#swt span{flex:1;font-size:14px}#swt button{border:0;background:#fff2;color:#fff;font:inherit;font-weight:700;padding:8px 12px;border-radius:10px}
 /* detalhes do cardio (28-cardio.js) */
 .cxb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd)}
 .cxf{display:flex;flex-direction:column;gap:4px;background:var(--bg);border-radius:12px;padding:8px 10px}.cxf span{font-size:12px;color:var(--mut)}.cxf b{font-size:17px}

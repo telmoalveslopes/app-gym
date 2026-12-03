@@ -15,9 +15,19 @@ function swReset(w){if(!w)return;const c=w.querySelector('.swc');c.style.transit
 function swDo(w){if(!w||w.classList.contains('swout'))return;const c=w.querySelector('.swc'),k=w.dataset.sw,id=w.dataset.id;
 c.style.transition='transform .22s ease';c.style.transform='translateX(-110%)';w.style.height=w.offsetHeight+'px';w.classList.add('swgo');
 setTimeout(()=>{w.classList.add('swout');setTimeout(()=>{const r=SWA[k]&&SWA[k](id);if(FS&&k=='c'&&typeof drawFD=='function')drawFD();else R();if(r)swToast(r)},230)},200);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
-function swToast(r){SWU=r;clearTimeout(SWT);let t=$('#swt');if(!t){t=document.createElement('div');t.id='swt';document.body.appendChild(t)}
-t.innerHTML=`<span>${esc(r.m)}</span><button onclick="swUndo()">↶ ${x('sw_u')}</button>`;t.className='on';SWT=setTimeout(()=>{t.className='';SWU=null},6000)}
-function swUndo(){const r=SWU;SWU=null;clearTimeout(SWT);const t=$('#swt');if(t)t.className='';if(r){r.u();if(FS&&typeof drawFD=='function'&&$('#fd').style.display=='block')drawFD();R()}}
+// aviso com «Anular» (03-12-2026, pedido do Telmo, como na FatSecret): sobe devagar do fundo, desce sozinho (r.ms; 6 s por omissão)
+// e pode-se arrastar para baixo para o tirar da frente. No ecrã de adicionar alimentos fica junto ao fundo (não há menu por baixo).
+function swToast(r){SWU=r;clearTimeout(SWT);let t=$('#swt');if(!t){t=document.createElement('div');t.id='swt';document.body.appendChild(t);swtDrag(t);t.offsetHeight}
+t.classList.toggle('low',!!(typeof FS!='undefined'&&FS&&$('#fd')&&$('#fd').style.display=='block'));
+t.innerHTML=`<span>${esc(r.m)}</span><button onclick="swUndo()">↶ ${x('sw_u')}</button>`;t.style.transform='';t.style.opacity='';requestAnimationFrame(()=>{if(SWU===r)t.classList.add('on')});SWT=setTimeout(swHide,r.ms||6000);t._ms=r.ms||6000}
+function swHide(){clearTimeout(SWT);const t=$('#swt');if(t){t.style.transition='';t.style.transform='';t.style.opacity='';t.classList.remove('on')}SWU=null}
+function swtDrag(t){let y0=null,dy=0,mv=0;
+t.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0;mv=0;clearTimeout(SWT)});
+addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);if(dy>6||mv){mv=1;t.style.transition='none';t.style.transform=`translateY(${dy}px)`;t.style.opacity=String(Math.max(.25,1-dy/140))}});
+const end=()=>{if(y0==null)return;y0=null;if(mv&&dy>32)return swHide();t.style.transition='';t.style.transform='';t.style.opacity='';SWT=setTimeout(swHide,Math.min(2500,t._ms||2500))};
+addEventListener('pointerup',end);addEventListener('pointercancel',end);
+t.addEventListener('click',e=>{if(mv){e.stopPropagation();e.preventDefault();mv=0}},true)}
+function swUndo(){const r=SWU;swHide();if(r){r.u();if(FS&&typeof drawFD=='function'&&$('#fd').style.display=='block')drawFD();R()}}
 addEventListener('pointerdown',e=>{if(e.button||e.target.closest('.swbg'))return;const c=e.target.closest('.swc');document.querySelectorAll('.swd.swopen').forEach(w=>{if(!c||w!==c.parentElement)swReset(w)});
 if(!c||e.target.closest('input,select,textarea,.dh'))return;const w=c.parentElement;SW={c,w,x0:e.clientX,y0:e.clientY,dx:0,on:0,base:w.classList.contains('swopen')?-104:0}},true);
 addEventListener('pointermove',e=>{const g=SW;if(!g)return;const dx=e.clientX-g.x0,dy=e.clientY-g.y0;

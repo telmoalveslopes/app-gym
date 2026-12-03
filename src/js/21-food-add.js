@@ -40,7 +40,7 @@ const fAddB=(n,nw)=>FS&&FS.addN&&FS.addN[n]>0?`<span class="fadd${nw||FS.just===
 const fdX=a=>FS&&FS.ok&&!FS.ed?`<button class="btn fdok${a==1?' fin':''}" onclick="closeFD()" aria-label="${x('fa_ok')}">✓ <span class="${a==2?'qi':''}">${FS.ok}</span></button>`:`<button class="btn red" onclick="closeFD()">✕</button>`;
 // depois de adicionar: conta, marca os nomes e mostra «Desfazer» (tira exatamente os registos acabados de pôr)
 function fdAdded(objs,label){if(!FS||!objs.length)return;const d=ND,m=FS.m;const was=FS.ok;FS.ok+=objs.length;objs.forEach(o=>FS.addN[o.n]=(FS.addN[o.n]||0)+1);const h=$('#fdx');if(h)h.innerHTML=fdX(was?2:1);
-swToast({m:x('fa_t').replace('{n}',label).replace('{m}',mname(m)),u(){const l=(S.nlog[d]||{})[m]||[];objs.forEach(o=>{const i=l.indexOf(o);if(i>=0)l.splice(i,1);if(FS){FS.ok=Math.max(0,FS.ok-1);if(FS.addN[o.n])FS.addN[o.n]--}});saveN(d)}})}
+swToast({ms:3500,m:x('fa_t').replace('{n}',label).replace('{m}',mname(m)),u(){const l=(S.nlog[d]||{})[m]||[];objs.forEach(o=>{const i=l.indexOf(o);if(i>=0)l.splice(i,1);if(FS){FS.ok=Math.max(0,FS.ok-1);if(FS.addN[o.n])FS.addN[o.n]--}});saveN(d)}})}
 function fdHome(){const s=FS,rf=recentFG(20,FS.m),ro=recentFG(15,null,rf.map(([f])=>f.n)),pd=prevDays();
 const search=`<button class="fsrch" onclick="FS.v='search';FS.foc=1;drawFD()"><span>🔍</span>${x('srchf')}</button>`;
 const tabs=`<div class="seg tabs">${[['rec',x('rcnt')],['fav','★ '+x('favs')],['ml',x('cmeals')],['my',x('myf')]].map(([k,l])=>`<button class="${s.tab==k?'on':''}" onclick="FS.tab='${k}';drawFD()">${l}</button>`).join('')}</div>`;
