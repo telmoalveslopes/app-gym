@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **03-12-2026**, versão publicada **`appgym-v31`**.
+> Ler isto primeiro. Ponto de situação em **03-12-2026**, versão publicada **`appgym-v32`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -8,14 +8,16 @@
 - Ficam na tabela `app_feedback` (o Telmo vê-os em Alunos → «Reportes dos testadores»). O Claude lê-os no SQL Editor (ver «Como correr SQL no Supabase»), numa só linha:
   `select json_agg(t order by created_at) from (select f.id, f.kind, f.status, f.created_at, u.email, f.msg, f.info from public.app_feedback f left join auth.users u on u.id=f.user_id) t;`
 - Depois de corrigir e publicar, marcar: `update public.app_feedback set status='done' where id in (...);` (`seen` = visto mas por fazer).
-- **Na nuvem (sem Supabase)**: pedir ao Telmo o texto do botão «📋 Copiar os por resolver para o Claude» (Alunos → Reportes); no fim dizer-lhe os números para ele marcar ✓ na app.
+- **Na nuvem (sem Supabase)**: pedir ao Telmo o texto do botão «📋 Copiar os novos para o Claude» (Alunos → Reportes); no fim dizer-lhe os números para ele marcar ✓ na app.
+- Estados (03-12-2026): `new` (novo), `seen` (visto, à espera de confirmação), `later` (adiado: não dá agora), `done`. Só os `new` vão no botão de copiar.
+- **03-12-2026 (fim do dia)**: reportes 31–34 tratados na `appgym-v32` e marcados `done`. Adiados (`later`): 9, 15, 17, 24. O 20 (ecrã preto) fica `seen` até o Telmo dizer se ainda acontece.
 - **03-12-2026 (tarde)**: reportes 28–30 tratados na `appgym-v30` e marcados `done`.
 - **03-12-2026**: tratados os reportes 13 a 27 na `appgym-v29` (ver «Feito»). Marcados `done`: 13, 14, 16, 18, 19, 21, 22, 23, 25, 26, 27. Ficam `seen`: 9, 15, 17, 24 (não dá numa web app) e 20 (ecrã preto: correção às cegas, confirmar com o Telmo).
 - Truque para ler o resultado no SQL Editor: a grelha corta o texto; clicar na célula → «View full cell content» e ler o texto da página.
 - **02-12-2026**: tratados os reportes 5 a 12 (todos do Telmo) na `appgym-v27`; o 9 fica `seen` (ligar à app Saúde não dá numa web app).
 
 ## Claude Code no telemóvel com o PC desligado
-- **03-12-2026: guia passo a passo para o Telmo em `docs/TELEMOVEL.md`.** Na `appgym-v31` a lista de reportes (aba Alunos) tem o botão «📋 Copiar os por resolver para o Claude»: o Telmo cola o texto na sessão da nuvem e, no fim, marca ✓ Resolvido na própria app nos números que o Claude indicar. Falta saber o que o Telmo viu quando tentou abrir a sessão no iPhone (02-12 não conseguiu).
+- **03-12-2026: guia passo a passo para o Telmo em `docs/TELEMOVEL.md`.** Na `appgym-v31` a lista de reportes (aba Alunos) tem o botão «📋 Copiar os novos para o Claude»: o Telmo cola o texto na sessão da nuvem e, no fim, marca ✓ Resolvido na própria app nos números que o Claude indicar. Falta saber o que o Telmo viu quando tentou abrir a sessão no iPhone (02-12 não conseguiu).
 - **02-12-2026: tudo passou a estar no GitHub** para isto funcionar: as notas da memória do Claude do PC estão em `docs/NOTAS-CLAUDE.md` e o `CLAUDE.md` tem as regras para as sessões na nuvem (sem Supabase no browser, como publicar).
 - O repositório `telmoalveslopes/app-gym` está no GitHub e a conta Claude tem um ambiente na nuvem («Default»). No iPhone: app Claude (ou claude.ai/code no Safari) → **Code** → repositório `telmoalveslopes/app-gym` → ambiente Default. Corre nos servidores da Anthropic, sem o PC.
 - Na nuvem: não há o browser com sessão no Supabase (não dá para ler os reportes nem correr SQL; o Telmo cola o texto do reporte no chat); a sessão trabalha num ramo próprio (`claude/...`) e a app só vai para o ar quando esse ramo entrar no `main` (merge pedido na sessão ou pelo pull request no GitHub).

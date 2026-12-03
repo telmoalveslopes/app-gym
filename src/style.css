@@ -53,7 +53,7 @@ nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-b
 nav button{flex:1;background:none;border:0;border-radius:28px;padding:8px 0 6px;font-size:10.5px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}nav button.on{background:var(--ac2);color:var(--ac);font-weight:700}
 #rt{display:none;position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:456px;margin:0 auto;background:var(--ac);color:var(--on);border-radius:20px;padding:10px 12px;align-items:center;gap:8px;font-weight:700;z-index:20}
 #rt b{font-size:24px;flex:1}#rt button{background:rgba(0,0,0,.18);color:inherit;border:0;border-radius:12px;padding:8px 10px;font-weight:700}
-#pk,#st,#fd,#gl,#bc,#eh,#ml,#co,#mp,#rc,#fbx{display:none;position:fixed;inset:0;background:var(--bg);z-index:50;overflow:auto;padding-top:env(safe-area-inset-top,0px)}
+#pk,#st,#fd,#gl,#bc,#eh,#ml,#co,#mp,#rc,#fbx,#exl{display:none;position:fixed;inset:0;background:var(--bg);z-index:50;overflow:auto;padding-top:env(safe-area-inset-top,0px)}
 .pkf{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
 .nr{margin:16px 0}.nrt{display:flex;align-items:baseline;gap:6px;font-size:16px}.nrt b:first-child{font-size:17px}.pc{margin-left:auto;font-size:16px;font-weight:700}.pc.g{color:#6fd69a}.pc.r{color:#e5322d}
 .nb{height:12px;background:var(--bd);border-radius:8px;margin-top:7px;overflow:hidden}.nb i{display:block;height:100%;border-radius:8px;background:var(--mut);opacity:.75}.nb i.g{background:#6fd69a;opacity:1}.nb i.r{background:#e5322d;opacity:1}
@@ -324,3 +324,8 @@ body.wbon main{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}body
 :root{--c-cal-h:#a78bfa}
 .wkch{flex-wrap:wrap;overflow:visible}.wkch .chip{color:var(--tx);font:inherit;font-size:14px}.wkch .chip.on{color:var(--on)}
 .dmenu{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:4px;margin:8px 0;display:flex;flex-direction:column}.dmenu button{background:none;border:0;color:var(--tx);font:inherit;text-align:left;padding:12px;border-radius:10px}.dmenu button.red{color:#e5534b}.dmenu button:active{background:var(--bd)}
+/* adicionar alimentos como na FatSecret (03-12-2026) */
+.fadd{display:inline-flex;align-items:center;gap:4px;margin-top:5px;font-size:12px;font-weight:700;color:#fff;background:#1f9d55;border-radius:999px;padding:3px 10px}
+.fdok{background:#2dc58a;color:#05210f;font-weight:800;border-radius:999px;padding:9px 18px;font-size:16px}
+.qadd{transition:background .2s,color .2s,transform .15s}.qadd.on{background:#2dc58a;color:#05210f;transform:scale(1.08)}
+#exl{z-index:51}.eqsel{width:auto;max-width:58%;font-weight:700}

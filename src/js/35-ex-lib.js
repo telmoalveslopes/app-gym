@@ -1,0 +1,39 @@
+// ===== Lista de exercícios com filtros e equipamento (03-12-2026, reporte #31) =====
+// Treino → «📚 Exercícios»: todos os exercícios da app (e os teus), com pesquisa, filtro por grupo muscular e por equipamento.
+// Cada exercício diz o equipamento (máquina, cabo, halteres, que barra…). Se estiver mal ou não souberes, muda-se no detalhe do exercício.
+// S.exEq = {exercício: chave do equipamento} (campo novo e opcional; sem ele usa-se o que a app deduz do nome).
+const EQK=[['bb',['Barra olímpica','Barbell']],['ez',['Barra EZ','EZ bar']],['hex',['Barra hexagonal (trap bar)','Trap bar']],['smith',['Smith','Smith machine']],['pu',['Barra fixa','Pull-up bar']],
+['db',['Halteres','Dumbbells']],['kb',['Kettlebell','Kettlebell']],['cb',['Cabo / polia','Cable']],['mc',['Máquina','Machine']],['bd',['Elástico','Band']],['lm',['Landmine','Landmine']],
+['pl',['Disco','Plate']],['mb',['Bola medicinal','Medicine ball']],['bw',['Peso corporal','Bodyweight']],['ot',['Outro','Other']]];
+const EQM=new Map(EQK),eqLab=k=>lx(EQM.get(k)||EQM.get('ot'));
+// equipamento dos exercícios cujo nome não o diz (sem isto caíam em «Peso corporal»)
+const EQN=new Map();Object.entries({"bb": "Supino com pausa|Supino reto pegada larga|Supino inclinado pegada inversa|Press de peito Guillotine|Peso morto convencional|Rack pull|Peso morto com défice|Peso morto com pausa|Peso morto com pegada snatch|Remada Seal|Remada alta|Push press|Press Z|Press Bradford|Press atrás da nuca|Rosca com pegada inversa|Rosca 21|Rosca com batota|Supino de pegada fechada|Press JM|Rosca de pulso invertida|Rosca de pulso atrás das costas|Agachamento frontal|Agachamento com pausa|Agachamento em caixa|Agachamento overhead|Agachamento com pausa frontal|Peso morto com pernas estendidas|Good morning|Good morning sentado|Peso morto sumo|Hip thrust com pausa|B-stance hip thrust|Clean|Snatch|Thruster|Power clean|Hang clean|Clean and jerk|Power snatch|Hang snatch|Encolhimentos Kelso|Pin press", "db": "Press de peito com pegada neutra|Remada com apoio no peito|Remada Kroc|Remada renegada|Press Arnold|Press Arnold sentado|Elevações em Y|Elevações laterais inclinado|Elevações posteriores sentado|Cuban press|Rosca martelo|Rosca concentrada|Rosca aranha|Rosca martelo cruzada|Rosca martelo sentado|Rosca Waiter|Rosca spider|Kickback de tríceps|Rotação de pulso com martelo|Agachamento goblet|Agachamento búlgaro|Afundos a caminhar|Step-up|Step-up alto|Step-up lateral|Step-up Poliquin|Agachamento ciclista|Afundos laterais|Afundos cruzados|Peso morto unilateral|Agachamento sumo|Elevação de gémeos unilateral|Man maker|Devil press|Elevação Lu|Remada Helms|Split squat ATG", "cb": "Puxada à frente|Puxada pegada fechada|Puxada pegada supinada|Puxada com braços estendidos|Puxada pegada neutra|Puxada atrás da nuca|Puxada com braços estendidos com corda|Face pull|Extensão por cima da cabeça com corda|Pallof press", "mc": "Press de peito Hammer Strength|Remada em T com apoio|Remada Hammer Strength|Press de ombros Hammer Strength|Extensão de pernas|Extensão de pernas unilateral|Agachamento belt squat|Agachamento V-squat|Flexão de pernas deitado|Flexão de pernas sentado|Flexão de pernas em pé|Flexão de pernas deitado unilateral|Elevação glúteo-isquiotibial (GHD)|Hiperextensão reversa|Extensão de anca 45°|Elevação de gémeos em pé|Elevação de gémeos sentado|Elevação de gémeos burro|Press viking", "lm": "Remada em T", "pl": "Press Svend|Crunch com carga|Crunch declinado com carga|Sit-ups com carga|Russian twist com carga|Extensão de anca 45° com carga|Hiperextensão com carga", "ez": "Skull crusher inclinado", "pu": "Elevação de pernas suspenso com carga", "kb": "Turkish get-up", "bd": "Agachamento Spanish|Passada lateral", "mb": "Arremesso de bola medicinal|Arremesso lateral de bola medicinal", "ot": "Rolo de pulso"}).forEach(([k,l])=>l.split('|').forEach(n=>EQN.set(n,k)));
+// o que a app deduz: barras especiais pelo nome, depois a ficha do exercício (EXD), depois palavras do nome
+const EQX={'Cabo':'cb','Halteres':'db','Máquina':'mc','Smith':'smith','Peso corporal':'bw','Kettlebell':'kb','Elástico':'bd','Landmine':'lm','Barra':'bb','Disco':'pl'};
+function eqAuto(n){if(EQN.has(n))return EQN.get(n);const s=n+' '+(EN[n]||'');
+if(/barra fixa|pull.?up|chin.?up|muscle.?up|dominada/i.test(s))return'pu';if(/\bEZ\b/i.test(s))return'ez';if(/hexagonal|trap bar/i.test(s))return'hex';
+if(EXD[n]&&EQX[EXD[n][0]])return EQX[EXD[n][0]];
+if(/smith/i.test(s))return'smith';if(/máquina|machine|leg press|peck|hack/i.test(s))return'mc';if(/cabo|polia|cable/i.test(s))return'cb';if(/halter|dumbbell/i.test(s))return'db';
+if(/kettlebell/i.test(s))return'kb';if(/elástico|band/i.test(s))return'bd';if(/landmine/i.test(s))return'lm';if(/disco|plate/i.test(s))return'pl';if(/barra|barbell/i.test(s))return'bb';return'bw'}
+const eqKey=n=>S.exEq&&EQM.has(S.exEq[n])?S.exEq[n]:eqAuto(n);
+// mudar o equipamento (no detalhe do exercício); escolher o mesmo que a app deduz apaga a alteração
+function eqSet(n,k){S.exEq=S.exEq||{};if(!k||k==eqAuto(n))delete S.exEq[n];else S.exEq[n]=k;save();if($('#eh').style.display=='block')openEH(n);if(XL)listXL()}
+const eqSel=n=>`<select class="eqsel" data-n="${esc(n)}" onchange="eqSet(this.dataset.n,this.value)">${EQK.map(([k])=>`<option value="${k}" ${eqKey(n)==k?'selected':''}>${esc(eqLab(k))}</option>`).join('')}</select>`;
+// --- o ecrã da lista ---
+let XL=null;
+function openXL(){XL={q:'',g:'',e:''};drawXL()}
+function closeXL(){XL=null;$('#exl').style.display='none'}
+function drawXL(){let p=$('#exl');if(!p){p=document.createElement('div');p.id='exl';document.body.appendChild(p)}p.style.display='block';const all=xlAll();
+const cnt=k=>all.filter(e=>(!XL.g||e.g===XL.g)&&eqKey(e.n)==k).length;
+p.innerHTML=`<div class="w" style="padding-bottom:40px"><div style="display:flex;align-items:center;gap:6px"><h1 style="flex:1">📚 ${x('xl_t')}</h1><button class="btn red" onclick="closeXL()">✕</button></div>
+<input id="xlq" placeholder="${x('sx')}" oninput="XL.q=this.value;listXL()">
+<div class="mut" style="margin:10px 2px 4px">${x('mg')}</div><div class="chips">${['',...Object.keys(LIB)].map(g=>`<button class="chip ${XL.g===g?'on':''}" data-g="${g}" onclick="XL.g=this.dataset.g;drawXL()">${g?gn(g):x('al')}</button>`).join('')}</div>
+<div class="mut" style="margin:10px 2px 4px">${x('eq')}</div><div class="chips">${[['',null],...EQK].filter(([k])=>!k||cnt(k)).map(([k])=>`<button class="chip ${XL.e===k?'on':''}" data-e="${k}" onclick="XL.e=this.dataset.e;drawXL()">${k?esc(eqLab(k)):x('al')}</button>`).join('')}</div>
+<div class="mut" style="margin:10px 2px 0;font-size:13px">${x('xl_h')}</div><div id="xll"></div></div>`;
+const q=$('#xlq');q.value=XL.q;listXL()}
+const xlAll=()=>[...EX,...S.custom.map(c=>({...c,c:1}))];
+function listXL(){const e=$('#xll');if(!e||!XL)return;const q=nxs(XL.q);
+const l=xlAll().filter(z=>(!XL.g||z.g===XL.g)&&(!XL.e||eqKey(z.n)==XL.e)&&exMatch(z.n+' '+xn(z.n)+' '+(EN[z.n]||''),q)).sort((a,b)=>xn(a.n).localeCompare(xn(b.n),L));
+e.innerHTML=`<div class="mut" style="margin:6px 2px">${l.length} ${x('exs')}</div>`+(l.length?`<div class="card" style="padding-top:2px;padding-bottom:2px">${l.map(z=>`<div class="row" style="cursor:pointer" data-n="${esc(z.n)}" onclick="openEH(this.dataset.n)"><div class="grow">${z.c?'★ ':''}${esc(xn(z.n))}<div class="mut">${esc(gn(z.g))} · ${esc(eqLab(eqKey(z.n)))}${S.exEq&&S.exEq[z.n]?' ✎':''} · ${x(z.t)}</div></div><span class="mut">›</span></div>`).join('')}</div>`:`<div class="card empty">${x('xl_none')}</div>`)}
+Object.assign(D,{xl_t:['Exercícios','Exercises'],xl_b:['Exercícios','Exercises'],xl_h:['Toca num exercício para ver os músculos, o teu histórico e mudar o equipamento.','Tap an exercise to see muscles, your history and change the equipment.'],
+xl_none:['Nenhum exercício com estes filtros.','No exercises match these filters.'],eq_ch:['Mudar se não estiver certo','Change it if it is wrong']});

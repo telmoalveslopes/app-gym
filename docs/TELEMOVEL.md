@@ -11,9 +11,10 @@ Se não aparecer o repositório, o GitHub ainda não está ligado à conta Claud
 
 ## 2. Reportes dos testadores
 A sessão na nuvem não consegue entrar no Supabase, por isso és tu que lhe passas os reportes:
-1. Na App Gym: aba **Alunos** → **Reportes dos testadores** → **📋 Copiar os por resolver para o Claude**.
+1. Na App Gym: aba **Alunos** → **Reportes dos testadores** → **📋 Copiar os novos para o Claude**.
 2. Cola o texto na sessão do Claude Code.
 3. No fim, o Claude diz-te os números que ficaram resolvidos (ex.: #31, #32). Na mesma lista da app, carrega em **✓ Resolvido** em cada um.
+4. Os que não dá para fazer agora marcas com **⏸ Adiar**. O botão só copia os 🆕 **novos**, por isso os vistos, adiados e resolvidos não voltam a ser copiados. Se quiseres voltar a um, carrega em **↺ Reabrir**.
 
 ## 3. Publicar (pôr no ar)
 - O Claude tenta enviar logo para o `main`. Se conseguir, a app atualiza-se no iPhone em cerca de 1 minuto.

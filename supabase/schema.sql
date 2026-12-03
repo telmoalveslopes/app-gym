@@ -320,9 +320,12 @@ create table if not exists public.app_feedback (
   kind       text not null default 'bug' check (kind in ('bug','idea','other')),
   msg        text not null check (char_length(msg) between 1 and 2000),
   info       jsonb not null default '{}'::jsonb check (pg_column_size(info) < 20000),
-  status     text not null default 'new' check (status in ('new','seen','done')),
+  status     text not null default 'new' check (status in ('new','seen','done','later')),
   created_at timestamptz not null default now()
 );
+-- 03-12-2026: estado 'later' (adiado: não dá agora, p.ex. numa web app) para tabelas já criadas
+alter table public.app_feedback drop constraint if exists app_feedback_status_check;
+alter table public.app_feedback add constraint app_feedback_status_check check (status in ('new','seen','done','later'));
 create index if not exists app_feedback_user on public.app_feedback (user_id, created_at);
 alter table public.app_feedback enable row level security;
 drop policy if exists "feedback read" on public.app_feedback;

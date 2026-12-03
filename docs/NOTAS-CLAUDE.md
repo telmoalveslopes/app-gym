@@ -39,4 +39,4 @@
 - Alimentos da comunidade com confiança automática (✓/⏳, 2 reportes escondem); não voltar à aprovação pelo admin.
 - «Os meus» alimentos só se escondem (`hid`), para os registos antigos continuarem a contar.
 - Remetente dos emails «App GymTL» (por confirmar se era de propósito).
-- Trabalho pelo iPhone (03-12-2026): reportes chegam à nuvem pelo botão «📋 Copiar os por resolver para o Claude»; o Telmo marca ✓ na app. Guia em `docs/TELEMOVEL.md`.
+- Trabalho pelo iPhone (03-12-2026): reportes chegam à nuvem pelo botão «📋 Copiar os novos para o Claude»; o Telmo marca ✓ na app. Guia em `docs/TELEMOVEL.md`.
