@@ -37,8 +37,9 @@ try{const {data:row,error:e1}=await SB.from('app_data').select('updated_at').eq(
 if(row&&CMETA.syncedAt&&row.updated_at!==CMETA.syncedAt&&Date.parse(row.updated_at)>Date.parse(CMETA.syncedAt)){CBUSY=0;return cloudPull()} // outro aparelho mudou entretanto
 const at=new Date(Math.max(S._at||0,Date.now())).toISOString(),dev=(navigator.userAgent||'').slice(0,90);
 const {data:up,error:e2}=await SB.from('app_data').upsert({user_id:CU.id,data:S,updated_at:at,device:dev}).select('updated_at').single();if(e2)throw e2;
-await SB.from('app_backups').upsert({user_id:CU.id,day:day(),data:S});
-CMETA={...CMETA,uid:CU.id,syncedAt:up.updated_at,dirty:0};cmSave();SYT=Date.now();setSY('so')}
+// cópia do dia: no máximo de 30 em 30 min (antes ia a cada alteração e duplicava o envio; com um ano de dados são ~0,6 MB de cada vez)
+let bk=CMETA.bkd!==day()||CMETA.bku!==CU.id||Date.now()-(CMETA.bkt||0)>18e5;if(bk){const {error:e3}=await SB.from('app_backups').upsert({user_id:CU.id,day:day(),data:S});if(e3)bk=false} // falhou: tenta no próximo envio
+CMETA={...CMETA,uid:CU.id,syncedAt:up.updated_at,dirty:0,...(bk?{bkd:day(),bku:CU.id,bkt:Date.now()}:{})};cmSave();SYT=Date.now();setSY('so')}
 catch(e){setSY(navigator.onLine===false?'off':'er')}finally{CBUSY=0}}
 async function cloudPull(){if(!CU||CBUSY)return;CBUSY=1;setSY('sg');let push=0;
 try{const {data:row,error}=await SB.from('app_data').select('data,updated_at').eq('user_id',CU.id).maybeSingle();if(error)throw error;

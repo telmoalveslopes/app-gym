@@ -1,6 +1,6 @@
 # App Gym: estado do projeto
 
-> Documento de referência, atualizado a cada alteração. Última atualização: **02-12-2026, versão `appgym-v27`**.
+> Documento de referência, atualizado a cada alteração. Última atualização: **03-12-2026, versão `appgym-v28`**.
 > Para retomar o trabalho noutra conversa, ler primeiro **[CONTINUAR.md](CONTINUAR.md)**.
 
 ## 1. O que é
@@ -93,11 +93,18 @@ Nota: no plano grátis, um projeto Supabase sem uso durante 7 dias fica em pausa
 1. `npm run check` (sintaxe, scripts em falta ou repetidos no `index.html`, funções/ações com o mesmo nome em dois ficheiros, e o teste «os dados nunca se perdem»: `tests/data-safety.mjs`). Se mudares o formato dos dados, acrescenta um exemplo do formato novo nesse teste.
 2. Abrir a app no browser em tamanho de telemóvel e ver o ecrã alterado com cliques a sério; ler os erros da consola **depois** de recarregar (pôr um `console.log` de marca antes, porque as mensagens antigas ficam na lista).
 3. Se mexer em dados ou armazenamento: `npm run test:cloud` e repetir os testes de sincronização (nova conta, novo telemóvel, sem rede, conflito, dados estragados, outra conta).
-4. Subir `VERSION` em `src/sw.js`.
+4. Subir `VERSION` em `src/sw.js` (desde a `appgym-v28` é obrigatório: a app abre da cache da versão; sem subir, o iPhone não recebe a mudança. O `npm run check` falha se `src/` mudou e a VERSION não). Um script novo em `src/js/` também tem de entrar na lista `JS` do `sw.js` (o check confirma).
 5. Atualizar este documento (secção 6).
 6. Commit e push para `main` (publica sozinho).
 
 ## 6. Histórico de alterações
+- **03-12-2026** (`appgym-v28`), otimização (medida com um ano de dados simulados: 365 dias de comida, 209 treinos; os ecrãs já desenhavam em 2–4 ms, por isso o trabalho foi no armazenamento, na rede e no arranque):
+  - **Espaço no iPhone**: o Safari só dá ~5 MB ao `localStorage` (≈2,5 milhões de caracteres) para tudo. Um ano de dados ocupa ~0,6 milhões e a app guardava até 7 cópias diárias + 5 marcadas (≈7 milhões): passados uns meses **a gravação principal ia falhar** («sem espaço»). Agora as cópias locais ficam dentro de 1,2 milhões de caracteres (fica sempre pelo menos a mais recente, e a cópia acabada de fazer antes de uma junção nunca é a apagada), e se faltar espaço a app apaga cópias antigas antes de deixar de gravar. Testado a imitar o limite do Safari: com 7+3 cópias antigas gravou sem aviso; com 3 anos de dados também. As cópias na nuvem não mudam.
+  - **Menos dados enviados**: cada alteração enviava os dados todos duas vezes (`app_data` e `app_backups`). A cópia do dia na nuvem passa a subir no máximo de 30 em 30 minutos (e sempre na primeira vez de cada dia ou de cada conta). Com um ano de dados são ~0,6 MB a menos por envio.
+  - **Abre logo e funciona sem rede**: o service worker guarda todos os ficheiros da versão (46, incluindo o leitor de códigos de barras) de uma vez e serve-os da cache; antes esperava pela rede ficheiro a ficheiro (lento com rede fraca no ginásio) e sem rede só funcionava o que já tinha sido aberto. Nunca mistura ficheiros de versões diferentes. A versão nova descarrega-se em segundo plano e a app recarrega sozinha quando está pronta (como antes). Em `localhost` continua «rede primeiro» para os testes. Testado: sem servidor abriu em ~0,1 s; com VERSION nova atualizou e apagou a cache antiga.
+  - `npm run check` verifica que a lista do `sw.js` é igual aos scripts do `index.html` e que a VERSION sobe quando `src/` muda.
+  - Testes de sincronização da secção 5 repetidos (conta nova, telemóvel novo, sem rede, conflito, dados estragados, outra conta): todos ok.
+  - Reportes novos: não lidos nesta sessão (a sessão do Supabase no browser da app Claude expirou e entrar pede a palavra-passe do GitHub do Telmo).
 - **02-12-2026 (2)**: para o Telmo trabalhar no telemóvel com o PC desligado (Claude Code na app Claude, sessões na nuvem): a memória do Claude do PC passou para `docs/NOTAS-CLAUDE.md` e o `CLAUDE.md` ganhou a secção «Sessões na nuvem» (sem Supabase no browser, como verificar e como publicar). Só documentação; a app não mudou.
 - **02-12-2026** (`appgym-v27`), os 8 reportes do Telmo na tabela `app_feedback` (ids 5 a 12, lidos no SQL Editor):
   - **#5 Hábitos, semana**: os 7 círculos de cada hábito vão sempre de **segunda a domingo** (semana atual); hoje destacado, dias futuros esbatidos e sem toque. Antes eram os últimos 7 dias com «Hoje» a andar.

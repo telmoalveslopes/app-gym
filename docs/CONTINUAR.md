@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **02-12-2026**, versão publicada **`appgym-v27`**.
+> Ler isto primeiro. Ponto de situação em **03-12-2026**, versão publicada **`appgym-v28`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -8,6 +8,7 @@
 - Ficam na tabela `app_feedback` (o Telmo vê-os em Alunos → «Reportes dos testadores»). O Claude lê-os no SQL Editor (ver «Como correr SQL no Supabase»), numa só linha:
   `select json_agg(t order by created_at) from (select f.id, f.kind, f.status, f.created_at, u.email, f.msg, f.info from public.app_feedback f left join auth.users u on u.id=f.user_id) t;`
 - Depois de corrigir e publicar, marcar: `update public.app_feedback set status='done' where id in (...);` (`seen` = visto mas por fazer).
+- **03-12-2026**: pedido do Telmo «pega nos reports e otimiza a app». Feita a otimização (`appgym-v28`, ver «Feito»). **Reportes novos por ler**: a sessão do Supabase no browser da app Claude expirou e o login do GitHub pede a palavra-passe (só o Telmo a pode pôr). Próxima conversa: pedir ao Telmo que entre em supabase.com no painel do browser (ou cole os reportes), correr a consulta acima com `where f.status<>'done'` e tratá-los.
 - **02-12-2026**: tratados os reportes 5 a 12 (todos do Telmo) na `appgym-v27`; o 9 fica `seen` (ligar à app Saúde não dá numa web app).
 
 ## Claude Code no telemóvel com o PC desligado
@@ -50,6 +51,8 @@
 | APK Android de teste | `npm run apk` → `AppGym-debug.apk` (não vai para o GitHub) |
 
 ## Feito (terminado e publicado)
+**03-12-2026 (`appgym-v28`)** · Otimização: as cópias no aparelho já não enchem o armazenamento do iPhone (com meses de dados a gravação ia falhar); a cópia diária na nuvem sobe no máximo de 30 em 30 min (metade dos dados enviados); a app abre da cache (rápido com rede fraca e funciona sem rede desde a 1.ª vez). `npm run check` avisa se a VERSION não subir. Detalhe em `docs/ESTADO.md`.
+
 **02-12-2026 (`appgym-v27`)** · Reportes do Telmo: semana dos hábitos de segunda a domingo; músculos certos em todos os exercícios (adução = adutores…); metas personalizadas sem fechar o teclado, barra Guardar sempre visível, metas em gramas ou % das kcal com aviso; editor de rotinas com séries (tipo W/D/F e valores que entram no treino) e arrastar pelo ⠿; pesquisa de exercícios sem hífens; alimentos com doses («2 tortita · 12 g»), ml nos líquidos e rótulo completo ao criar; hábitos automáticos (calorias, proteína, macros, treino N×/semana, cardio da Atividade, passos). Corrigido erro grave do painel do PT (não mostrava os dados dos alunos desde 30-11). Detalhe em `docs/ESTADO.md`.
 
 **01-12-2026 (`appgym-v26`)** · Pedidos do Telmo antes dos testadores: refeições com totais e alimentos com macros, encolher/estender e «⚙️ Colunas» (estilo FatSecret); arrastar refeições suave; ← na pesquisa e resultados por secções/categorias; código de barras mais fiável (variantes, escrever o nome se não houver); ecrã de conta por passos (8 caracteres, código de 6 dígitos); pace nas Atividades. Detalhe em `docs/ESTADO.md` histórico.
@@ -130,7 +133,7 @@ Feita na base de dados simulada (`npm run test:cloud -- 5182`) e na app publicad
 - `npm run dev` → http://localhost:5173 (liga-se à base de dados REAL).
 - `npm run test:cloud` → cópia da app com base de dados FALSA em http://localhost:5181 (outra porta: `npm run test:cloud -- 5182`, pasta `.test-5182/`). Não termina sozinho. Na base falsa: o código do email certo é sempre `123456`; `MOCK.setRole('email','coach'|'admin')` faz de SQL Editor; `MOCK.fail=true` simula estar sem rede.
 - Testar os ecrãs com cliques e texto a sério, não só com chamadas de código. Ler também os erros da consola **depois** de recarregar (as mensagens antigas ficam na lista; usar um `console.log` de marca antes de recarregar).
-- Antes de publicar: `npm run check` (sintaxe, scripts em falta ou repetidos no `index.html`); se mexer em dados: `npm run test:cloud` e os testes de sincronização; subir `VERSION` em `src/sw.js` (agora `appgym-v26`); atualizar `docs/ESTADO.md` e este ficheiro.
+- Antes de publicar: `npm run check` (sintaxe, scripts em falta ou repetidos no `index.html`); se mexer em dados: `npm run test:cloud` e os testes de sincronização; subir `VERSION` em `src/sw.js` (agora `appgym-v28`; obrigatório, o check falha sem isso); atualizar `docs/ESTADO.md` e este ficheiro.
 - Ficheiros `src/js/*.js` não são módulos: a ordem no `index.html` importa e cada ficheiro só pode aparecer uma vez.
 - O PowerShell 5.1 estraga acentos ao gravar ficheiros: usar as ferramentas de edição ou o Bash, não `Set-Content`.
 - Comandos com `rm` no texto (ex.: `A.rmE(`) podem ser bloqueados pela proteção do Bash: procurar com a ferramenta Grep.

@@ -14,8 +14,20 @@ const LBK_KEEP=7,LBK_P=K+'_bak_';
 const LBK={keys(){const o=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(LBK_P))o.push(k)}return o.sort().reverse()},
 get(k){try{const j=JSON.parse(localStorage.getItem(k));return validS(j)?j:null}catch(e){return null}},
 latest(){for(const k of this.keys()){const j=this.get(k);if(j)return j}return null},
-snap(tag){if(!S)return;const k=LBK_P+day()+(tag?'_'+tag+'_'+Date.now():'');if(!tag&&localStorage.getItem(k))return;try{localStorage.setItem(k,JSON.stringify(S))}catch(e){}
-const ks=this.keys();ks.filter(k=>!k.includes('_',LBK_P.length+10)).slice(LBK_KEEP).forEach(k=>localStorage.removeItem(k));ks.filter(k=>k.includes('_',LBK_P.length+10)).slice(5).forEach(k=>localStorage.removeItem(k))}};
+snap(tag){if(!S)return;const k=LBK_P+day()+(tag?'_'+tag+'_'+Date.now():'');if(!tag&&localStorage.getItem(k))return;const j=JSON.stringify(S);
+for(let i=0;i<20;i++){try{localStorage.setItem(k,j);break}catch(e){if(!this.drop(1,k))break}}
+const ks=this.keys();ks.filter(k=>!k.includes('_',LBK_P.length+10)).slice(LBK_KEEP).forEach(k=>localStorage.removeItem(k));ks.filter(k=>k.includes('_',LBK_P.length+10)).slice(5).forEach(k=>localStorage.removeItem(k));this.trim(k)},
+// O Safari só dá ~5 MB ao localStorage (cerca de 2,5 milhões de caracteres) para TUDO. Com um ano de registos os dados têm ~0,6 milhões,
+// e 7 cópias + 5 marcadas já não cabiam: a gravação principal falhava. Por isso as cópias ficam dentro de LBK_MAX caracteres
+// (fica sempre pelo menos a mais recente) e, se mesmo assim faltar espaço, apagam-se cópias antes de falhar a gravação principal.
+// As cópias na nuvem (app_backups) não dependem disto.
+size(){return this.keys().reduce((a,k)=>a+(localStorage.getItem(k)||'').length,0)},
+trim(pk){for(let i=0;i<20&&this.keys().length>1&&this.size()>LBK_MAX;i++)if(!this.drop(1,pk))break},
+// apaga a cópia menos importante: marcadas mais antigas, depois diárias mais antigas; keep=1 nunca apaga a última diária nem as de dados estragados; pk = cópia acabada de fazer (fica)
+drop(keep,pk){const ks=this.keys().filter(k=>k!==pk),tg=ks.filter(k=>k.includes('_',LBK_P.length+10)),dl=ks.filter(k=>!k.includes('_',LBK_P.length+10)),cr=[];
+for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(K+'_corrupt_'))cr.push(k)}cr.sort();
+const d1=pk&&!pk.includes('_',LBK_P.length+10)?0:1,v=tg.length?tg[tg.length-1]:dl.length>d1?dl[dl.length-1]:keep?null:cr.length?cr[0]:dl[0];if(!v)return false;try{localStorage.removeItem(v)}catch(e){return false}return true}};
+const LBK_MAX=1.2e6;
 let RECOVERED=0;
 function readLocal(){const raw=localStorage.getItem(K);if(raw==null)return null;try{const j=JSON.parse(raw);if(validS(j))return j;throw 0}catch(e){try{localStorage.setItem(K+'_corrupt_'+Date.now(),raw)}catch(_){}RECOVERED=1;return LBK.latest()}}
 let S=readLocal();const FRESH=!S;S=S||DEF();
@@ -26,7 +38,9 @@ let BAD=null,NR=0,WMN=0,WD=null,WE=0,WM=0,WDEL=0,SD=day(),ND=day(),FS=null,HTF=0
 fix();
 let SAVEERR=0,NOQ=0;
 // grava no aparelho; NOQ=1 quando os dados vieram da nuvem (não reenviar)
-function writeLocal(){try{localStorage.setItem(K,JSON.stringify(S));SAVEERR=0;return true}catch(e){if(!SAVEERR){SAVEERR=1;try{alert(x('sverr'))}catch(_){}}return false}}
+// sem espaço: apaga cópias locais (as menos importantes primeiro) e tenta outra vez; os dados do dia valem mais do que cópias antigas
+function writeLocal(){const j=JSON.stringify(S);for(let i=0;i<30;i++){try{localStorage.setItem(K,j);SAVEERR=0;return true}catch(e){if(!LBK.drop(0))break}}
+if(!SAVEERR){SAVEERR=1;try{alert(x('sverr'))}catch(_){}}return false}
 function save(){S.W=W;S._at=Date.now();writeLocal();if(!NOQ&&typeof cloudQ=='function')cloudQ()}
 const saveWk=()=>save(),saveN=()=>save();
 // pede ao iOS/Android para não apagar o armazenamento desta app

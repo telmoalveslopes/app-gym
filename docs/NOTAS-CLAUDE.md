@@ -24,6 +24,10 @@
 - Arrastar para mudar a ordem: tirar o foco da caixa que está a ser escrita antes de reordenar (senão o valor vai para o item errado).
 - No PC: o PowerShell 5.1 estraga acentos ao gravar (usar as ferramentas de edição); heredocs no Bash com aspas e acentos graves falham às vezes (escrever o script num ficheiro).
 
+- **Espaço do localStorage no Safari (03-12-2026)**: ~5 MB para tudo (≈2,5 milhões de caracteres). Um ano de dados ≈0,6 milhões. Não acrescentar cópias locais sem contar com isto (ver `LBK.trim`/`drop` em `04-state-storage.js`).
+- **Service worker desde a `appgym-v28`**: a app abre da cache da versão. Esquecer de subir `VERSION` = o iPhone não recebe a mudança (o `npm run check` apanha). Script novo em `src/js/` → acrescentar também à lista `JS` do `sw.js`. Em localhost o SW é «rede primeiro»; para testar o modo publicado, mudar `DEV=false` na cópia `.test-5182/sw.js` (não no `src/`) e no fim tirar o registo do SW e as caches no browser. O painel do browser da app Claude não aceita SW em `127.0.0.2`.
+- **Login no Supabase pelo browser da app Claude**: a sessão expira; entrar pelo GitHub pede a palavra-passe, que o Claude não pode escrever. Pedir ao Telmo para entrar no painel (ou colar os reportes).
+
 ## Decisões do Telmo a manter
 - Pesquisa de alimentos numa **só lista** («não quero ser eu a escolher» a fonte).
 - Alimentos da comunidade com confiança automática (✓/⏳, 2 reportes escondem); não voltar à aprovação pelo admin.
