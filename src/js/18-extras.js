@@ -5,7 +5,7 @@
 function lineChart(vals,labs,unit){if(!vals.length)return'';const W2=340,H2=130,p=24,mn=Math.min(...vals),mx=Math.max(...vals),rg=mx-mn||1,n=vals.length;
 const X=i=>n<2?W2/2:p+i*(W2-2*p)/(n-1),Y=v=>H2-p-(v-mn)/rg*(H2-2*p),pts=vals.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
 return `<svg viewBox="0 0 ${W2} ${H2}" width="100%" style="display:block;margin:6px 0"><polyline points="${pts}" fill="none" stroke="var(--ac)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="var(--ac)"/>`).join('')}
-<text x="2" y="${Y(mx)+4}" fill="var(--mut)" font-size="11">${r1(mx)}</text><text x="2" y="${Y(mn)+4}" fill="var(--mut)" font-size="11">${r1(mn)}</text>
+<text x="2" y="${Y(mx)+4}" fill="var(--mut)" font-size="11">${numL(r1(mx))}</text><text x="2" y="${Y(mn)+4}" fill="var(--mut)" font-size="11">${numL(r1(mn))}</text>
 <text x="${p}" y="${H2-4}" fill="var(--mut)" font-size="11">${labs[0]||''}</text><text x="${W2-p}" y="${H2-4}" fill="var(--mut)" font-size="11" text-anchor="end">${labs[n-1]||''} ${unit||''}</text></svg>`}
 
 // --- histórico de um exercício (estilo Hevy) ---
@@ -15,7 +15,7 @@ function openEH(n){const t=exInfo(n).t,ses=S.workouts.filter(w=>w.ex.some(e=>e.n
 const last=ses.slice(-20),best=ses.reduce((a,s)=>s.v>(a?a.v:-1)?s:a,null),heavy=t=='wr'||t=='wb'?Math.max(0,...ses.flatMap(s=>s.e.sets.map(z=>z.kg||0))):0;
 const p=$('#eh');p.style.display='block';
 p.innerHTML=`<div class="w" style="padding-bottom:40px"><div style="display:flex;align-items:center;gap:6px"><h1 style="flex:1;font-size:24px">${esc(xn(n))}</h1><button class="btn red" onclick="closeEH()">✕</button></div><div class="mut">${gn(exInfo(n).g)} · ${x(t)}</div>${exInfoCard(n)}`+
-(ses.length?`<div class="kpi3" style="margin:14px 0"><div><span class="mut">${x('sess')}</span><b>${ses.length}</b></div><div><span class="mut">${t=='wr'||t=='wb'?x('e1'):x('mx')}</span><b>${best?evd(t,best.v):0} ${eunit(t)}</b></div><div><span class="mut">${heavy?x('mx')+' '+U.w():x('bst')}</span><b>${heavy?uIn('w',heavy):best?pfmt(t,best.b):'–'}</b></div></div>
+(ses.length?`<div class="kpi3" style="margin:14px 0"><div><span class="mut">${x('sess')}</span><b>${ses.length}</b></div><div><span class="mut">${t=='wr'||t=='wb'?x('e1'):x('mx')}</span><b>${best?numL(evd(t,best.v)):0} ${eunit(t)}</b></div><div><span class="mut">${heavy?x('mx')+' '+U.w():x('bst')}</span><b>${heavy?numL(uIn('w',heavy)):best?pfmt(t,best.b):'–'}</b></div></div>
 ${repMax(n)}<div class="card"><h2>${t=='wr'||t=='wb'?x('e1'):x('bst')}</h2>${lineChart(last.map(s=>evd(t,s.v)),last.map(s=>fd(s.w.date)),eunit(t))}</div>
 <div class="sh"><span>${x('eh')}</span></div>${ses.slice().reverse().map(s=>`<div class="card" style="cursor:pointer" onclick="closeEH();A.wd(${s.w.id})"><div style="display:flex"><b class="grow">${esc(s.w.name)}</b><span class="mut">${fd(s.w.date)}</span></div>${s.e.note?`<div class="mut">📝 ${esc(s.e.note)}</div>`:''}${s.e.sets.map((z,j)=>`<div class="row"><span class="mut" style="width:28px">${z.ty&&z.ty!='n'?z.ty.toUpperCase():j+1}</span><span class="grow">${sfmt(t,z)}</span>${s.b===z?'<span class="pill">★</span>':''}</div>`).join('')}</div>`).join('')}`
 :`<div class="card mut">${x('noex')}</div>`)+(S.custom.some(c=>c.n===n&&!c.hid)?`<button class="btn red full" style="margin-top:14px" data-n="${esc(n)}" onclick="exDel(this.dataset.n)">🗑 ${x('ex_del')}</button><div class="mut" style="margin-top:6px;font-size:13px">${x('ex_delh')}</div>`:'')+`</div>`}

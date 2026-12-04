@@ -1,6 +1,6 @@
 # App Gym: estado do projeto
 
-> Documento de referência, atualizado a cada alteração. Última atualização: **04-12-2026, versão `appgym-v42`**.
+> Documento de referência, atualizado a cada alteração. Última atualização: **04-12-2026, versão `appgym-v43`**.
 > Para retomar o trabalho noutra conversa, ler primeiro **[CONTINUAR.md](CONTINUAR.md)**.
 
 ## 1. O que é
@@ -102,6 +102,7 @@ Nota: no plano grátis, um projeto Supabase sem uso durante 7 dias fica em pausa
 6. Commit e push para `main` (publica sozinho).
 
 ## 6. Histórico de alterações
+- **04-12-2026 (6)** (`appgym-v43`), pedido do Telmo: «Iniciar treino livre» estava colado a «Recordes / Exercícios» (a fila não tinha margem): agora 12 px. Verificação de espaços em toda a app com um detetor automático (caixas com fundo/borda umas por cima das outras a menos de 8 px) em todos os separadores e 20 ecrãs secundários (definições, objetivos, lembretes, alimento, criar alimento, detalhe do exercício, perfil…), mais revisão das capturas: não havia mais casos. Aproveitado: detalhe do exercício mostrava «57.3 kg» e o gráfico «57.3» (agora `numL`).
 - **04-12-2026 (5)** (`appgym-v41`/`v42`), pedidos do Telmo:
   - **Cores personalizáveis**: 4 temas novos em `TH` (`02-theme.js`): Rosa choque, Ciano (escuros), Rosa claro, Menta (claros). **Cor de destaque** em Definições → Geral (`S.set.acc`, campo novo com valor por omissão `''`): vazio = uma cor por secção (como sempre); senão a mesma cor em toda a app (rosa choque, ciano, azul, roxo, verde, lima, dourado, laranja, vermelho, lilás, ou qualquer cor no arco-íris `<input type=color>`). `applyTheme` põe a cor em `--c-hoje/hab/tr/nut/pf` e `--ac`. `acc` está em `SDINST` (muda logo, não se perde ao gravar outras definições). Sincronização testada com `test:cloud`.
   - **Confirmar antes de terminar o treino**: «Terminar treino» abre uma folha (`finAsk` em `32-workout-bar.js`) com duração, séries e volume, aviso de séries por marcar, e os botões «✓ Terminar treino» / «Continuar a treinar» (tocar fora fecha). Só depois corre `A.fin()`.
