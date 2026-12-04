@@ -3,12 +3,14 @@
 // que cresce com o dedo. Soltar depois de ~45 % da largura apaga logo (com animação); soltar a meio deixa o botão «Apagar» à vista;
 // pouco movimento volta ao sítio. Depois de apagar aparece «Anular» durante 6 s (repõe exatamente o que estava, no mesmo lugar).
 // Tipos: r = rotina, w = treino do histórico, f = alimento registado hoje ("refeição|índice"), c = alimento dos «Os meus»
-//   (este só se ESCONDE com o campo hid=1, porque os registos antigos precisam dos valores dele; nada se perde).
+//   s = série do treino em curso ("exercício|série"; fica sempre pelo menos 1),
+//   (o c só se ESCONDE com o campo hid=1, porque os registos antigos precisam dos valores dele; nada se perde).
 const swW=(k,id,h,cls='')=>`<div class="swd ${cls}" data-sw="${k}" data-id="${esc(String(id))}"><div class="swbg" aria-hidden="true"><button tabindex="-1" onclick="event.stopPropagation();swDo(this.closest('.swd'))">🗑 ${x('dl')}</button></div><div class="swc">${h}</div></div>`;
 const SWA={
 r(id){const i=S.routines.findIndex(y=>y.id==id);if(i<0)return;const o=S.routines[i];S.routines.splice(i,1);if(RB&&RB.id==id)RB=null;save();return{m:x('sw_r').replace('{n}',o.name),u(){S.routines.splice(Math.min(i,S.routines.length),0,o);save()}}},
 w(id){const i=S.workouts.findIndex(y=>y.id==id);if(i<0)return;const o=S.workouts[i];S.workouts.splice(i,1);save();return{m:x('sw_w').replace('{n}',o.name),u(){S.workouts.splice(Math.min(i,S.workouts.length),0,o);save()}}},
 f(id){const p=id.lastIndexOf('|'),m=id.slice(0,p),i=+id.slice(p+1),d=ND,l=(S.nlog[d]||{})[m];if(!l||!l[i])return;const o=l[i];l.splice(i,1);saveN(d);return{m:x('sw_f').replace('{n}',xn(o.n)),u(){const a=S.nlog[d]=S.nlog[d]||{};a[m]=a[m]||[];a[m].splice(Math.min(i,a[m].length),0,o);saveN(d)}}},
+s(id){const [i,j]=id.split('|').map(Number),e=W&&W.ex[i];if(!e||e.sets.length<2||!e.sets[j])return;const o=e.sets.splice(j,1)[0];SM=null;save();return{m:x('stdl'),u(){if(W&&W.ex.includes(e)){e.sets.splice(Math.min(j,e.sets.length),0,o);save()}}}},
 c(id){const f=S.cfoods.find(y=>y.n===id);if(!f)return;f.hid=1;save();return{m:x('sw_c').replace('{n}',f.n),u(){delete f.hid;save()}}}};
 let SW=null,SWJ=0,SWU=null,SWT=null;
 function swReset(w){if(!w)return;const c=w.querySelector('.swc');c.style.transition='';c.style.transform='';w.classList.remove('swopen','swgo');w.style.removeProperty('--p')}

@@ -38,7 +38,7 @@ input[type=checkbox]{width:22px;height:22px;flex:none}
 .dots7 button.td{outline:2px solid var(--area)}
 .dots7 button.td span{color:var(--area);font-weight:700}
 .addset{width:100%;background:var(--bg);border:0;border-radius:14px;padding:12px;font-weight:600;margin-top:6px}
-.stb{width:100%;height:44px;border-radius:12px;border:0;background:var(--bg);font-weight:700;color:var(--tx)}.stb.t-w{color:#e8851a}.stb.t-d{color:#9b6bff}.stb.t-f{color:#d6453d}.stm{display:flex;gap:6px;margin:4px 0 8px}.stm button{flex:1;background:var(--bg);border:0;border-radius:10px;padding:8px 2px;font-size:13px}
+.stb{width:100%;height:44px;border-radius:12px;border:0;background:var(--bg);font-weight:700;color:var(--tx)}.stb.t-w{color:#e8851a}.stb.t-d{color:#9b6bff}.stb.t-f{color:#d6453d}.stm{display:flex;gap:6px;margin:4px 0 8px}.stm button.del{color:#d6453d;font-weight:600}.stm button{flex:1;background:var(--bg);border:0;border-radius:10px;padding:8px 2px;font-size:13px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0}.chip{flex:none;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:6px 14px;font-size:14px}.chip.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
 .seg{display:flex;gap:6px}.seg button{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:9px}.seg button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
 .bars{display:flex;align-items:flex-end;gap:2px;height:100px}.bars div{flex:1;text-align:center;font-size:10px;color:var(--mut)}.bars b{display:block;background:var(--ac);border-radius:4px 4px 0 0;min-height:2px;margin-bottom:3px}
@@ -253,7 +253,7 @@ h2 .cnt{margin-left:6px;color:var(--mut);font-weight:600}
 /* deslizar para apagar (27-swipe.js) */
 .swd{position:relative;overflow:hidden;border-radius:20px;margin:10px 0;transition:height .23s ease,margin .23s ease,opacity .23s ease}
 .swd>.swc>.card{margin:0}
-.swd.srow{border-radius:12px;margin:0}.swd.srow>.swc{background:var(--card)}
+.swd.srow{border-radius:12px;margin:0}.swd.srow>.swc{background:var(--card)}.swd.sset{margin:8px 0}.swd.sset>.swc>.set{margin:0}
 .swc{position:relative;z-index:1;touch-action:pan-y;will-change:transform}
 .swbg{position:absolute;inset:0;display:flex;justify-content:flex-end;align-items:stretch;background:color-mix(in srgb,#ff3b30 calc(35% + var(--p,0)*65%),var(--card));border-radius:inherit}
 .swbg button{border:0;background:none;color:#fff;font:inherit;font-weight:700;font-size:15px;padding:0 22px;min-width:104px;transform:scale(calc(.8 + var(--p,0)*.25));transition:transform .15s}

@@ -1,6 +1,6 @@
 # App Gym: estado do projeto
 
-> Documento de referência, atualizado a cada alteração. Última atualização: **04-12-2026, versão `appgym-v36`**.
+> Documento de referência, atualizado a cada alteração. Última atualização: **04-12-2026, versão `appgym-v37`**.
 > Para retomar o trabalho noutra conversa, ler primeiro **[CONTINUAR.md](CONTINUAR.md)**.
 
 ## 1. O que é
@@ -101,6 +101,7 @@ Nota: no plano grátis, um projeto Supabase sem uso durante 7 dias fica em pausa
 6. Commit e push para `main` (publica sozinho).
 
 ## 6. Histórico de alterações
+- **04-12-2026 (2)** (`appgym-v37`): reporte dos testadores, depois de acrescentar uma série no treino não dava para a apagar. Agora: deslizar a série para a esquerda (tipo `s` em `SWA`, `27-swipe.js`, id «exercício|série») ou tocar no número da série → «🗑 Apagar» (`A.dS` em `06-actions.js`). Aparece «Série apagada · Anular». Fica sempre pelo menos 1 série (para tirar o exercício há o ✕). CSS `.swd.sset` (margens da linha passam para o invólucro, senão o fundo vermelho aparecia entre séries). Testado no browser: menu, Anular e deslizar.
 - **04-12-2026** (`appgym-v36`): os testadores não conseguiam pôr vírgula nos treinos (ex.: «22,5» kg). Causa: os campos eram `type="number"`, e o Safari/Chrome com teclado português dá a vírgula mas o campo fica vazio (valor inválido), por isso a série não guardava. Agora todos os campos decimais são `type="text" inputmode="decimal"` (mesmo teclado numérico) e aceitam vírgula ou ponto: treino, editor de rotinas, cardio, peso, perfil, metas, alimentos, painel do PT. Corrigida também a leitura com vírgula em `A.wsv` (editar treino guardado), itens de refeição, metas do PT, `gset` e pace/velocidade. Testado no browser: «22,5» → guardado 22.5 kg.
 - **03-12-2026 (7)** (`appgym-v34`): aviso «Adicionaste… · Anular» como na FatSecret: some ao fim de 3,5 s (antes 6 s; os avisos de apagar continuam com 6 s), sobe devagar do fundo (0,42 s, sem salto na primeira vez) e pode-se arrastar para baixo para o tirar da frente (`swtDrag`/`swHide` em `27-swipe.js`). No ecrã de adicionar alimentos fica junto ao fundo.
 - **03-12-2026 (8)** (só documentação): conversas antigas da App Gym revistas e arquivadas; o que estava em falta ficou junto em `docs/CONTINUAR.md` → «⏳ Pendente». Corrigida em `docs/NOTAS-CLAUDE.md` uma nota com o `
