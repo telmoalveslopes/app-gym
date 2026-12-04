@@ -86,7 +86,7 @@
 | APK Android de teste | `npm run apk` → `AppGym-debug.apk` (não vai para o GitHub) |
 
 ## Feito (terminado e publicado)
-**04-12-2026 (`appgym-v37`)** · Apagar séries no treino: deslizar a série para a esquerda ou tocar no número → «🗑 Apagar», com «Anular». Falta o Telmo confirmar no iPhone.
+**04-12-2026 (`appgym-v37`)** · Apagar séries no treino: deslizar a série para a esquerda ou tocar no número → «🗑 Apagar», com «Anular». **Confirmado pelo Telmo no iPhone** a 04-12-2026. Decisão: no histórico (treinos concluídos) não se apagam séries.
 
 **04-12-2026 (`appgym-v36`)** · Vírgula nos números: os testadores não conseguiam escrever «22,5» nos treinos (o campo ficava vazio). Todos os campos decimais aceitam agora vírgula ou ponto. Feito numa sessão na nuvem; **confirmado pelo Telmo no iPhone** a 04-12-2026. Detalhe em `docs/ESTADO.md`.
 

@@ -40,6 +40,7 @@
 - (03-12-2026) Variáveis globais (`let`) com o mesmo nome em dois ficheiros param a app inteira (SyntaxError). O `npm run check` apanha isso desde a `appgym-v35`. Usar prefixos próprios em ficheiros novos (ex.: `HVW`, `RMS`).
 
 ## Decisões do Telmo a manter
+- (04-12-2026) Apagar séries só no treino em curso. No histórico não: «é o treino concluído».
 - Pesquisa de alimentos numa **só lista** («não quero ser eu a escolher» a fonte).
 - Alimentos da comunidade com confiança automática (✓/⏳, 2 reportes escondem); não voltar à aprovação pelo admin.
 - «Os meus» alimentos só se escondem (`hid`), para os registos antigos continuarem a contar.
