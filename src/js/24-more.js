@@ -206,7 +206,7 @@ function dayNut(d){const t=tot(d),G=goal();if(t[0]<1)return'';return `<div class
 // Idioma, tema e unidades mudam logo, porque se vê o resultado na hora.
 let SDR=null;
 const sdraft=()=>{if(!SDR)SDR=JSON.parse(JSON.stringify(S.set));return SDR};
-const SDINST=['lang','theme','uw','ud','uh','uv']; // mudam logo, fora do rascunho
+const SDINST=['lang','theme','acc','uw','ud','uh','uv']; // mudam logo, fora do rascunho
 const sdStrip=o=>{const c={...o};SDINST.forEach(k=>delete c[k]);return JSON.stringify(c)};
 const sdirty=()=>!!SDR&&sdStrip(SDR)!==sdStrip(S.set);
 const withSet=(st,f)=>{const o=S.set;S.set=st;try{return f()}finally{S.set=o}};

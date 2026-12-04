@@ -36,3 +36,15 @@ const wkTick=()=>{const t=$('#tls');if(t&&W&&W.ls)t.textContent=hms(Math.floor((
 // Ao voltar: força uma pintura nova (opacidade quase igual durante 2 frames) e atualiza o cronómetro.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;const b=document.body;
 requestAnimationFrame(()=>{b.style.opacity='.995';requestAnimationFrame(()=>{b.style.opacity='';try{updTM();wkTick();drawWB()}catch(e){}})})});
+
+// confirmar antes de terminar o treino (04-12-2026, pedido do Telmo: um toque sem querer terminava logo)
+function finAsk(){if(!W)return;try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}
+const ok=W.ex.reduce((a,e)=>a+e.sets.filter(z=>z.ok).length,0),pend=W.ex.reduce((a,e)=>a+e.sets.filter(z=>!z.ok&&setOK(e.t,z)).length,0),vl=W.ex.reduce((a,e)=>a+(e.t=='wr'||e.t=='wb'?e.sets.reduce((b,z)=>b+(z.ok&&z.ty!='w'?(+z.kg||0)*(+z.reps||0):0),0):0),0),mins=Math.max(1,Math.round((Date.now()-W.t)/6e4));
+let q=$('#fq');if(!q){q=document.createElement('div');q.id='fq';q.className='fq';q.onclick=e=>{if(e.target===q)finNo()};document.body.appendChild(q)}
+q.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><div style="font-size:22px;font-weight:800;margin:0 0 2px">🏁 ${x('fq_t')}</div><div class="mut">${esc(W.name)}</div>
+<div class="evg" style="margin:14px 0"><div><span class="mut">${x('du')}</span><b>${fdur(mins)}</b></div><div><span class="mut">${x('ss')}</span><b>${ok}</b></div><div><span class="mut">${x('vo')}</span><b>${fvol(vl)}</b></div></div>
+${pend?`<div class="mut" style="margin:-4px 0 12px">⚠️ ${x('fq_pend').replace('{n}',pend)}</div>`:''}${ok?'':`<div class="mut" style="margin:-4px 0 12px">⚠️ ${x('fq_none')}</div>`}
+<button class="btn ar full" onclick="finNo();A.fin()">✓ ${x('fin')}</button><button class="btn alt full" style="margin-top:8px" onclick="finNo()">${x('fq_no')}</button></div>`;
+q.style.display='flex';q.offsetHeight;q.classList.add('on')}
+function finNo(){const q=$('#fq');if(q){q.classList.remove('on');q.style.display='none'}}
+Object.assign(D,{fq_t:['Terminar o treino?','Finish the workout?'],fq_no:['Continuar a treinar','Keep training'],fq_pend:['Tens {n} série(s) preenchida(s) por marcar com ✓.','You have {n} filled set(s) not ticked ✓.'],fq_none:['Ainda não marcaste nenhuma série.','You have not ticked any set yet.']});

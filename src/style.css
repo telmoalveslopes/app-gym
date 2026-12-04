@@ -357,3 +357,16 @@ body.wbon main{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}body
 .prl.pop{animation:prpop .5s cubic-bezier(.2,1.4,.4,1)}
 @keyframes prpop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.prl.pop{animation:none}}
+/* cor de destaque (04-12-2026) */
+.accs{display:flex;flex-wrap:wrap;gap:8px}
+.accs button,.accs label{position:relative;width:38px;height:38px;border-radius:50%;border:2px solid var(--bd);background:var(--card);padding:3px;display:flex;cursor:pointer}
+.accs i{flex:1;border-radius:50%}
+.accs .on{border-color:var(--tx)}
+.accs input[type=color]{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0;cursor:pointer}
+.sw{grid-template-columns:repeat(4,1fr)}
+/* confirmar terminar treino (04-12-2026) */
+.fq{position:fixed;inset:0;z-index:80;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,0);transition:background .2s}
+.fq.on{background:rgba(0,0,0,.45)}
+.fq .sheet{width:100%;max-width:560px;background:var(--card);border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s ease}
+.fq.on .sheet{transform:none}
+@media (prefers-reduced-motion:reduce){.fq,.fq .sheet{transition:none}}

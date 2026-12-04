@@ -1,6 +1,6 @@
 # App Gym: estado do projeto
 
-> Documento de referência, atualizado a cada alteração. Última atualização: **04-12-2026, versão `appgym-v40`**.
+> Documento de referência, atualizado a cada alteração. Última atualização: **04-12-2026, versão `appgym-v42`**.
 > Para retomar o trabalho noutra conversa, ler primeiro **[CONTINUAR.md](CONTINUAR.md)**.
 
 ## 1. O que é
@@ -102,6 +102,10 @@ Nota: no plano grátis, um projeto Supabase sem uso durante 7 dias fica em pausa
 6. Commit e push para `main` (publica sozinho).
 
 ## 6. Histórico de alterações
+- **04-12-2026 (5)** (`appgym-v41`/`v42`), pedidos do Telmo:
+  - **Cores personalizáveis**: 4 temas novos em `TH` (`02-theme.js`): Rosa choque, Ciano (escuros), Rosa claro, Menta (claros). **Cor de destaque** em Definições → Geral (`S.set.acc`, campo novo com valor por omissão `''`): vazio = uma cor por secção (como sempre); senão a mesma cor em toda a app (rosa choque, ciano, azul, roxo, verde, lima, dourado, laranja, vermelho, lilás, ou qualquer cor no arco-íris `<input type=color>`). `applyTheme` põe a cor em `--c-hoje/hab/tr/nut/pf` e `--ac`. `acc` está em `SDINST` (muda logo, não se perde ao gravar outras definições). Sincronização testada com `test:cloud`.
+  - **Confirmar antes de terminar o treino**: «Terminar treino» abre uma folha (`finAsk` em `32-workout-bar.js`) com duração, séries e volume, aviso de séries por marcar, e os botões «✓ Terminar treino» / «Continuar a treinar» (tocar fora fecha). Só depois corre `A.fin()`.
+  - Recordes por série: confirmado que a primeira vez de um exercício não dá recorde e que igualar não conta (só bater).
 - **04-12-2026 (4)** (`appgym-v40`), pedido do Telmo (como no Hevy): **recordes em cada série**. Ficheiro novo `src/js/38-set-prs.js`. Ao marcar ✓ uma série que bate o histórico do exercício aparece por baixo «🏆 Peso / 1RM / Volume / Reps» (e Tempo/Distância nos exercícios de tempo e distância), com uma pequena animação e vibração. Tipos: **Peso** (mais pesado com reps), **1RM** (estimado, Epley, só com 2+ reps), **Volume** (peso × reps da série), **Reps** (mais reps do que alguma vez com este peso ou mais). Compara com os treinos anteriores e com as séries já marcadas antes no mesmo treino; aquecimento não conta; a primeira vez de um exercício não dá recorde. **Nada é guardado**: é calculado sempre na hora (`prLive`/`prSaved`), por isso desmarcar, alterar ou apagar a série (ou o treino) tira o recorde, como na lista de Recordes. No detalhe de um treino do histórico também aparecem (comparando só com os de antes). Ecrã Recordes: nova linha com «Volume (série)», «Mais reps» e «Volume (treino)» (`prOf` ganhou `s1`). Testado no browser (claro e escuro): marcar, desmarcar, apagar, histórico e Recordes.
 - **04-12-2026 (3)** (`appgym-v38`/`v39`), revisão geral pedida pelo Telmo (erros do tipo da vírgula e defeitos visuais). Percorridos todos os ecrãs em tamanho de iPhone, claro e escuro, com dados simulados (20 treinos, 15 dias de comida, peso, hábitos): sem erros de JavaScript. Corrigido:
   - **Números com vírgula em português em todo o lado**: helpers `numL` (mostrar: «22,5», «31 395») e `numI` (dentro de campos: «22,5», sem separador de milhares) em `05-helpers.js`; `fu`, `fvol`, `pfmt` usam-nos. Antes o Perfil mostrava «3.3», «12.8 h», «+1.5 kg» e os campos do treino «22.5», ao lado de «22,5» na Nutrição/Anterior. `uIn` continua numérico (serve para contas).

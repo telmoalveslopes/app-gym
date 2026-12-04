@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **04-12-2026**, versão publicada **`appgym-v40`**.
+> Ler isto primeiro. Ponto de situação em **04-12-2026**, versão publicada **`appgym-v42`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -86,6 +86,8 @@
 | APK Android de teste | `npm run apk` → `AppGym-debug.apk` (não vai para o GitHub) |
 
 ## Feito (terminado e publicado)
+**04-12-2026 (`appgym-v42`)** · Temas Rosa choque, Ciano, Rosa claro e Menta; «Cor de destaque» (uma cor para toda a app ou qualquer cor à escolha); confirmar antes de terminar o treino. Falta o Telmo ver no iPhone.
+
 **04-12-2026 (`appgym-v40`)** · Recordes em cada série (Peso, 1RM, Volume, Reps; Tempo/Distância no cardio), calculados na hora: apagar ou desmarcar a série tira o recorde. Recordes com Volume (série), Mais reps e Volume (treino). Falta o Telmo ver no iPhone.
 
 **04-12-2026 (`appgym-v38`/`v39`)** · Revisão geral: números com vírgula em todo o lado (Perfil, campos do treino), hábito de calorias dizia «auto com treino», título das rotinas partido, separadores do Perfil apertados, ícone do código de barras, e agora dá para apagar exercícios criados (com Anular; o histórico fica). Falta o Telmo ver no iPhone.
