@@ -27,7 +27,7 @@ function cxCard(e,i){const ks=cxKeys(e.name,e.t);if(!ks)return'';const c=e.cx||{
 return `<div class="cxb">${ks.map(k=>{const a=CXA.has(k),au=a&&cxAuto(k,e);
 if(k=='pace')return `<label class="cxf"><span>${lx(CXL[k])}</span><input type="text" inputmode="numeric" placeholder="mm:ss /${U.d()}" value="${au?au.split(' ')[0]:''}" onchange="A.cxp(${i},this.value)"><small>${au?x('cx_auto'):x('cx_ph')}</small></label>`;
 if(a)return `<div class="cxf"><span>${lx(CXL[k])}</span><b>${au||'–'}</b></div>`;
-return `<label class="cxf"><span>${lx(CXL[k])}</span><input type="number" inputmode="decimal" value="${c[k]??''}" onchange="A.cxs(${i},'${k}',this.value)"></label>`}).join('')}</div>`}
+return `<label class="cxf"><span>${lx(CXL[k])}</span><input type="text" inputmode="decimal" value="${c[k]??''}" onchange="A.cxs(${i},'${k}',this.value)"></label>`}).join('')}</div>`}
 // resumo (histórico e detalhe do treino)
 function cxSum(e,t,big){const ks=cxKeys(e.name,t||e.t);if(!ks)return'';const c=e.cx||{},p=[];
 ks.forEach(k=>{if(CXA.has(k)){const a=cxAuto(k,e);if(a)p.push(a)}else if(c[k]!=null&&c[k]!=='')p.push(k=='hr'?'♥ '+c[k]+' bpm':k=='hrx'?'♥max '+c[k]:k=='kcal'?'🔥 '+c[k]+' kcal':k=='fl'?c[k]+' '+lx(CXL.fl).toLowerCase():k=='stp'?c[k]+' '+lx(CXL.stp).toLowerCase():k=='inc'?c[k]+' %':k=='w'?c[k]+' W':lx(CXL[k]).split(' (')[0]+' '+c[k])});

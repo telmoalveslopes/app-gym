@@ -13,7 +13,7 @@ t[29]=k*.01/9;t[30]=m?1.6:1.1;t[31]=a>50?(m?14:11):(m?17:12);t[32]=w*35;t[33]=20
 [10,20,39,30,15,25,15,4,26].forEach((v,i)=>t[40+i]=v*w/1000);t[51]=k*.1/4;t[67]=30;t[69]=m?4000:3000;t[70]=a>50?(m?30:20):(m?35:25);t[71]=45;return t}
 const target=i=>TG()[i],pct=(t,i)=>target(i)?t[i]/target(i)*100:0,r1=v=>v>=100?Math.round(v):Math.round(v*10)/10;
 // openFD, drawFD, listFD, selF, pvF, addF: ver 21-food-add.js
-function mkF(){const m=FS.mk;m.x=m.x||{};const pd=m.per=='s',inp=(v,on,w=100,ph='')=>`<input type="number" inputmode="decimal" style="width:${w}px" placeholder="${ph}" value="${esc(v??'')}" oninput="${on}">`;
+function mkF(){const m=FS.mk;m.x=m.x||{};const pd=m.per=='s',inp=(v,on,w=100,ph='')=>`<input type="text" inputmode="decimal" style="width:${w}px" placeholder="${ph}" value="${esc(v??'')}" oninput="${on}">`;
 return `<div class="card">${m.why?`<div class="mut" style="margin-bottom:10px">🏷️ ${x(m.why)}</div>`:''}<h2>${x('nm')}</h2><input value="${esc(m.n)}" oninput="FS.mk.n=this.value">
 <h2 style="margin-top:12px">🥄 ${x('mk_dose')}</h2><div class="row" style="gap:6px"><input style="flex:1;min-width:0;text-align:left" value="${esc(m.un||'')}" placeholder="${x('mk_dn')}" oninput="FS.mk.un=this.value"><span class="mut">=</span>${inp(m.ug,"FS.mk.ug=this.value",80)}<span class="mut">${m.ml?'ml':'g'}</span></div>
 <label class="row" style="gap:8px"><input type="checkbox" style="width:auto" ${m.ml?'checked':''} onchange="FS.mk.ml=this.checked?1:0;drawFD()"><span class="grow">💧 ${x('mk_liq')}</span></label>

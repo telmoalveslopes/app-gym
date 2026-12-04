@@ -26,7 +26,7 @@ function logW(v){v=+uOut('w',v);if(!(v>20&&v<400))return;S.wlog[day()]=Math.roun
 function wcard(){const ks=Object.keys(S.wlog).sort(),l=ks.slice(-30),td=S.wlog[day()],lv=l.length?S.wlog[l[l.length-1]]:null,df=l.length>1?Math.round((lv-S.wlog[l[0]])*10)/10:0;
 return `<div class="card"><div style="display:flex;align-items:baseline"><h2 style="flex:1;margin:0">⚖️ ${x('wtg')}</h2>${lv?`<b>${fu('w',lv)}</b>${l.length>1?`<span class="mut" style="margin-left:6px">${df>0?'+':''}${uIn('w',df)}</span>`:''}`:''}</div>
 ${l.length>1?lineChart(l.map(k=>uIn('w',S.wlog[k])),l.map(fd),U.w()):l.length?'':`<div class="mut" style="margin:6px 0">${x('wtn')}</div>`}
-<div style="display:flex;gap:8px;margin-top:8px"><input id="wti" type="number" inputmode="decimal" step="0.1" placeholder="${x('wtl0')} (${U.w()})" value="${td?uIn('w',td):''}"><button class="btn" onclick="logW($('#wti').value)">${x('sv')}</button></div></div>`}
+<div style="display:flex;gap:8px;margin-top:8px"><input id="wti" type="text" inputmode="decimal" step="0.1" placeholder="${x('wtl0')} (${U.w()})" value="${td?uIn('w',td):''}"><button class="btn" onclick="logW($('#wti').value)">${x('sv')}</button></div></div>`}
 
 // --- nutrição: recentes, copiar de ontem, tendência de 7 dias ---
 function recentFoods(){const out=[],seen=new Set();for(let i=0;i<30&&out.length<8;i++){const lg=S.nlog[back(i)]||{};Object.keys(lg).filter(m=>m!='w'&&Array.isArray(lg[m])).forEach(m=>lg[m].slice().reverse().forEach(e=>{if(!seen.has(e.n)&&fInfo(e.n)&&out.length<8){seen.add(e.n);out.push(fInfo(e.n))}}))}return out}

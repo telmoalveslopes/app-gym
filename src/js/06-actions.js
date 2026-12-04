@@ -3,7 +3,7 @@ tab(t){tab=t;R();try{scrollTo(0,0)}catch(e){}},go(d){CD=d;CM=0;tab='perfil';R()}
 mood(n){S.mood[SD]=n;save();R()},
 sd(d){SD=d;HT.date=d;R()},
 wd(id){WD=id;WE=0;WM=0;WDEL=0;WMN=0;tab='treino';R();try{scrollTo(0,0)}catch(e){}},wmn(){WMN=!WMN;R()},nr(){NR=!NR;R()},wdc(){WD=null;WE=0;WDEL=0;R()},wm(){WM=!WM;R()},we(){WE=!WE;R()},
-wsv(ei,j,f,v){const w=S.workouts.find(y=>y.id==WD);const q=kq(w.ex[ei].t||exInfo(w.ex[ei].name).t,f);w.ex[ei].sets[j][f]=f=='time'?(+parseT(v)||0):q?(+uOut(q,v)||0):(+v||0);saveWk(w)},
+wsv(ei,j,f,v){const w=S.workouts.find(y=>y.id==WD);const q=kq(w.ex[ei].t||exInfo(w.ex[ei].name).t,f);w.ex[ei].sets[j][f]=f=='time'?(+parseT(v)||0):q?(+uOut(q,v)||0):(+String(v).replace(',','.')||0);saveWk(w)},
 wnm(v){const w=S.workouts.find(y=>y.id==WD);w.name=v;saveWk(w)},
 wdel(){if(!WDEL){WDEL=1;R();return}const w=S.workouts.find(y=>y.id==WD);S.workouts=S.workouts.filter(y=>y.id!=WD);WD=null;WDEL=0;save();R()},
 gl(i){const a=S.nlog[ND]=S.nlog[ND]||{};a.w=a.w||[];if(i<a.w.length)a.w.length=i;else while(a.w.length<=i)a.w.push({n:'Água',g:250});saveN(ND);R()},sw(n){const q=new Date(SD+'T12:00');q.setDate(q.getDate()+n);SD=day(q);HT.date=SD;R()},opn(d){SD=d;HT.date=d;tab='hoje';R()},
