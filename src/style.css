@@ -346,3 +346,7 @@ body.wbon main{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}body
 #rmd{z-index:52}.rmrow{transition:opacity .2s}.rmrow.off{opacity:.55}.rmrow .tgl{padding:0}
 .rmd{display:flex;gap:4px;justify-content:space-between}.rmd button{flex:1;min-width:0;height:32px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--mut);font-weight:700;font-size:13px;padding:0}
 .rmd button.on{background:var(--ac);border-color:var(--ac);color:var(--on)}
+/* 04-12-2026: retoques visuais (títulos de secção sem partir a linha; separadores do Perfil com espaço para o texto) */
+.sh>span:last-child:not(:first-child){flex:none}
+.lnk{white-space:nowrap}
+.seg.tabs button{flex:1 1 auto;padding:8px 6px;white-space:nowrap}

@@ -1,6 +1,6 @@
 # App Gym: estado do projeto
 
-> Documento de referência, atualizado a cada alteração. Última atualização: **04-12-2026, versão `appgym-v37`**.
+> Documento de referência, atualizado a cada alteração. Última atualização: **04-12-2026, versão `appgym-v39`**.
 > Para retomar o trabalho noutra conversa, ler primeiro **[CONTINUAR.md](CONTINUAR.md)**.
 
 ## 1. O que é
@@ -101,6 +101,11 @@ Nota: no plano grátis, um projeto Supabase sem uso durante 7 dias fica em pausa
 6. Commit e push para `main` (publica sozinho).
 
 ## 6. Histórico de alterações
+- **04-12-2026 (3)** (`appgym-v38`/`v39`), revisão geral pedida pelo Telmo (erros do tipo da vírgula e defeitos visuais). Percorridos todos os ecrãs em tamanho de iPhone, claro e escuro, com dados simulados (20 treinos, 15 dias de comida, peso, hábitos): sem erros de JavaScript. Corrigido:
+  - **Números com vírgula em português em todo o lado**: helpers `numL` (mostrar: «22,5», «31 395») e `numI` (dentro de campos: «22,5», sem separador de milhares) em `05-helpers.js`; `fu`, `fvol`, `pfmt` usam-nos. Antes o Perfil mostrava «3.3», «12.8 h», «+1.5 kg» e os campos do treino «22.5», ao lado de «22,5» na Nutrição/Anterior. `uIn` continua numérico (serve para contas).
+  - Hábito «Meta de calorias» (e os outros automáticos `ak`) dizia «auto com treino»: agora diz «automático» (`autoak`).
+  - Título «As minhas rotinas» partia-se em duas linhas (o `.sh span{flex:1}` dava metade da largura aos botões); separadores do Perfil (Evolução…Corpo) apertados; botão do código de barras era o carácter «▦» (quadrado cheio): agora ícone SVG `bcIco()` em `11-icons-ui.js`.
+  - **Apagar exercícios criados** (não havia forma): no detalhe do exercício (Exercícios → tocar) aparece «🗑 Apagar exercício» só nos criados pela pessoa. Só esconde (`custom[].hid=1`) das listas (`xlAll`, `listPK`); os treinos antigos ficam iguais; «Anular» repõe; criar outro com o mesmo nome volta a mostrá-lo. Teste de dados com exemplo v6 (48 ok) e sincronização testada com `test:cloud` (telemóvel novo recebe o `hid` e o treino).
 - **04-12-2026 (2)** (`appgym-v37`): reporte dos testadores, depois de acrescentar uma série no treino não dava para a apagar. Agora: deslizar a série para a esquerda (tipo `s` em `SWA`, `27-swipe.js`, id «exercício|série») ou tocar no número da série → «🗑 Apagar» (`A.dS` em `06-actions.js`). Aparece «Série apagada · Anular». Fica sempre pelo menos 1 série (para tirar o exercício há o ✕). CSS `.swd.sset` (margens da linha passam para o invólucro, senão o fundo vermelho aparecia entre séries). Testado no browser: menu, Anular e deslizar.
 - **04-12-2026** (`appgym-v36`): os testadores não conseguiam pôr vírgula nos treinos (ex.: «22,5» kg). Causa: os campos eram `type="number"`, e o Safari/Chrome com teclado português dá a vírgula mas o campo fica vazio (valor inválido), por isso a série não guardava. Agora todos os campos decimais são `type="text" inputmode="decimal"` (mesmo teclado numérico) e aceitam vírgula ou ponto: treino, editor de rotinas, cardio, peso, perfil, metas, alimentos, painel do PT. Corrigida também a leitura com vírgula em `A.wsv` (editar treino guardado), itens de refeição, metas do PT, `gset` e pace/velocidade. Testado no browser: «22,5» → guardado 22.5 kg.
 - **03-12-2026 (7)** (`appgym-v34`): aviso «Adicionaste… · Anular» como na FatSecret: some ao fim de 3,5 s (antes 6 s; os avisos de apagar continuam com 6 s), sobe devagar do fundo (0,42 s, sem salto na primeira vez) e pode-se arrastar para baixo para o tirar da frente (`swtDrag`/`swHide` em `27-swipe.js`). No ecrã de adicionar alimentos fica junto ao fundo.

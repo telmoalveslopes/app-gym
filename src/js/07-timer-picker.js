@@ -8,7 +8,7 @@ function openPK(cb){PK={cb,sel:[],q:'',g:'',mk:null};drawPK()}
 function closePK(){PK=null;$('#pk').style.display='none'}
 function donePK(){const c=PK.cb,l=PK.sel;closePK();c(l)}
 function togPK(n){const i=PK.sel.indexOf(n);i<0?PK.sel.push(n):PK.sel.splice(i,1);listPK()}
-function saveEx(){const m=PK.mk,n=m.n.trim();if(!n)return;if(!EXM.has(n)&&!S.custom.some(c=>c.n==n))S.custom.push({n,g:m.g,t:m.t});if(!PK.sel.includes(n))PK.sel.push(n);PK.mk=null;save();drawPK()}
+function saveEx(){const m=PK.mk,n=m.n.trim();if(!n)return;const old=S.custom.find(c=>c.n==n);if(old&&old.hid){delete old.hid}else if(!EXM.has(n)&&!old)S.custom.push({n,g:m.g,t:m.t});if(!PK.sel.includes(n))PK.sel.push(n);PK.mk=null;save();drawPK()}
 function drawPK(){const p=$('#pk'),m=PK.mk;p.style.display='block';
 p.innerHTML=`<div class="w" style="padding-bottom:0"><div style="display:flex;align-items:center;gap:6px"><h1 style="flex:1">${x('ex')}</h1>${m?'':`<button class="btn alt sm" onclick="PK.mk={n:PK.q.trim(),g:PK.g||'Peito',t:'wr'};drawPK()">${x('ce')}</button>`}<button class="btn red" onclick="closePK()">✕</button></div>`+
 (m?`<div class="card"><h2>${x('nm')}</h2><input value="${esc(m.n)}" oninput="PK.mk.n=this.value"><h2 style="margin-top:12px">${x('mg')}</h2><select onchange="PK.mk.g=this.value">${Object.keys(LIB).map(g=>`<option value="${g}" ${m.g==g?'selected':''}>${gn(g)}</option>`).join('')}</select><h2 style="margin-top:12px">${x('ty')}</h2><select onchange="PK.mk.t=this.value">${Object.keys(FT).map(t=>`<option value="${t}" ${m.t==t?'selected':''}>${x(t)}</option>`).join('')}</select><button class="btn full" onclick="saveEx()">${x('sv')}</button><button class="btn red full" onclick="PK.mk=null;drawPK()">${x('cn')}</button></div>`
@@ -16,6 +16,6 @@ p.innerHTML=`<div class="w" style="padding-bottom:0"><div style="display:flex;al
 if(!m){$('#pq').value=PK.q;listPK()}}
 // pesquisa tolerante (02-12-2026): ignora hífens, pontos e espaços («pushup», «push up» e «push-up» dão o mesmo) e aceita as palavras por qualquer ordem
 const nxs=s=>norm(String(s||'')).replace(/[^a-z0-9]+/g,' ').trim(),exMatch=(t,q)=>{if(!q)return true;const h=nxs(t);return h.replace(/ /g,'').includes(q.replace(/ /g,''))||q.split(' ').every(w=>h.includes(w))};
-function listPK(){const q=nxs(PK.q);let last='';const all=[...EX,...S.custom.map(c=>({...c,c:1}))].filter(e=>(!PK.g||e.g===PK.g)&&exMatch(e.n+' '+xn(e.n)+' '+(EN[e.n]||''),q)).sort((a,b)=>xn(a.n).localeCompare(xn(b.n),L));
+function listPK(){const q=nxs(PK.q);let last='';const all=[...EX,...S.custom.filter(c=>!c.hid).map(c=>({...c,c:1}))].filter(e=>(!PK.g||e.g===PK.g)&&exMatch(e.n+' '+xn(e.n)+' '+(EN[e.n]||''),q)).sort((a,b)=>xn(a.n).localeCompare(xn(b.n),L));
 $('#pl').innerHTML=all.map(e=>{const l=xn(e.n)[0].toUpperCase(),h=l!==last?`<h2 style="margin-top:12px">${last=l}</h2>`:'';return h+`<label class="row"><input type="checkbox" ${PK.sel.includes(e.n)?'checked':''} data-n="${esc(e.n)}" onchange="togPK(this.dataset.n)"><span class="grow">${e.c?'★ ':''}${esc(xn(e.n))}<div class="mut">${esc(exEquip(e.n))} · ${x(e.t)}</div></span><span class="mut">${gn(e.g)}</span></label>`}).join('');
 $('#pb').textContent=`${x('add')} (${PK.sel.length})`}

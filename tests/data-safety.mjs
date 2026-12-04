@@ -31,7 +31,9 @@ const v4=clone(v3);v4.routines.push({id:2,name:'Pull',ex:[['Remada com barra',2,
 v4.cfoods.push({n:'Tortitas',c:'★',u:6,un:'tortita',v:[383,8,80,1,0]},{n:'Bebida X',c:'★',u:250,ml:1,v:[40,1,8,0,0]});v4.set=Object.assign(v4.set,{mode:'custom',gpm:'p',pp:35,pc:40,pf:25,gk:2400,gp:210,gc:240,gf:67});
 // formato de 03-12-2026: favoritos (fav), dados da barra do treino (set.wkpi), treino a meio com a hora da última série (W.ls)
 const v5=clone(v4);v5.fav=['Tortitas','Arroz branco cozido'];v5.exEq={'Remada com barra':'ez'};v5.set.wkpi=['du','sl'];v5.rem=[{id:'a1',k:'wk',m:'Hora de treinar',t:'18:00',d:[1,3,5],on:1}];v5.W={name:'Push',t:1764750000000,ls:1764750600000,ex:[{name:'Supino reto com barra',t:'wr',rest:90,sets:[{reps:8,kg:60,time:0,dist:0,ok:1,ty:'n'}]}]};
-for(const [nm,s0] of [['v1 (sem versão)',v1],['v2',v2],['v3 (cx, hid)',v3],['v4 (séries nas rotinas, ak, doses, %)',v4],['v5 (fav, wkpi, W.ls, exEq, rem)',v5]]){const a=clone(s0),b=ctx.fixData(clone(s0));
+// formato de 04-12-2026: exercício criado escondido (custom[].hid) e treino com esse exercício
+const v6=clone(v5);v6.custom.push({n:'Exercício apagado',g:'Costas',t:'wr',hid:1});v6.workouts.push({id:7,date:'2026-12-03',name:'Costas',dur:40,ex:[{name:'Exercício apagado',t:'wr',sets:[{reps:10,kg:22.5,time:0,dist:0,ok:1,ty:'n'}]}]});
+for(const [nm,s0] of [['v1 (sem versão)',v1],['v2',v2],['v3 (cx, hid)',v3],['v4 (séries nas rotinas, ak, doses, %)',v4],['v5 (fav, wkpi, W.ls, exEq, rem)',v5],['v6 (custom hid)',v6]]){const a=clone(s0),b=ctx.fixData(clone(s0));
  const lost=kept(a,b);ok(!lost.length,nm+': '+lost.slice(0,5).join('; '));ok((b.v||1)>=(a.v||1)&&b.v===ctx.SV,nm+': versão '+b.v);
  const c=ctx.fixData(clone(b));ok(JSON.stringify(c)===JSON.stringify(b),nm+': fixData duas vezes muda os dados');}
 // junção de dois aparelhos

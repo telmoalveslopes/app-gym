@@ -18,11 +18,15 @@ const UF=()=>({w:S.set.uw=='lb'?2.20462262:1,d:S.set.ud=='mi'?0.621371192:1,m:S.
 const U={w:()=>S.set.uw=='lb'?'lb':'kg',d:()=>S.set.ud=='mi'?'mi':'km',m:()=>S.set.ud=='mi'?'ft':'m',h:()=>S.set.uh=='in'?'in':'cm',v:()=>S.set.uv=='oz'?'fl oz':'ml'};
 const uIn=(q,v)=>v===''||v==null?'':Math.round(+v*UF()[q]*10)/10; // métrico -> unidade escolhida
 const uOut=(q,v)=>{v=String(v??'').trim().replace(',','.');return v===''||isNaN(+v)?'':Math.round(+v/UF()[q]*1e4)/1e4}; // unidade escolhida -> métrico
-const fu=(q,v)=>uIn(q,+v||0)+' '+U[q](),fvol=v=>Math.round(uIn('w',v||0))+' '+U.w();
+// numL: número para MOSTRAR no formato da língua (pt: 22,5 e 31 395; en: 22.5 e 31,395). Nunca usar em value= de campos. (04-12-2026)
+const numL=v=>typeof v=='number'&&isFinite(v)?v.toLocaleString(LC(),{maximumFractionDigits:2}):v;
+// numI: número para pôr DENTRO de um campo (value/placeholder): só troca o ponto pela vírgula em português, sem separador de milhares (a leitura aceita os dois)
+const numI=v=>v===''||v==null?'':L=='en'?String(v):String(v).replace('.',',');
+const fu=(q,v)=>numL(uIn(q,+v||0))+' '+U[q](),fvol=v=>numL(Math.round(uIn('w',v||0)))+' '+U.w();
 const kq=(t,k)=>k=='kg'?'w':k=='dist'?(t=='dd'?'d':'m'):null;
 // uma série só pode ser dada como feita com todos os campos preenchidos (peso pode ser 0; reps, tempo e distância maiores que 0)
 const fOK=(k,v)=>v!==''&&v!=null&&!isNaN(+v)&&(k=='kg'?+v>=0:+v>0),setOK=(t,s)=>FT[t].every(k=>fOK(k,s[k]));
-const pfmt=(ty,s)=>(s.ty&&s.ty!='n'?s.ty.toUpperCase()+' ':'')+FT[ty].map(k=>k=='reps'?s.reps||0:k=='time'?mmss(s.time||0):k=='dist'?uIn(kq(ty,k),s.dist||0)+U[kq(ty,k)]():(ty=='wb'?'+':ty=='ab'?'−':'')+uIn('w',s.kg||0)+U.w()).join('×');
+const pfmt=(ty,s)=>(s.ty&&s.ty!='n'?s.ty.toUpperCase()+' ':'')+FT[ty].map(k=>k=='reps'?s.reps||0:k=='time'?mmss(s.time||0):k=='dist'?numL(uIn(kq(ty,k),s.dist||0))+U[kq(ty,k)]():(ty=='wb'?'+':ty=='ab'?'−':'')+numL(uIn('w',s.kg||0))+U.w()).join('×');
 const lab=(ty,k)=>k=='reps'?'Reps':k=='time'?x('tm'):k=='dist'?U[kq(ty,k)]():(ty=='wb'?'+':ty=='ab'?'−':'')+U.w();
 const prev=n=>{for(let i=S.workouts.length-1;i>=0;i--){const e=S.workouts[i].ex.find(y=>y.name===n);if(e)return e.sets}return[]};
 const vol=w=>w.ex.reduce((a,e)=>{const t=e.t||exInfo(e.name).t;return a+(t=='wr'||t=='wb'?e.sets.reduce((b,s)=>b+(s.ty=='w'?0:(+s.kg||0)*(+s.reps||0)),0)*(e.uni?2:1):0)},0);

@@ -31,7 +31,7 @@ p.innerHTML=`<div class="w" style="padding-bottom:40px"><div style="display:flex
 <div class="mut" style="margin:10px 2px 4px">${x('eq')}</div><div class="chips">${[['',null],...EQK].filter(([k])=>!k||cnt(k)).map(([k])=>`<button class="chip ${XL.e===k?'on':''}" data-e="${k}" onclick="XL.e=this.dataset.e;drawXL()">${k?esc(eqLab(k)):x('al')}</button>`).join('')}</div>
 <div class="mut" style="margin:10px 2px 0;font-size:13px">${x('xl_h')}</div><div id="xll"></div></div>`;
 const q=$('#xlq');q.value=XL.q;listXL()}
-const xlAll=()=>[...EX,...S.custom.map(c=>({...c,c:1}))];
+const xlAll=()=>[...EX,...S.custom.filter(c=>!c.hid).map(c=>({...c,c:1}))];
 function listXL(){const e=$('#xll');if(!e||!XL)return;const q=nxs(XL.q);
 const l=xlAll().filter(z=>(!XL.g||z.g===XL.g)&&(!XL.e||eqKey(z.n)==XL.e)&&exMatch(z.n+' '+xn(z.n)+' '+(EN[z.n]||''),q)).sort((a,b)=>xn(a.n).localeCompare(xn(b.n),L));
 e.innerHTML=`<div class="mut" style="margin:6px 2px">${l.length} ${x('exs')}</div>`+(l.length?`<div class="card" style="padding-top:2px;padding-bottom:2px">${l.map(z=>`<div class="row" style="cursor:pointer" data-n="${esc(z.n)}" onclick="openEH(this.dataset.n)"><div class="grow">${z.c?'★ ':''}${esc(xn(z.n))}<div class="mut">${esc(gn(z.g))} · ${esc(eqLab(eqKey(z.n)))}${S.exEq&&S.exEq[z.n]?' ✎':''} · ${x(z.t)}</div></div><span class="mut">›</span></div>`).join('')}</div>`:`<div class="card empty">${x('xl_none')}</div>`)}

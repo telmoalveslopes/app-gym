@@ -19,7 +19,7 @@ return `<div class="card">${m.why?`<div class="mut" style="margin-bottom:10px">�
 <label class="row" style="gap:8px"><input type="checkbox" style="width:auto" ${m.ml?'checked':''} onchange="FS.mk.ml=this.checked?1:0;drawFD()"><span class="grow">💧 ${x('mk_liq')}</span></label>
 <div class="seg" style="margin:10px 0 4px"><button class="${pd?'':'on'}" onclick="FS.mk.per='100';drawFD()">${x('mk_p100')} ${m.ml?'ml':'g'}</button><button class="${pd?'on':''}" onclick="if(!(+String(FS.mk.ug||'').replace(',','.')>0))return alert(x('mk_ugq'));FS.mk.per='s';drawFD()">${x('mk_pdose')}</button></div>
 ${mkLabel(m,inp)}
-<h2 style="margin-top:12px">▦ ${x('bc_mk')}</h2><input inputmode="numeric" value="${esc(m.bc||'')}" placeholder="${x('bc')}" oninput="FS.mk.bc=this.value.replace(/[^0-9]/g,'')"><div class="mut" style="font-size:13px;margin-top:4px">${x('bc_mkh')}</div><button class="btn full" onclick="saveF()">${x('sv')}</button><button class="btn red full" onclick="FS.mk=null;drawFD()">${x('cn')}</button></div>`}
+<h2 style="margin-top:12px">${bcIco(18)} ${x('bc_mk')}</h2><input inputmode="numeric" value="${esc(m.bc||'')}" placeholder="${x('bc')}" oninput="FS.mk.bc=this.value.replace(/[^0-9]/g,'')"><div class="mut" style="font-size:13px;margin-top:4px">${x('bc_mkh')}</div><button class="btn full" onclick="saveF()">${x('sv')}</button><button class="btn red full" onclick="FS.mk=null;drawFD()">${x('cn')}</button></div>`}
 // campos do rótulo que se podem escrever ao criar um alimento (todos opcionais); «sal» passa a sódio (1 g de sal = 400 mg de sódio)
 const MKX=['sug','sat','mono','poly','trans','chol','salt','na','kp','ca','fe','vc','d'];
 // formulário como um rótulo (03-12-2026, reporte #13): nomes completos, tudo numa lista pela ordem do rótulo europeu,

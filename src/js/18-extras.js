@@ -18,8 +18,11 @@ p.innerHTML=`<div class="w" style="padding-bottom:40px"><div style="display:flex
 (ses.length?`<div class="kpi3" style="margin:14px 0"><div><span class="mut">${x('sess')}</span><b>${ses.length}</b></div><div><span class="mut">${t=='wr'||t=='wb'?x('e1'):x('mx')}</span><b>${best?evd(t,best.v):0} ${eunit(t)}</b></div><div><span class="mut">${heavy?x('mx')+' '+U.w():x('bst')}</span><b>${heavy?uIn('w',heavy):best?pfmt(t,best.b):'–'}</b></div></div>
 ${repMax(n)}<div class="card"><h2>${t=='wr'||t=='wb'?x('e1'):x('bst')}</h2>${lineChart(last.map(s=>evd(t,s.v)),last.map(s=>fd(s.w.date)),eunit(t))}</div>
 <div class="sh"><span>${x('eh')}</span></div>${ses.slice().reverse().map(s=>`<div class="card" style="cursor:pointer" onclick="closeEH();A.wd(${s.w.id})"><div style="display:flex"><b class="grow">${esc(s.w.name)}</b><span class="mut">${fd(s.w.date)}</span></div>${s.e.note?`<div class="mut">📝 ${esc(s.e.note)}</div>`:''}${s.e.sets.map((z,j)=>`<div class="row"><span class="mut" style="width:28px">${z.ty&&z.ty!='n'?z.ty.toUpperCase():j+1}</span><span class="grow">${sfmt(t,z)}</span>${s.b===z?'<span class="pill">★</span>':''}</div>`).join('')}</div>`).join('')}`
-:`<div class="card mut">${x('noex')}</div>`)+`</div>`}
+:`<div class="card mut">${x('noex')}</div>`)+(S.custom.some(c=>c.n===n&&!c.hid)?`<button class="btn red full" style="margin-top:14px" data-n="${esc(n)}" onclick="exDel(this.dataset.n)">🗑 ${x('ex_del')}</button><div class="mut" style="margin-top:6px;font-size:13px">${x('ex_delh')}</div>`:'')+`</div>`}
 function closeEH(){$('#eh').style.display='none'}
+// apagar um exercício criado por quem usa a app (04-12-2026): só o ESCONDE (hid=1) das listas, para os treinos antigos com ele ficarem iguais; «Anular» repõe
+function exDel(n){const c=S.custom.find(z=>z.n===n);if(!c)return;c.hid=1;save();closeEH();if(typeof XL!='undefined'&&XL)listXL();R();if(typeof swToast=='function')swToast({m:x('ex_deld').replace('{n}',n),u(){delete c.hid;save();if(typeof XL!='undefined'&&XL)listXL()}})}
+Object.assign(D,{ex_del:['Apagar exercício','Delete exercise'],ex_delh:['Deixa de aparecer nas listas. Os treinos antigos com ele não mudam.','It stops showing in the lists. Past workouts with it stay the same.'],ex_deld:['«{n}» apagado','“{n}” deleted']});
 
 // --- peso corporal (estilo FatSecret) ---
 function logW(v){v=+uOut('w',v);if(!(v>20&&v<400))return;S.wlog[day()]=Math.round(v*10)/10;S.set.w=S.wlog[day()];save();R()}
