@@ -86,7 +86,7 @@
 | APK Android de teste | `npm run apk` → `AppGym-debug.apk` (não vai para o GitHub) |
 
 ## Feito (terminado e publicado)
-**04-12-2026 (`appgym-v36`)** · Vírgula nos números: os testadores não conseguiam escrever «22,5» nos treinos (o campo ficava vazio). Todos os campos decimais aceitam agora vírgula ou ponto. Feito numa sessão na nuvem. Detalhe em `docs/ESTADO.md`.
+**04-12-2026 (`appgym-v36`)** · Vírgula nos números: os testadores não conseguiam escrever «22,5» nos treinos (o campo ficava vazio). Todos os campos decimais aceitam agora vírgula ou ponto. Feito numa sessão na nuvem; **confirmado pelo Telmo no iPhone** a 04-12-2026. Detalhe em `docs/ESTADO.md`.
 
 **03-12-2026 (`appgym-v29`)** · Reportes 13–27: durações em horas, app abre no treino a meio, minimizar o treino com barra «Treino em curso», barra do topo do treino com dados à escolha, ✓ usa os valores anteriores, unilateral fácil de mudar, nomes em inglês em falta, favoritos e recentes por refeição, «Criar alimento» como rótulo, partilhar/importar rotinas por código, calendário do Perfil mais claro, redesenho ao voltar à app. Detalhe em `docs/ESTADO.md`.
 

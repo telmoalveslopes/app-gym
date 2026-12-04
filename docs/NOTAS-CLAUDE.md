@@ -19,6 +19,7 @@
 - `npm run test:cloud` serve uma **cópia** da app com base de dados falsa (porta 5181; `npm run test:cloud -- 5182` para outra) e não termina sozinho. **A cópia é feita quando arranca: depois de mudar o código, reiniciar o servidor**, senão testa-se o código antigo.
 
 ## Armadilhas já encontradas
+- **(04-12-2026) Vírgula nos números**: não usar `type="number"` em campos com decimais. No iPhone com teclado português aparece a «,», mas o Safari dá o campo como vazio («22,5» não é válido) e o valor perde-se. Usar `type="text" inputmode="decimal"` e ler com `.replace(',','.')` (ou `uOut`). Corrigido na `appgym-v36`, confirmado pelo Telmo no iPhone.
 - **Barras invertidas perdidas em expressões regulares**: a 02-12-2026 o painel do PT não mostrava nada dos alunos porque a data era validada com `/^d{4}-dd-dd$/` em vez de `/^\d{4}-\d\d-\d\d$/`. Dentro de template strings (`` `...` ``) o `\d` também se perde. Confirmar sempre o ficheiro depois de escrever uma regex.
 - Funções ou ações `A.xxx` com o mesmo nome em dois ficheiros: a segunda apaga a primeira sem aviso (o `npm run check` apanha).
 - Os ficheiros `src/js/*.js` não são módulos: a ordem no `index.html` importa e cada um só aparece uma vez.
