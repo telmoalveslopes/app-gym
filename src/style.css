@@ -350,3 +350,10 @@ body.wbon main{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}body
 .sh>span:last-child:not(:first-child){flex:none}
 .lnk{white-space:nowrap}
 .seg.tabs button{flex:1 1 auto;padding:8px 6px;white-space:nowrap}
+/* recordes em cada série (04-12-2026) */
+.prl{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:-2px 0 6px 50px;font-size:12px;font-weight:700;color:color-mix(in srgb,#e0a100 70%,var(--tx))}
+.prl span{background:color-mix(in srgb,#f5b301 20%,var(--card));border-radius:8px;padding:2px 7px}
+.set .prl{margin:4px 0 0;display:inline-flex;vertical-align:middle;margin-left:6px}
+.prl.pop{animation:prpop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes prpop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.prl.pop{animation:none}}
