@@ -393,3 +393,4 @@ body.kb nav,body.kb #wb{visibility:hidden} /* o descanso (#rt) nunca se esconde 
 @keyframes cft{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(340px) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){.fbig,.cft i{animation:none}}
 .lqi{display:flex;gap:8px;font-size:14px;padding:3px 0}.lqk{display:inline-block;width:9px;height:9px;border-radius:3px;background:#3aa0ff;margin-right:4px;vertical-align:0}.lqk.b{background:#9fd3ff}
+.lqa{margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)}

@@ -6,7 +6,7 @@ const fd=d=>d.slice(8)+'/'+d.slice(5,7);
 // wH: só a água registada; wml: líquidos todos (água + bebidas das refeições, 05-12-2026 #36)
 // BETA: funções em teste (#36: cardio e líquidos). Só ligam ao abrir a app com ?beta=1 no endereço (pedido do Telmo: ver antes de publicar)
 const BETA=(()=>{try{return /[?&]beta=1/.test(location.search)}catch(e){return false}})();
-const wH=d=>((S.nlog[d]||{}).w||[]).reduce((a,e)=>a+(+e.g||0),0),wml=d=>wH(d)+(BETA&&typeof liqML=='function'?liqML(d):0),wgoal=()=>Math.round(TG()[32]/250)*250||2000,wok=d=>wml(d)>=wgoal();
+const wH=d=>((S.nlog[d]||{}).w||[]).reduce((a,e)=>a+(+e.g||0),0)+(BETA&&typeof liqW=='function'?liqW(d):0),wml=d=>wH(d)+(BETA&&typeof liqML=='function'?liqML(d):0),wgoal=()=>Math.round(TG()[32]/250)*250||2000,wok=d=>wml(d)>=wgoal();
 const hdone=(h,d)=>h.ak?!!(h.done[d]||(typeof akDone=='function'&&akDone(h.ak,d))):h.auto?!!(h.done[d]||S.workouts.some(w=>w.date===d)):h.aw?!!(h.done[d]||wok(d)):!!h.done[d];
 const streak=h=>{let n=0,i=hdone(h,back(0))?0:1;while(i<400&&hdone(h,back(i))){n++;i++}return n};
 const wk=(h,d)=>wdays(d).filter(y=>y<=d&&hdone(h,y)).length;

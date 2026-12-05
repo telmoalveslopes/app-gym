@@ -16,7 +16,7 @@ const FCI={'Cereais e pão':'🍞','Carnes e ovos':'🥩','Peixe e marisco':'�
 // pontuação: começa pela pesquisa > uma palavra começa pela 1.ª palavra > contém; ★ (os meus) sobe; fast food desce se não se pediu uma cadeia
 function fScore(f,k,Q){let s=k.startsWith(Q.s)?0:k.split(' ').some(w=>w.startsWith(Q.t[0]))?1:2;if(f.c=='★')s-=.5;if(f.c=='Fast food'&&!Q.chain)s+=3;return s}
 function fLocal(Q){const my=S.cfoods.filter(f=>!f.hid).map(f=>[{...f,c:'★'},fKey(f)]),out=[],seen=new Set();
-for(const [f,k] of [...my,...fIdx()]){if(FS.c&&f.c!==FS.c)continue;if(Q.t.length&&!Q.t.every(w=>k.includes(w)))continue;const nk=sk(f.n);if(seen.has(nk))continue;seen.add(nk);out.push([f,fScore(f,k,Q)])}
+for(const [f,k] of [...my,...fIdx()]){if(FS.c&&(FS.c==LIQC?!isLiq(f):f.c!==FS.c))continue;if(Q.t.length&&!Q.t.every(w=>k.includes(w)))continue;const nk=sk(f.n);if(seen.has(nk))continue;seen.add(nk);out.push([f,fScore(f,k,Q)])}
 return out.sort((a,b)=>a[1]-b[1]||(Q.chain?0:a[0].n.length-b[0].n.length)||xn(a[0].n).localeCompare(xn(b[0].n),L)).map(z=>z[0])}
 const fSub=f=>f.c=='★'?(f.src?esc(f.src):x('myf')):f.c=='Fast food'?esc((f.n.match(/\(([^()]+)\)$/)||['',''])[1]):esc(cat(f.c));
 function fsRow(f){const nm=f.c=='Fast food'?xn(f.n).replace(/\s*\([^()]+\)$/,''):xn(f.n),g=f.u||100;
