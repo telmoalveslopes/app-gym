@@ -92,6 +92,8 @@
 
 **05-12-2026 (`appgym-v47`)** · O regresso ao exercício agora desliza suavemente e o cartão acende (como no Hevy). Falta o Telmo ver no iPhone.
 
+**05-12-2026 (`appgym-v48`)** · Reportes #35 (já resolvido na v36, confirmado) e #36 (versão de teste): resumo ao terminar o treino com recordes e cardio, «Cardio rápido» na aba Treino, bebidas das refeições a contar como líquidos. Dizer ao Telmo para marcar #35 e #36 como ✓ Resolvido. Ideias para depois se ele gostar: GPS/mapa na corrida, metas de cardio, mais bebidas reconhecidas.
+
 **05-12-2026 (`appgym-v44`)** · Menu de baixo a meio do ecrã no iPhone: esconde-se com o teclado aberto e volta ao sítio quando o teclado fecha ou ao voltar à app. **Falta o Telmo confirmar no iPhone** (não dá para reproduzir no computador).
 
 **04-12-2026 (`appgym-v43`)** · Espaço entre «Iniciar treino livre» e «Recordes/Exercícios»; verificação de espaços na app toda (sem mais casos); vírgula no detalhe do exercício.
