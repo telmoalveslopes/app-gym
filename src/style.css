@@ -372,3 +372,8 @@ body.wbon main{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}body
 @media (prefers-reduced-motion:reduce){.fq,.fq .sheet{transition:none}}
 /* teclado aberto no iPhone: esconder as barras de baixo (05-12-2026) */
 body.kb nav,body.kb #wb{visibility:hidden} /* o descanso (#rt) nunca se esconde (05-12-2026) */
+
+/* voltar ao treino: brilho no exercício onde se estava (05-12-2026) */
+.exfl{animation:exfl 1.2s ease-out}
+@keyframes exfl{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--area) 55%,transparent)}35%{box-shadow:0 0 0 4px color-mix(in srgb,var(--area) 45%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+@media (prefers-reduced-motion:reduce){.exfl{animation:none}}

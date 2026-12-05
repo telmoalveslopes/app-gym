@@ -54,4 +54,12 @@ Object.assign(D,{fq_t:['Terminar o treino?','Finish the workout?'],fq_no:['Conti
 let WSY=null;window.addEventListener('scroll',()=>{if(tab=='treino'&&W&&!WMIN)WSY=window.scrollY},{passive:true});
 function wkCur(){if(!W||!W.ex.length)return 0;const left=e=>e.sets.some(z=>!z.ok);let s=W.lxn!=null?W.ex.findIndex(e=>e.name===W.lxn):-1;
 if(s<0)return Math.max(0,W.ex.findIndex(left));if(left(W.ex[s]))return s;for(let k=s+1;k<W.ex.length;k++)if(left(W.ex[k]))return k;return s}
-function wkGo(fresh){if(!W||WMIN||tab!='treino')return;const y=fresh?null:WSY;const go=()=>{try{if(y!=null&&y>0){window.scrollTo(0,y);return}const i=wkCur(),c=document.getElementById('ex'+i);if(i>0&&c){const h=($('.wtop')||{}).offsetHeight||0;window.scrollTo(0,Math.max(0,c.getBoundingClientRect().top+window.scrollY-h-8))}else window.scrollTo(0,0)}catch(e){}};go();requestAnimationFrame(go)}
+// deslize suave até lá (como no Hevy) e um brilho rápido no cartão do exercício; um toque no ecrã interrompe
+let WKA=0;function wkScroll(to,ms){const fr=window.scrollY,d=to-fr,t0=performance.now(),id=++WKA;if(Math.abs(d)<4||matchMedia('(prefers-reduced-motion: reduce)').matches){window.scrollTo(0,to);return}
+const stop=()=>{WKA++;off()},off=()=>{removeEventListener('touchstart',stop);removeEventListener('wheel',stop)};addEventListener('touchstart',stop,{passive:true});addEventListener('wheel',stop,{passive:true});
+const f=n=>{if(id!==WKA)return;const k=Math.min(1,(n-t0)/ms),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;window.scrollTo(0,fr+d*e);if(k<1)requestAnimationFrame(f);else off()};requestAnimationFrame(f)}
+function wkGo(fresh){if(!W||WMIN||tab!='treino')return;const y=fresh?null:WSY;setTimeout(()=>{try{const h=($('.wtop')||{}).offsetHeight||0;let to=0,c=null;
+if(y!=null&&y>0){to=y;for(let i=0;i<W.ex.length;i++){const el=document.getElementById('ex'+i);if(el&&el.getBoundingClientRect().top+window.scrollY-y+el.offsetHeight>h+40){c=el;break}}}
+else{const i=wkCur();c=document.getElementById('ex'+i);if(i>0&&c)to=Math.max(0,c.getBoundingClientRect().top+window.scrollY-h-8);else if(!W.ex.some(e=>e.sets.some(z=>z.ok)))c=null}
+to=Math.min(to,Math.max(0,document.documentElement.scrollHeight-innerHeight));const ms=Math.min(750,Math.max(380,Math.abs(to-window.scrollY)*.35));wkScroll(to,ms);
+if(c){c.classList.remove('exfl');void c.offsetWidth;setTimeout(()=>{c.classList.add('exfl');setTimeout(()=>c.classList.remove('exfl'),1300)},Math.max(0,ms-150))}}catch(e){}},fresh?60:30)}
