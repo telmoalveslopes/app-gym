@@ -1,6 +1,6 @@
 # App Gym: estado do projeto
 
-> Documento de referência, atualizado a cada alteração. Última atualização: **05-12-2026, versão `appgym-v56`**.
+> Documento de referência, atualizado a cada alteração. Última atualização: **05-12-2026, versão `appgym-v57`**.
 > Para retomar o trabalho noutra conversa, ler primeiro **[CONTINUAR.md](CONTINUAR.md)**.
 
 ## 1. O que é
@@ -129,6 +129,7 @@ Nota: no plano grátis, um projeto Supabase sem uso durante 7 dias fica em pausa
   - Pesquisa de comida: líquidos mostravam «250 g» e «kcal/100g»; agora «250 ml» e «kcal/100ml».
   - Histórico: «1 séries» → «1 série».
   - Inglês: nomes dos exercícios de cardio no resumo, cardio rápido e nome do treino passam por `xn`.
+- **05-12-2026 (14)** (`appgym-v57`), decisão do Telmo: o Perfil (Evolução → Treino) conta só os recordes de PESO. O rótulo passou de «Recordes» para «Recordes de peso» / «Weight records» (`ev_pr` em `23-body.js`), para não confundir com os recordes de 1RM/volume/reps que aparecem no fim do treino.
 - **05-12-2026** (`appgym-v44`), reporte do Telmo: no iPhone o menu de baixo ficou a meio do ecrã até fechar e abrir a app (problema conhecido do Safari em apps do ecrã principal: depois de o teclado abrir/fechar ou ao voltar de outra app, as barras `position:fixed` ficam fora do sítio). Ficheiro novo `src/js/39-viewport.js`: com o teclado aberto o menu, a barra «Treino em curso» e a do descanso escondem-se (`body.kb`, detetado com `visualViewport`, ignorando o zoom); quando o teclado fecha, ao sair de um campo, ao voltar à app (`visibilitychange`/`pageshow`) ou ao rodar, repõe o deslocamento e obriga as barras a recalcular a posição. Não dá para reproduzir o erro no Chromium: testado que não há erros e que o menu se esconde/volta; falta confirmar no iPhone.
 - **04-12-2026 (6)** (`appgym-v43`), pedido do Telmo: «Iniciar treino livre» estava colado a «Recordes / Exercícios» (a fila não tinha margem): agora 12 px. Verificação de espaços em toda a app com um detetor automático (caixas com fundo/borda umas por cima das outras a menos de 8 px) em todos os separadores e 20 ecrãs secundários (definições, objetivos, lembretes, alimento, criar alimento, detalhe do exercício, perfil…), mais revisão das capturas: não havia mais casos. Aproveitado: detalhe do exercício mostrava «57.3 kg» e o gráfico «57.3» (agora `numL`).
 - **04-12-2026 (5)** (`appgym-v41`/`v42`), pedidos do Telmo:

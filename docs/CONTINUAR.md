@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **05-12-2026**, versão publicada **`appgym-v56`**.
+> Ler isto primeiro. Ponto de situação em **05-12-2026**, versão publicada **`appgym-v57`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -200,4 +200,6 @@ O antigo está no git; o que ainda falta está em «⏳ Pendente» (no topo) e e
 
 **05-12-2026 (`appgym-v55`)** · «✏️ Corrigir» alimento criado (nome e macros), muda em todo o lado.
 
-**05-12-2026 (`appgym-v56`)** · Revisão geral: 7 correções (hábitos %, «Desde», recordes de cardio, distância em treinos de cardio, ml na pesquisa, «1 série», inglês). Por decidir com o Telmo: o Perfil (Evolução) só conta recordes de PESO, enquanto o treino mostra também 1RM/volume/reps.
+**05-12-2026 (`appgym-v56`)** · Revisão geral: 7 correções (hábitos %, «Desde», recordes de cardio, distância em treinos de cardio, ml na pesquisa, «1 série», inglês). O Telmo decidiu que o Perfil (Evolução) conta só recordes de PESO (ver v57).
+
+**05-12-2026 (`appgym-v57`)** · Perfil → Evolução: rótulo «Recordes de peso» (decisão do Telmo: contar só recordes de peso).
