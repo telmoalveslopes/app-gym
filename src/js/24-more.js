@@ -4,7 +4,7 @@
 const NLV=()=>S.set.nview!='eaten';
 
 // --- água: escolher a quantidade bebida ---
-function waterCard(d){const l=((S.nlog[d]||{}).w||[]),ml=wml(d),wg=wgoal(),p=Math.min(100,wg?ml/wg*100:0),dr=liqDrinks(d),dml=dr.reduce((a,b)=>a+b.ml,0),dkc=Math.round(dr.reduce((a,b)=>a+b.kc,0)),pw=Math.min(p,wg?wH(d)/wg*100:0),q=S.set.uv=='oz'?[5,8,12,16,24]:[150,250,330,500,750];
+function waterCard(d){const l=((S.nlog[d]||{}).w||[]),ml=wml(d),wg=wgoal(),p=Math.min(100,wg?ml/wg*100:0),dr=BETA?liqDrinks(d):[],dml=dr.reduce((a,b)=>a+b.ml,0),dkc=Math.round(dr.reduce((a,b)=>a+b.kc,0)),pw=Math.min(p,wg?wH(d)/wg*100:0),q=S.set.uv=='oz'?[5,8,12,16,24]:[150,250,330,500,750];
 return `<div class="card"><div class="meal"><b class="grow">💧 ${dr.length?x('liq'):x('wtr')}</b><span class="mut"><b style="color:var(--tx)">${uIn('v',ml)}</b> / ${fu('v',wg)}</span></div>
 <div class="wbar"><i style="width:${p}%;${dr.length?`background:linear-gradient(90deg,var(--wtr,#3aa0ff) ${p?pw/p*100:0}%,#9fd3ff ${p?pw/p*100:0}%)`:''}"></i></div>
 ${dr.length?`<div class="lqd"><div class="mut" style="font-size:12px;margin:8px 0 4px"><span class="lqk"></span>${x('wtr')} ${fu('v',wH(d))} · <span class="lqk b"></span>${x('liq_o')} ${fu('v',dml)} · 🔥 ${dkc} kcal</div>${dr.map(b=>`<div class="lqi"><span class="grow">${b.e} ${esc(b.n)}</span><span class="mut">${fu('v',b.ml)} · ${Math.round(b.kc)} kcal</span></div>`).join('')}</div>`:''}

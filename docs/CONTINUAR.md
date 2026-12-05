@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **05-12-2026**, versão publicada **`appgym-v48`**.
+> Ler isto primeiro. Ponto de situação em **05-12-2026**, versão publicada **`appgym-v49`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -185,3 +185,5 @@ O antigo está no git; o que ainda falta está em «⏳ Pendente» (no topo) e e
 - Ficheiros `src/js/*.js` não são módulos: a ordem no `index.html` importa e cada ficheiro só pode aparecer uma vez.
 - O PowerShell 5.1 estraga acentos ao gravar ficheiros: usar as ferramentas de edição ou o Bash, não `Set-Content`.
 - Comandos com `rm` no texto (ex.: `A.rmE(`) podem ser bloqueados pela proteção do Bash: procurar com a ferramenta Grep.
+
+**05-12-2026 (`appgym-v49`)** · Cardio e líquidos desligados para todos (só com `?beta=1` no endereço, constante `BETA` em `05-helpers.js`); o resumo com recordes fica. **Falta: o Telmo aprovar o cardio e os líquidos** → então remover as condições `BETA` e publicar.

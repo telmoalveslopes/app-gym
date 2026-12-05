@@ -30,7 +30,7 @@ if(sp.length>1){const mx=Math.max(...sp),mn=Math.min(...sp);bars=`<div class="fs
 return `<div class="fcd"><div class="fct">${(FINQ.find(q=>q[0]==c.e.name)||[0,c.k=='bike'?'🚴':c.k=='row'?'🚣':c.k=='walk'?'🚶':'🏃'])[1]} ${esc(c.e.name)}</div>
 <div class="fcb">${c.d>0?`<div><b>${numL(uIn('d',c.d))}</b><span>${U.d()}</span></div>`:''}${c.s>0?`<div><b>${hms(Math.round(c.s))}</b><span>${lx(['tempo','time'])}</span></div>`:''}${pace?`<div><b>${pace.split(' /')[0].replace(/ .*/,'')}</b><span>${pace.includes('/h')?U.d()+'/h':'/'+pace.split(' /')[1]}</span></div>`:''}<div><b>${c.kc}</b><span>kcal${c.est?' ≈':''}</span></div>${c.hr?`<div><b>${c.hr}</b><span>♥ bpm</span></div>`:''}</div>
 ${bars}${fact.length?`<div class="fcf">${fact.map(f=>`<div><i>${f[0]}</i><b>${f[1]}</b> ${f[2]}</div>`).join('')}</div>`:''}</div>`}
-function finShow(w){if(!w)return;const prs=finPRs(w),cs=w.ex.map(finCardio).filter(Boolean),ns=w.ex.reduce((a,e)=>a+e.sets.length,0),vl=vol(w),n=S.workouts.length;
+function finShow(w){if(!w)return;const prs=finPRs(w),cs=BETA?w.ex.map(finCardio).filter(Boolean):[],ns=w.ex.reduce((a,e)=>a+e.sets.length,0),vl=vol(w),n=S.workouts.length;
 let q=$('#fsm');if(!q){q=document.createElement('div');q.id='fsm';q.className='fq';q.onclick=e=>{if(e.target===q)finClose()};document.body.appendChild(q)}
 const conf=prs.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches?`<div class="cft" aria-hidden="true">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;background:${['#ff3d8b','#22c7e0','#ffc531','#6fd69a','#b878d0','var(--area)'][i%6]};animation-delay:${(i%7)*.07}s;animation-duration:${1.1+(i%5)*.18}s"></i>`).join('')}</div>`:'';
 q.innerHTML=`<div class="sheet fsh" role="dialog" aria-modal="true">${conf}<div class="fhd"><div class="fbig">${prs.length?'🏆':'🎉'}</div><div style="font-size:22px;font-weight:800">${x('fs_t')}</div><div class="mut">${esc(w.name)} · ${x('fs_n').replace('{n}',n)}</div></div>
@@ -41,7 +41,7 @@ ${cs.map(finCardioCard).join('')}
 <div style="display:flex;gap:8px;margin-top:14px"><button class="btn alt" style="flex:1" onclick="finClose();A.wd(${w.id})">📋 ${x('fs_see')}</button><button class="btn ar" style="flex:1" onclick="finClose()">${x('fs_ok')}</button></div></div>`;
 q.style.display='flex';q.offsetHeight;q.classList.add('on')}
 function finClose(){const q=$('#fsm');if(q){q.classList.remove('on');q.style.display='none';q.innerHTML=''}}
-function finQuick(){return `<div class="sh" style="margin-top:18px"><span>⚡ ${x('fs_q')}</span></div><div class="chips">${FINQ.filter(q=>exInfo(q[0]).t).map(q=>`<button class="chip" onclick="A.cardio('${q[0]}')">${q[1]} ${esc(q[0])}</button>`).join('')}</div>`}
+function finQuick(){if(!BETA)return'';return `<div class="sh" style="margin-top:18px"><span>⚡ ${x('fs_q')} <span class="badge">🧪 ${x('fs_beta')}</span></span></div><div class="chips">${FINQ.filter(q=>exInfo(q[0]).t).map(q=>`<button class="chip" onclick="A.cardio('${q[0]}')">${q[1]} ${esc(q[0])}</button>`).join('')}</div>`}
 Object.assign(A,{cardio(n){if(W){tab='treino';return R()}SM=null;WMIN=0;W={name:n,t:Date.now(),ex:[newEx(n,1)]};tab='treino';save();R()}});
 Object.assign(D,{fs_t:['Treino concluído!','Workout complete!'],fs_n:['treino n.º {n}','workout #{n}'],fs_pr:['Recordes neste treino','Records this workout'],fs_nopr:['Sem recordes desta vez. Continua, eles chegam! 💪','No records this time. Keep going, they will come! 💪'],
-fs_see:['Ver treino','View workout'],fs_ok:['Fechar','Close'],fs_q:['Cardio rápido','Quick cardio']});
+fs_see:['Ver treino','View workout'],fs_ok:['Fechar','Close'],fs_q:['Cardio rápido','Quick cardio'],fs_beta:['teste','test']});
