@@ -377,3 +377,19 @@ body.kb nav,body.kb #wb{visibility:hidden} /* o descanso (#rt) nunca se esconde 
 .exfl{animation:exfl 1.2s ease-out}
 @keyframes exfl{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--area) 55%,transparent)}35%{box-shadow:0 0 0 4px color-mix(in srgb,var(--area) 45%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
 @media (prefers-reduced-motion:reduce){.exfl{animation:none}}
+
+/* resumo ao terminar o treino + cardio + líquidos (05-12-2026, #36) */
+.fsh{max-height:88vh;overflow-y:auto;position:relative;overscroll-behavior:contain}
+.fhd{text-align:center}.fbig{font-size:46px;line-height:1.1;animation:ckpop .6s ease-out}
+.fpr{display:flex;flex-direction:column;gap:8px}.fpi{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:14px;padding:10px 12px}.fpi .prl{margin:0;flex:none}
+.fcd{margin-top:14px;border-radius:18px;padding:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--area) 22%,var(--bg)),var(--bg))}
+.fct{font-weight:800;font-size:17px;margin-bottom:10px}
+.fcb{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px}.fcb>div{background:var(--card);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column}
+.fcb b{font-size:20px;font-weight:800;white-space:nowrap}.fcb span{font-size:12px;color:var(--mut)}
+.fsp{margin-top:12px;display:flex;flex-direction:column;gap:5px}.fsp>div{display:grid;grid-template-columns:18px 1fr 48px;align-items:center;gap:8px;font-size:13px}.fsp span{color:var(--mut)}
+.fsp i{display:block;height:10px;border-radius:5px;background:color-mix(in srgb,var(--area) 55%,transparent)}.fsp i.best{background:var(--area)}.fsp b{text-align:right}
+.fcf{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.fcf>div{background:var(--card);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--mut)}.fcf i{font-style:normal;margin-right:4px}.fcf b{color:var(--tx);font-size:15px}
+.cft{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:24px 24px 0 0}.cft i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;opacity:0;animation:cft 1.4s ease-in forwards}
+@keyframes cft{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(340px) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.fbig,.cft i{animation:none}}
+.lqi{display:flex;gap:8px;font-size:14px;padding:3px 0}.lqk{display:inline-block;width:9px;height:9px;border-radius:3px;background:#3aa0ff;margin-right:4px;vertical-align:0}.lqk.b{background:#9fd3ff}

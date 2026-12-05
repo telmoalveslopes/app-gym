@@ -1,3 +1,4 @@
+let FINW=null; // treino acabado de guardar (para o resumo)
 const A={
 tab(t){const back=t=='treino'&&tab!='treino'&&W&&!WMIN;tab=t;R();if(back&&typeof wkGo=='function')wkGo();else try{scrollTo(0,0)}catch(e){}},go(d){CD=d;CM=0;tab='perfil';R()},htf(){HTF=!HTF;R()},nd(n){const q=new Date(ND+'T12:00');q.setDate(q.getDate()+n);ND=day(q);R()},delF(m,i){S.nlog[ND][m].splice(i,1);saveN(ND);R()},
 mood(n){S.mood[SD]=n;save();R()},
@@ -32,8 +33,8 @@ dS(i,j){const r=SWA.s(i+'|'+j);R();if(r)swToast(r)},
 rst(i,d){W.ex[i].rest=Math.max(0,(W.ex[i].rest||0)+d);save();R()},rstd(i){const n=W.ex[i].name;if(S.exRest[n]===W.ex[i].rest)delete S.exRest[n];else S.exRest[n]=W.ex[i].rest;save();R()}, // ★ guarda este descanso como padrão do exercício; carregar outra vez tira,
 rmE(i){SM=null;if(i>0&&W.ex[i-1].lk&&!W.ex[i].lk)W.ex[i-1].lk=0;W.ex.splice(i,1);save();R()},
 fin(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const pend=W.ex.reduce((a,e)=>a+e.sets.filter(z=>!z.ok&&setOK(e.t,z)).length,0);if(pend&&confirm(x('fun').replace('{n}',pend)))W.ex.forEach(e=>e.sets.forEach(z=>{if(!z.ok&&setOK(e.t,z))z.ok=1}));if(!W.ex.some(e=>e.sets.some(z=>z.ok))){if(confirm(x('cnd'))){W=null;RT=null;drawRT();save();R()}return}const ex=W.ex.map(e=>({name:e.name,t:e.t,...(e.uni?{uni:1}:{}),...(e.lk?{lk:1}:{}),...(e.note&&e.note.trim()?{note:e.note.trim()}:{}),...(e.cx&&Object.keys(e.cx).length?{cx:e.cx}:{}),sets:e.sets.filter(s=>s.ok).map(s=>({reps:+s.reps||0,kg:+s.kg||0,time:+s.time||0,dist:+s.dist||0,ty:s.ty||'n'}))})).filter(e=>e.sets.length);
-if(ex.length){const w={id:Date.now(),date:day(),name:W.name,dur:Math.max(1,Math.round((Date.now()-W.t)/6e4)),ex};S.workouts.push(w);}
-W=null;RT=null;drawRT();save();tab='hoje';R()},
+if(ex.length){const w={id:Date.now(),date:day(),name:W.name,dur:Math.max(1,Math.round((Date.now()-W.t)/6e4)),ex};S.workouts.push(w);FINW=w}
+W=null;RT=null;drawRT();save();tab='hoje';R();if(FINW&&typeof finShow=='function'){const f=FINW;FINW=null;finShow(f)}},
 cancel(){if(!confirm(x('cwq')))return;W=null;RT=null;drawRT();save();R()},
 newR(){RB={name:'',ex:[]};R()},
 editR(id){const r=S.routines.find(y=>y.id==id);RSM=null;RB={id,name:r.name,ex:r.ex.map(([n,c,q,lk,tg,st])=>({n,s:c||1,r:q??S.exRest[n]??S.set.rest,lk:lk?1:0,...(tg?{tg}:{}),st:Array.isArray(st)?st.map(z=>({...z})):[]}))};R()},

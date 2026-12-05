@@ -4,9 +4,10 @@
 const NLV=()=>S.set.nview!='eaten';
 
 // --- água: escolher a quantidade bebida ---
-function waterCard(d){const l=((S.nlog[d]||{}).w||[]),ml=wml(d),wg=wgoal(),p=Math.min(100,wg?ml/wg*100:0),q=S.set.uv=='oz'?[5,8,12,16,24]:[150,250,330,500,750];
-return `<div class="card"><div class="meal"><b class="grow">💧 ${x('wtr')}</b><span class="mut"><b style="color:var(--tx)">${uIn('v',ml)}</b> / ${fu('v',wg)}</span></div>
-<div class="wbar"><i style="width:${p}%"></i></div>
+function waterCard(d){const l=((S.nlog[d]||{}).w||[]),ml=wml(d),wg=wgoal(),p=Math.min(100,wg?ml/wg*100:0),dr=liqDrinks(d),dml=dr.reduce((a,b)=>a+b.ml,0),dkc=Math.round(dr.reduce((a,b)=>a+b.kc,0)),pw=Math.min(p,wg?wH(d)/wg*100:0),q=S.set.uv=='oz'?[5,8,12,16,24]:[150,250,330,500,750];
+return `<div class="card"><div class="meal"><b class="grow">💧 ${dr.length?x('liq'):x('wtr')}</b><span class="mut"><b style="color:var(--tx)">${uIn('v',ml)}</b> / ${fu('v',wg)}</span></div>
+<div class="wbar"><i style="width:${p}%;${dr.length?`background:linear-gradient(90deg,var(--wtr,#3aa0ff) ${p?pw/p*100:0}%,#9fd3ff ${p?pw/p*100:0}%)`:''}"></i></div>
+${dr.length?`<div class="lqd"><div class="mut" style="font-size:12px;margin:8px 0 4px"><span class="lqk"></span>${x('wtr')} ${fu('v',wH(d))} · <span class="lqk b"></span>${x('liq_o')} ${fu('v',dml)} · 🔥 ${dkc} kcal</div>${dr.map(b=>`<div class="lqi"><span class="grow">${b.e} ${esc(b.n)}</span><span class="mut">${fu('v',b.ml)} · ${Math.round(b.kc)} kcal</span></div>`).join('')}</div>`:''}
 <div class="chips" style="margin-top:10px">${q.map(v=>{const m=S.set.uv=='oz'?Math.round(v*29.5735):v;return `<button class="chip" onclick="A.wadd(${m})">＋ ${v} ${U.v()}</button>`}).join('')}</div>
 <div style="display:flex;gap:8px;margin-top:8px"><input id="wcus" type="text" inputmode="decimal" placeholder="${x('wcus')} (${U.v()})"><button class="btn" onclick="const v=+uOut('v',$('#wcus').value);if(v>0)A.wadd(v)">＋</button></div>
 ${l.length?`<div class="wlog">${l.map((e,i)=>`<span class="wit">${fu('v',e.g)}<button onclick="A.wtdel(${i})" title="${x('dl')}">✕</button></span>`).join('')}</div>`:''}</div>`}
@@ -250,3 +251,10 @@ return o.filter(([k])=>!S.habits.some(h=>h.ak==k||(k=='wk'&&h.auto)))}
 function akCard(){const l=akList();if(!l.length)return'';return `<div class="card"><h2>⚡ ${x('ak_t')}</h2><div class="mut" style="margin-bottom:8px">${x('ak_h')}</div><div class="chips" style="flex-wrap:wrap">${l.map(([k,e,n,f,t])=>`<button class="chip" onclick="akAdd('${k}',this)">＋ ${e} ${esc(lx(n))}</button>`).join('')}</div></div>`}
 function akAdd(k,el){const r=akList().find(z=>z[0]==k);if(!r)return;const[,e,n,f,t]=r;S.habits.push({id:Date.now(),done:{},name:lx(n),emoji:e,f,days:[],t:f=='w'?t:0,aw:0,ak:k});save();if(el&&el.closest('#st'))el.outerHTML=`<span class="chip on">✓ ${e} ${esc(lx(n))}</span>`;else R()}
 Object.assign(D,{ak_t:['Hábitos automáticos','Automatic habits'],ak_h:['Marcam-se sozinhos com o que registas (comida, treinos, cardio). Toca para criar.','They tick themselves from what you log (food, workouts, cardio). Tap to create.'],ak_stph:['marca à mão (o iPhone não deixa ler a app Saúde)','tick by hand (iPhone does not let web apps read Health)']});
+
+// --- líquidos (05-12-2026, reporte #36): as bebidas registadas nas refeições (leite, sumo, café…) contam para a
+// hidratação, ao lado da água, e mostram as calorias que trazem. Calculado na hora a partir do registo: nada novo é guardado.
+const LQE=n=>/leite|milk|kefir|iogurte líquido/i.test(n)?'🥛':/café|coffee|expresso|espresso/i.test(n)?'☕':/chá|tea\b/i.test(n)?'🍵':/sumo|néctar|juice|laranja/i.test(n)?'🧃':/cerveja|beer/i.test(n)?'🍺':/vinho|wine/i.test(n)?'🍷':/cola|refrigerante|soda|ice tea|limonada|energ|isotónic/i.test(n)?'🥤':/batido|smoothie|shake|proteína/i.test(n)?'🥤':/caldo|sopa/i.test(n)?'🍲':'💧';
+function liqDrinks(d){const lg=S.nlog[d]||{},o=[];Object.keys(lg).forEach(m=>{if(m=='w'||!Array.isArray(lg[m]))return;lg[m].forEach(e=>{const f=fInfo(e.n);if(f&&isLiq(f)&&+e.g>0)o.push({n:e.n,ml:Math.round(+e.g),kc:(f.v[0]||0)*e.g/100,e:LQE(e.n)})})});return o}
+const liqML=d=>liqDrinks(d).reduce((a,b)=>a+b.ml,0);
+Object.assign(D,{liq:['Líquidos','Fluids'],liq_o:['Outras bebidas','Other drinks']});
