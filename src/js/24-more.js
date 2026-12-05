@@ -4,14 +4,14 @@
 const NLV=()=>S.set.nview!='eaten';
 
 // --- água: escolher a quantidade bebida ---
-function waterCard(d){const l=((S.nlog[d]||{}).w||[]),ml=wml(d),wg=wgoal(),p=Math.min(100,wg?ml/wg*100:0),dr=BETA?liqDrinks(d):[],dml=dr.reduce((a,b)=>a+(b.w?0:b.ml),0),dkc=Math.round(dr.reduce((a,b)=>a+b.kc,0)),pw=Math.min(p,wg?wH(d)/wg*100:0),q=S.set.uv=='oz'?[5,8,12,16,24]:[150,250,330,500,750];
-return `<div class="card"><div class="meal"><b class="grow">💧 ${BETA?x('liq'):x('wtr')}</b><span class="mut"><b style="color:var(--tx)">${uIn('v',ml)}</b> / ${fu('v',wg)}</span></div>
+function waterCard(d){const l=((S.nlog[d]||{}).w||[]),ml=wml(d),wg=wgoal(),p=Math.min(100,wg?ml/wg*100:0),dr=liqDrinks(d),dml=dr.reduce((a,b)=>a+(b.w?0:b.h),0),dkc=Math.round(dr.reduce((a,b)=>a+b.kc,0)),pw=Math.min(p,wg?wH(d)/wg*100:0),q=S.set.uv=='oz'?[5,8,12,16,24]:[150,250,330,500,750];
+return `<div class="card"><div class="meal"><b class="grow">💧 ${x('liq')}</b><span class="mut"><b style="color:var(--tx)">${uIn('v',ml)}</b> / ${fu('v',wg)}</span></div>
 <div class="wbar"><i style="width:${p}%;${dr.length?`background:linear-gradient(90deg,var(--wtr,#3aa0ff) ${p?pw/p*100:0}%,#9fd3ff ${p?pw/p*100:0}%)`:''}"></i></div>
-${dr.length?`<div class="lqd"><div class="mut" style="font-size:12px;margin:8px 0 4px"><span class="lqk"></span>${x('wtr')} ${fu('v',wH(d))} · <span class="lqk b"></span>${x('liq_o')} ${fu('v',dml)} · 🔥 ${dkc} kcal</div>${dr.map(b=>`<div class="lqi"><span class="grow">${b.e} ${esc(xn(b.n))} <small class="mut">· ${esc(mname(b.m))}</small></span><span class="mut">${fu('v',b.ml)} · ${Math.round(b.kc)} kcal</span></div>`).join('')}</div>`:''}
+${dr.length?`<div class="lqd"><div class="mut" style="font-size:12px;margin:8px 0 4px"><span class="lqk"></span>${x('wtr')} ${fu('v',wH(d))} · <span class="lqk b"></span>${x('liq_o')} ${fu('v',dml)} · 🔥 ${dkc} kcal</div>${dr.some(b=>b.h<b.ml)?`<div class="mut" style="font-size:12px;margin:-2px 0 4px">${x('liq_h')}</div>`:''}${dr.map(b=>`<div class="lqi"><span class="grow">${b.e} ${esc(xn(b.n))} <small class="mut">· ${esc(mname(b.m))}</small></span><span class="mut">${fu('v',b.ml)}${b.h<b.ml?` → <b class="${b.h<b.ml*.6?'lqlow':''}">💧 ${fu('v',b.h)}</b>`:''} · ${Math.round(b.kc)} kcal</span></div>`).join('')}</div>`:''}
 <div class="chips" style="margin-top:10px">${q.map(v=>{const m=S.set.uv=='oz'?Math.round(v*29.5735):v;return `<button class="chip" onclick="A.wadd(${m})">＋ ${v} ${U.v()}</button>`}).join('')}</div>
 <div style="display:flex;gap:8px;margin-top:8px"><input id="wcus" type="text" inputmode="decimal" placeholder="${x('wcus')} (${U.v()})"><button class="btn" onclick="const v=+uOut('v',$('#wcus').value);if(v>0)A.wadd(v)">＋</button></div>
 ${l.length?`<div class="wlog">${l.map((e,i)=>`<span class="wit">${fu('v',e.g)}<button onclick="A.wtdel(${i})" title="${x('dl')}">✕</button></span>`).join('')}</div>`:''}
-${BETA?`<div class="lqa"><b>🥤 ${x('liq_add')}</b><div class="mut" style="font-size:12px;margin:2px 0 8px">${x('liq_addh')}</div><div class="chips">${mealList(d).map(m=>`<button class="chip" onclick="liqAdd('${m}')">＋ ${esc(mname(m))}</button>`).join('')}</div></div>`:''}</div>`}
+${`<div class="lqa"><b>🥤 ${x('liq_add')}</b><div class="mut" style="font-size:12px;margin:2px 0 8px">${x('liq_addh')}</div><div class="chips">${mealList(d).map(m=>`<button class="chip" onclick="liqAdd('${m}')">＋ ${esc(mname(m))}</button>`).join('')}</div></div>`}</div>`}
 // juntar uma bebida a uma refeição: abre a pesquisa já em «Bebidas»; fica guardada nessa refeição (é aí que contam as calorias)
 function liqAdd(m){FS={m,v:'search',tab:'rec',q:'',c:LIQC,sel:null,g:100,mk:null,cm:null,pick:0,ok:0,addN:{}};drawFD()}
 Object.assign(A,{wadd(ml){const a=S.nlog[ND]=S.nlog[ND]||{};a.w=(a.w||[]).concat([{n:'Água',g:Math.round(+ml)}]);saveN(ND);R()},wtdel(i){const a=(S.nlog[ND]||{}).w;if(!a)return;a.splice(i,1);saveN(ND);R()},
@@ -258,8 +258,18 @@ Object.assign(D,{ak_t:['Hábitos automáticos','Automatic habits'],ak_h:['Marcam
 // --- líquidos (05-12-2026, reporte #36): as bebidas registadas nas refeições (leite, sumo, café…) contam para a
 // hidratação, ao lado da água, e mostram as calorias que trazem. Calculado na hora a partir do registo: nada novo é guardado.
 const LQE=n=>/leite|milk|kefir|iogurte líquido/i.test(n)?'🥛':/café|coffee|expresso|espresso/i.test(n)?'☕':/chá|tea\b/i.test(n)?'🍵':/sumo|néctar|juice|laranja/i.test(n)?'🧃':/cerveja|beer/i.test(n)?'🍺':/vinho|wine/i.test(n)?'🍷':/cola|refrigerante|soda|ice tea|limonada|energ|isotónic/i.test(n)?'🥤':/batido|smoothie|shake|proteína/i.test(n)?'🥤':/caldo|sopa/i.test(n)?'🍲':'💧';
-function liqDrinks(d){const lg=S.nlog[d]||{},o=[];Object.keys(lg).forEach(m=>{if(m=='w'||!Array.isArray(lg[m]))return;lg[m].forEach(e=>{const f=fInfo(e.n);if(f&&isLiq(f)&&+e.g>0){const w=/^(água|water)\b/i.test(e.n)&&!(f.v[0]>0);o.push({n:e.n,m,w,ml:Math.round(+e.g),kc:(f.v[0]||0)*e.g/100,e:w?'💧':LQE(e.n)})}})});return o}
-// água posta numa refeição conta como água; as outras bebidas à parte
-const liqML=d=>liqDrinks(d).reduce((a,b)=>a+(b.w?0:b.ml),0),liqW=d=>liqDrinks(d).reduce((a,b)=>a+(b.w?b.ml:0),0);
+function liqDrinks(d){const lg=S.nlog[d]||{},o=[];Object.keys(lg).forEach(m=>{if(m=='w'||!Array.isArray(lg[m]))return;lg[m].forEach(e=>{const f=fInfo(e.n);if(f&&isLiq(f)&&+e.g>0){const w=/^(água|water)\b/i.test(e.n)&&!(f.v[0]>0),ml=Math.round(+e.g);o.push({n:e.n,m,w,ml,h:w?ml:liqHyd(e.n,f,ml),kc:(f.v[0]||0)*e.g/100,e:w?'💧':LQE(e.n)})}})});return o}
+// quanto hidrata cada bebida (05-12-2026, pedido do Telmo: «250 ml de vinho não são 250 ml de água»):
+// álcool: o corpo perde ~10 ml de urina por grama de álcool (Hobson & Maughan 2010; Polhuis 2017), por isso
+// hidrata = ml − 10 × g de álcool (nunca abaixo de 0): 330 ml de cerveja 5 % ≈ 200 ml, 250 ml de vinho 13 % ≈ 0 ml.
+// Os gramas de álcool vêm do alimento (nutriente «alc») ou, se faltarem, do teor típico pelo nome.
+// Sem álcool: café ≈ 90 %, refrigerantes/energéticas ≈ 90 % (cafeína/açúcar), o resto (leite, sumo, chá, bebidas vegetais) = 100 %.
+const ALCI=NU.findIndex(n=>n[0]=='alc');
+function liqAbv(n){const s=norm(n);if(/sem alcool|0[.,]0|alcohol.free|non.alcoholic/.test(s))return 0;
+return /whisk|vodka|gin\b|rum\b|aguardente|tequila|brandy|conhaque|cognac/.test(s)?40:/licor|liqueur/.test(s)?25:/porto|port wine|vinho do porto|moscatel|madeira/.test(s)?19:/espumante|champanhe|champagne|prosecco|cava\b/.test(s)?12:/vinho|wine|sangria/.test(s)?(/sangria/.test(s)?8:12.5):/cerveja|beer|sidra|cider|imperial|fino\b/.test(s)?5:0}
+function liqHyd(n,f,ml){const a=ALCI>=0&&+f.v[ALCI]>0?f.v[ALCI]*ml/100:ml*liqAbv(n)/100*.789;if(a>0)return Math.max(0,Math.round(ml-10*a));
+const s=norm(n);return Math.round(ml*(/cafe|coffee|expresso|espresso/.test(s)?.9:/cola|refrigerante|soda|energ|red bull|monster/.test(s)?.9:1))}
+// água posta numa refeição conta como água; as outras bebidas à parte, pelo que hidratam de verdade (h)
+const liqML=d=>liqDrinks(d).reduce((a,b)=>a+(b.w?0:b.h),0),liqW=d=>liqDrinks(d).reduce((a,b)=>a+(b.w?b.ml:0),0);
 const LIQC='~liq'; // filtro da pesquisa de comida: todos os líquidos (isLiq), não só a categoria Bebidas
-Object.assign(D,{liq:['Líquidos','Fluids'],liq_o:['Outras bebidas','Other drinks'],liq_add:['Bebida com calorias','Drink with calories'],liq_addh:['Leite, sumo, café, batido, pré-treino… Escolhe a refeição: as calorias contam lá e os ml aparecem aqui sozinhos.','Milk, juice, coffee, shake, pre-workout… Pick the meal: calories count there and the ml show up here automatically.']});
+Object.assign(D,{liq:['Líquidos','Fluids'],liq_o:['Outras bebidas','Other drinks'],liq_h:['→ 💧 = o que hidrata de verdade (o álcool faz perder líquido; o café um pouco).','→ 💧 = what actually hydrates (alcohol makes you lose fluid; coffee slightly).'],liq_add:['Bebida com calorias','Drink with calories'],liq_addh:['Leite, sumo, café, batido, pré-treino… Escolhe a refeição: as calorias contam lá e os ml aparecem aqui sozinhos.','Milk, juice, coffee, shake, pre-workout… Pick the meal: calories count there and the ml show up here automatically.']});

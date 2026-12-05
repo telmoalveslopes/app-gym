@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **05-12-2026**, versão publicada **`appgym-v50`**.
+> Ler isto primeiro. Ponto de situação em **05-12-2026**, versão publicada **`appgym-v51`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -189,3 +189,5 @@ O antigo está no git; o que ainda falta está em «⏳ Pendente» (no topo) e e
 **05-12-2026 (`appgym-v49`)** · Cardio e líquidos desligados para todos (só com `?beta=1` no endereço, constante `BETA` em `05-helpers.js`); o resumo com recordes fica. **Falta: o Telmo aprovar o cardio e os líquidos** → então remover as condições `BETA` e publicar.
 
 **05-12-2026 (`appgym-v50`)** · Versão de teste melhorada (cardio debaixo das rotinas, ligado à Atividade e aos hábitos, cardio no histórico; líquidos com «Bebida com calorias» por refeição). Tudo ainda só com `?beta=1`. **Falta: o Telmo aprovar** → tirar as condições `BETA`.
+
+**05-12-2026 (`appgym-v51`)** · Cardio e líquidos aprovados pelo Telmo e ligados para todos. Bebidas contam pelo que hidratam (álcool desconta ~10 ml por grama). Falta o Telmo ver no iPhone.

@@ -4,9 +4,10 @@ const wdays=(d=day())=>{const o=Math.round((new Date(day()+'T12:00')-new Date(d+
 const mdaysO=(o=0)=>{const n=new Date(),y=n.getFullYear(),m=n.getMonth()+o,c=new Date(y,m+1,0).getDate();return Array.from({length:c},(_,i)=>day(new Date(y,m,i+1)))},mdays=()=>mdaysO(0);
 const fd=d=>d.slice(8)+'/'+d.slice(5,7);
 // wH: só a água registada; wml: líquidos todos (água + bebidas das refeições, 05-12-2026 #36)
-// BETA: funções em teste (#36: cardio e líquidos). Só ligam ao abrir a app com ?beta=1 no endereço (pedido do Telmo: ver antes de publicar)
+// BETA: para funções em teste, que só ligam ao abrir a app com ?beta=1 no endereço (pedido do Telmo: ver antes de publicar).
+// Neste momento nenhuma função usa (o cardio e os líquidos do #36 foram aprovados e ligados para todos a 05-12-2026).
 const BETA=(()=>{try{return /[?&]beta=1/.test(location.search)}catch(e){return false}})();
-const wH=d=>((S.nlog[d]||{}).w||[]).reduce((a,e)=>a+(+e.g||0),0)+(BETA&&typeof liqW=='function'?liqW(d):0),wml=d=>wH(d)+(BETA&&typeof liqML=='function'?liqML(d):0),wgoal=()=>Math.round(TG()[32]/250)*250||2000,wok=d=>wml(d)>=wgoal();
+const wH=d=>((S.nlog[d]||{}).w||[]).reduce((a,e)=>a+(+e.g||0),0)+(typeof liqW=='function'?liqW(d):0),wml=d=>wH(d)+(typeof liqML=='function'?liqML(d):0),wgoal=()=>Math.round(TG()[32]/250)*250||2000,wok=d=>wml(d)>=wgoal();
 const hdone=(h,d)=>h.ak?!!(h.done[d]||(typeof akDone=='function'&&akDone(h.ak,d))):h.auto?!!(h.done[d]||S.workouts.some(w=>w.date===d)):h.aw?!!(h.done[d]||wok(d)):!!h.done[d];
 const streak=h=>{let n=0,i=hdone(h,back(0))?0:1;while(i<400&&hdone(h,back(i))){n++;i++}return n};
 const wk=(h,d)=>wdays(d).filter(y=>y<=d&&hdone(h,y)).length;
