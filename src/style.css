@@ -371,4 +371,4 @@ body.wbon main{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}body
 .fq.on .sheet{transform:none}
 @media (prefers-reduced-motion:reduce){.fq,.fq .sheet{transition:none}}
 /* teclado aberto no iPhone: esconder as barras de baixo (05-12-2026) */
-body.kb nav,body.kb #wb,body.kb #rt{visibility:hidden}
+body.kb nav,body.kb #wb{visibility:hidden} /* o descanso (#rt) nunca se esconde (05-12-2026) */

@@ -7,7 +7,7 @@
 (function(){const vv=window.visualViewport;let kb=false,t=null;
 const fixBars=()=>{try{const y=window.scrollY;window.scrollTo(window.scrollX,y);document.querySelectorAll('nav,#wb,#rt').forEach(e=>{e.style.transform='translateZ(0)';e.offsetHeight;e.style.transform=''})}catch(e){}};
 const later=()=>{clearTimeout(t);t=setTimeout(fixBars,120)};
-const check=()=>{if(!vv)return;const open=(vv.scale||1)<1.05&&window.innerHeight-vv.height>140;if(open!==kb){kb=open;document.body.classList.toggle('kb',open);if(!open)later()}else if(!open&&vv.offsetTop>0)later()};
+const check=()=>{if(!vv)return;const open=(vv.scale||1)<1.05&&window.innerHeight-vv.height>140;if(open!==kb){kb=open;document.body.classList.toggle('kb',open);if(!open){later();if(typeof drawRT=='function')drawRT()}}else if(!open&&vv.offsetTop>0)later()};
 if(vv){vv.addEventListener('resize',check);vv.addEventListener('scroll',check)}
 document.addEventListener('focusout',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))setTimeout(()=>{check();later()},60)});
 window.addEventListener('orientationchange',later);window.addEventListener('pageshow',later);
