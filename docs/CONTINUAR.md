@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **05-12-2026**, versão publicada **`appgym-v53`**.
+> Ler isto primeiro. Ponto de situação em **05-12-2026**, versão publicada **`appgym-v54`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -195,3 +195,5 @@ O antigo está no git; o que ainda falta está em «⏳ Pendente» (no topo) e e
 **05-12-2026 (`appgym-v52`)** · Adicionar comida → Recentes: lista única dos últimos 15 alimentos (sem «copiar dos dias anteriores»), como no FatSecret.
 
 **05-12-2026 (`appgym-v53`)** · Recentes em duas partes como no FatSecret: desta refeição + «Todas as outras refeições».
+
+**05-12-2026 (`appgym-v54`)** · Adicionar comida: topo com ✓ fixo ao deslizar.
