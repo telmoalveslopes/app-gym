@@ -1,6 +1,6 @@
 # App Gym: estado do projeto
 
-> Documento de referência, atualizado a cada alteração. Última atualização: **05-12-2026, versão `appgym-v55`**.
+> Documento de referência, atualizado a cada alteração. Última atualização: **05-12-2026, versão `appgym-v56`**.
 > Para retomar o trabalho noutra conversa, ler primeiro **[CONTINUAR.md](CONTINUAR.md)**.
 
 ## 1. O que é
@@ -121,6 +121,14 @@ Nota: no plano grátis, um projeto Supabase sem uso durante 7 dias fica em pausa
 - **05-12-2026 (10)** (`appgym-v53`), o Telmo mostrou o FatSecret: «Recentes» passa a ter duas partes, «🍽️ Consumidos recentemente» (só desta refeição, 10, «Mostrar mais <refeição>» até 40) e «🕘 Todas as outras refeições» (o que se comeu nas outras, 10, «Mostrar mais» até 40).
 - **05-12-2026 (11)** (`appgym-v54`), pedido do Telmo: no ecrã de adicionar comida o topo (título, criar alimento, código de barras, ✓/✕) fica fixo ao deslizar (classe `.fdhd`, `position:sticky`, com sombra `.fdsh` quando a lista já desceu). Atenção: a classe `.stk` já existe no CSS (barra empilhada), não reutilizar.
 - **05-12-2026 (12)** (`appgym-v55`), pedido do Telmo: corrigir um alimento criado por ele (nome ou macros). Novo `41-food-edit.js`: botão «✏️ Corrigir» no ecrã do alimento (só alimentos em `S.cfoods`) → o formulário de criar já preenchido (`cfEdit`) → `saveFEdit`. As macros novas valem também nos dias em que já foi comido (os registos guardam só nome + gramas). Mudar o nome troca-o em `S.nlog`, `S.cmeals`, `S.fav` e `S.barcodes` (`cfRename`); os outros nutrientes do alimento mantêm-se. Testado com cliques e com `test:cloud` (telemóvel novo recebe o alimento e o registo com o nome novo).
+- **05-12-2026 (13)** (`appgym-v56`), revisão geral pedida pelo Telmo (varrimento de ~37 ecrãs em claro, escuro e inglês, sem erros de consola nem nada a sair do ecrã). Corrigido:
+  - Perfil → Hábitos: o anel fazia a média simples de cada hábito e dava outro número que o cabeçalho e a aba Hábitos (ex. 30 % vs 19 %). Agora usa `habPct` como o resto.
+  - Perfil: «Desde» mostrava o dia em que se abriu a app neste telemóvel, mesmo com treinos/comida mais antigos vindos da nuvem. Agora mostra o primeiro registo (`sinceD`, só para mostrar).
+  - Recordes de cardio: em vez de «Melhor série 5km×2…» cortado e «Mais reps –», mostra Mais longe, Melhor ritmo e Mais tempo (`rcCar`).
+  - Treino só de cardio: «Volume 0 kg» passa a «Distância» na barra do treino, no «Terminar o treino?», no resumo, no histórico e no detalhe (`wkCarOnly`, `wVolBox`).
+  - Pesquisa de comida: líquidos mostravam «250 g» e «kcal/100g»; agora «250 ml» e «kcal/100ml».
+  - Histórico: «1 séries» → «1 série».
+  - Inglês: nomes dos exercícios de cardio no resumo, cardio rápido e nome do treino passam por `xn`.
 - **05-12-2026** (`appgym-v44`), reporte do Telmo: no iPhone o menu de baixo ficou a meio do ecrã até fechar e abrir a app (problema conhecido do Safari em apps do ecrã principal: depois de o teclado abrir/fechar ou ao voltar de outra app, as barras `position:fixed` ficam fora do sítio). Ficheiro novo `src/js/39-viewport.js`: com o teclado aberto o menu, a barra «Treino em curso» e a do descanso escondem-se (`body.kb`, detetado com `visualViewport`, ignorando o zoom); quando o teclado fecha, ao sair de um campo, ao voltar à app (`visibilitychange`/`pageshow`) ou ao rodar, repõe o deslocamento e obriga as barras a recalcular a posição. Não dá para reproduzir o erro no Chromium: testado que não há erros e que o menu se esconde/volta; falta confirmar no iPhone.
 - **04-12-2026 (6)** (`appgym-v43`), pedido do Telmo: «Iniciar treino livre» estava colado a «Recordes / Exercícios» (a fila não tinha margem): agora 12 px. Verificação de espaços em toda a app com um detetor automático (caixas com fundo/borda umas por cima das outras a menos de 8 px) em todos os separadores e 20 ecrãs secundários (definições, objetivos, lembretes, alimento, criar alimento, detalhe do exercício, perfil…), mais revisão das capturas: não havia mais casos. Aproveitado: detalhe do exercício mostrava «57.3 kg» e o gráfico «57.3» (agora `numL`).
 - **04-12-2026 (5)** (`appgym-v41`/`v42`), pedidos do Telmo:

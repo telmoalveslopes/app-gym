@@ -34,16 +34,16 @@ const pace=c.d>0&&c.s>0?cxAuto(c.k=='bike'?'spd':c.k=='row'?'p500':'pace',c.e):'
 // ritmo de cada série/volta (quando há mais do que uma com distância e tempo)
 const sp=c.sets.filter(z=>+z.dist>0&&+z.time>0).map(z=>z.time/z.dist);let bars='';
 if(sp.length>1){const mx=Math.max(...sp),mn=Math.min(...sp);bars=`<div class="fsp">${sp.map((p,i)=>`<div><span>${i+1}</span><i style="width:${Math.round(30+70*(mx==mn?1:(mx-p)/(mx-mn)))}%" class="${p==mn?'best':''}"></i><b>${mmss(Math.round(mi()?p*KMI:p))}</b></div>`).join('')}</div>`}
-return `<div class="fcd"><div class="fct">${finEm(c.ck)} ${esc(c.e.name)}</div>
+return `<div class="fcd"><div class="fct">${finEm(c.ck)} ${esc(xn(c.e.name))}</div>
 <div class="fcb">${c.d>0?`<div><b>${numL(uIn('d',c.d))}</b><span>${U.d()}</span></div>`:''}${c.s>0?`<div><b>${hms(Math.round(c.s))}</b><span>${lx(['tempo','time'])}</span></div>`:''}${pace?`<div><b>${pace.split(' /')[0].replace(/ .*/,'')}</b><span>${pace.includes('/h')?U.d()+'/h':'/'+pace.split(' /')[1]}</span></div>`:''}<div><b>${c.kc}</b><span>kcal${c.est?' ≈':''}</span></div>${c.hr?`<div><b>${c.hr}</b><span>♥ bpm</span></div>`:''}</div>
 ${bars}${fact.length?`<div class="fcf">${fact.map(f=>`<div><i>${f[0]}</i><b>${f[1]}</b> ${f[2]}</div>`).join('')}</div>`:''}</div>`}
 function finShow(w){if(!w)return;const prs=finPRs(w),cs=w.ex.map(finCardio).filter(Boolean),ns=w.ex.reduce((a,e)=>a+e.sets.length,0),vl=vol(w),n=S.workouts.length;
 let q=$('#fsm');if(!q){q=document.createElement('div');q.id='fsm';q.className='fq';q.onclick=e=>{if(e.target===q)finClose()};document.body.appendChild(q)}
 const conf=prs.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches?`<div class="cft" aria-hidden="true">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;background:${['#ff3d8b','#22c7e0','#ffc531','#6fd69a','#b878d0','var(--area)'][i%6]};animation-delay:${(i%7)*.07}s;animation-duration:${1.1+(i%5)*.18}s"></i>`).join('')}</div>`:'';
 q.innerHTML=`<div class="sheet fsh" role="dialog" aria-modal="true">${conf}<div class="fhd"><div class="fbig">${prs.length?'🏆':'🎉'}</div><div style="font-size:22px;font-weight:800">${x('fs_t')}</div><div class="mut">${esc(w.name)} · ${x('fs_n').replace('{n}',n)}</div></div>
-<div class="evg" style="margin:14px 0"><div><span class="mut">${x('du')}</span><b>${fdur(w.dur)}</b></div><div><span class="mut">${x('ss')}</span><b>${ns}</b></div><div><span class="mut">${x('vo')}</span><b>${fvol(vl)}</b></div></div>
+<div class="evg" style="margin:14px 0"><div><span class="mut">${x('du')}</span><b>${fdur(w.dur)}</b></div><div><span class="mut">${x('ss')}</span><b>${ns}</b></div>${wVolBox(w)}</div>
 <div class="sh" style="margin-top:4px"><span>🏆 ${x('fs_pr')}${prs.length?` <span class="badge">${prs.length}</span>`:''}</span></div>
-${prs.length?`<div class="fpr">${prs.map(p=>`<div class="fpi"><div class="grow"><b>${esc(p.n)}</b><div class="mut">${p.txt}</div></div>${prTag(p.k,1)}</div>`).join('')}</div>`:`<div class="mut" style="margin:2px 0 6px">${x('fs_nopr')}</div>`}
+${prs.length?`<div class="fpr">${prs.map(p=>`<div class="fpi"><div class="grow"><b>${esc(xn(p.n))}</b><div class="mut">${p.txt}</div></div>${prTag(p.k,1)}</div>`).join('')}</div>`:`<div class="mut" style="margin:2px 0 6px">${x('fs_nopr')}</div>`}
 ${cs.map(finCardioCard).join('')}${finHab(w)}
 <div style="display:flex;gap:8px;margin-top:14px"><button class="btn alt" style="flex:1" onclick="finClose();A.wd(${w.id})">📋 ${x('fs_see')}</button><button class="btn ar" style="flex:1" onclick="finClose()">${x('fs_ok')}</button></div></div>`;
 q.style.display='flex';q.offsetHeight;q.classList.add('on')}
@@ -56,8 +56,11 @@ function finCardLine(w){const cs=w.ex.map(finCardio).filter(Boolean);if(!cs.leng
 // «Cardio rápido» (debaixo das rotinas): primeiro os tipos da Atividade, com as sessões desta semana (1/2)
 function finQuick(){const ac=(S.set.cardio||[]).filter(c=>+c.n>0),goal=k=>{const c=ac.find(z=>z.t==k);return c?+c.n:0};
 const l=FINQ.filter(q=>exInfo(q[0]).t).sort((a,b)=>(goal(b[1])?1:0)-(goal(a[1])?1:0));
-return `<div class="sh" style="margin-top:18px"><span>⚡ ${x('fs_q')}</span></div><div class="chips">${l.map(q=>{const g=goal(q[1]),n=g?finWeek(q[1]):0;return `<button class="chip${g&&n>=g?' on':''}" onclick="A.cardio('${q[0]}')">${finEm(q[1])} ${esc(q[0])}${g?` <small>${n}/${g}</small>`:''}</button>`}).join('')}</div>
+return `<div class="sh" style="margin-top:18px"><span>⚡ ${x('fs_q')}</span></div><div class="chips">${l.map(q=>{const g=goal(q[1]),n=g?finWeek(q[1]):0;return `<button class="chip${g&&n>=g?' on':''}" onclick="A.cardio('${q[0]}')">${finEm(q[1])} ${esc(xn(q[0]))}${g?` <small>${n}/${g}</small>`:''}</button>`}).join('')}</div>
 <div class="mut" style="font-size:12px;margin:6px 2px 0">${ac.length?x('fs_qh'):x('fs_qh0')}</div>`}
-Object.assign(A,{cardio(n){if(W){tab='treino';return R()}SM=null;WMIN=0;W={name:n,t:Date.now(),ex:[newEx(n,1)]};tab='treino';save();R()}});
+Object.assign(A,{cardio(n){if(W){tab='treino';return R()}SM=null;WMIN=0;W={name:xn(n),t:Date.now(),ex:[newEx(n,1)]};tab='treino';save();R()}});
 Object.assign(D,{fs_t:['Treino concluído!','Workout complete!'],fs_n:['treino n.º {n}','workout #{n}'],fs_pr:['Recordes neste treino','Records this workout'],fs_nopr:['Sem recordes desta vez. Continua, eles chegam! 💪','No records this time. Keep going, they will come! 💪'],
 fs_see:['Ver treino','View workout'],fs_ok:['Fechar','Close'],fs_q:['Cardio rápido','Quick cardio'],fs_beta:['teste','test'],fs_hab:['Hábitos feitos','Habits done'],fs_qh:['Os números são as sessões desta semana da tua Atividade. Contam também nos hábitos.','Numbers are this week\'s sessions from your Activity. They also count for habits.'],fs_qh0:['Junta o teu cardio em Perfil → Atividade para ver aqui as sessões da semana.','Add your cardio in Profile → Activity to see weekly sessions here.']});
+// quadrado «Volume» de um treino guardado: num treino sem pesos mas com distância mostra a distância (em vez de «0 kg»)
+function wVolBox(w){const v=vol(w);if(v>0||!w.ex.some(e=>{const t=e.t||exInfo(e.name).t;return t=='dd'||t=='wd'}))return `<div><span class="mut">${x('vo')}</span><b>${fvol(v)}</b></div>`;
+return `<div><span class="mut">${x('dist_l')}</span><b>${fu('d',Math.round(w.ex.reduce((a,e)=>a+e.sets.reduce((b,z)=>b+(z.ty!='w'?+z.dist||0:0),0),0)*100)/100)}</b></div>`}

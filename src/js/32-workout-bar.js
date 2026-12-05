@@ -10,6 +10,7 @@ const wkpiOn=()=>{const l=Array.isArray(S.set.wkpi)?S.set.wkpi.filter(k=>WKPI_AL
 // valores da barra (sem contar séries de aquecimento no volume)
 function wkpiVal(k){const all=W.ex.flatMap(e=>e.sets.map(s=>[e,s])),done=all.filter(([e,s])=>s.ok);
 if(k=='du')return `<b id="tm">${hms(Math.floor((Date.now()-W.t)/1e3))}</b>`;
+if(k=='vo'&&wkCarOnly())return `<b>${fu('d',Math.round(W.ex.reduce((a,e)=>a+e.sets.reduce((b,s)=>b+(s.ok&&s.ty!='w'?+s.dist||0:0),0),0)*100)/100)}</b>`;
 if(k=='vo')return `<b>${fvol(W.ex.reduce((a,e)=>a+(e.t=='wr'||e.t=='wb'?e.sets.reduce((b,s)=>b+(s.ok&&s.ty!='w'?(+s.kg||0)*(+s.reps||0):0),0):0),0))}</b>`;
 if(k=='sd')return `<b>${done.length}</b>`;if(k=='sl')return `<b>${all.length-done.length}</b>`;
 if(k=='el')return `<b>${W.ex.filter(e=>e.sets.some(s=>!s.ok)).length}</b>`;
@@ -17,7 +18,9 @@ if(k=='pc')return `<b>${all.length?Math.round(done.length/all.length*100):0}%</b
 if(k=='rp')return `<b>${done.reduce((a,[e,s])=>a+(+s.reps||0),0)}</b>`;
 if(k=='ls')return `<b id="tls">${W.ls?hms(Math.floor((Date.now()-W.ls)/1e3)):'–'}</b>`;return ''}
 // barra do topo do treino (fica presa em cima ao descer); ⚙ escolhe os dados
-function wkBar(){const on=wkpiOn();return `<div class="wkbar"><div class="wkk" style="grid-template-columns:repeat(${on.length},1fr)">${on.map(k=>`<div><span class="mut">${x('wk_'+k)}</span>${wkpiVal(k)}</div>`).join('')}</div><button class="wkc" onclick="A.wkcfg()" aria-label="⚙">⚙︎</button></div>`}
+// treino só de cardio com distância (ex.: «Cardio rápido»): o quadrado do volume (0 kg) passa a mostrar a distância
+const wkCarOnly=()=>!!W&&W.ex.length>0&&!W.ex.some(e=>e.t=='wr'||e.t=='wb')&&W.ex.some(e=>e.t=='dd'||e.t=='wd');
+function wkBar(){const on=wkpiOn();return `<div class="wkbar"><div class="wkk" style="grid-template-columns:repeat(${on.length},1fr)">${on.map(k=>`<div><span class="mut">${k=='vo'&&wkCarOnly()?x('dist_l'):x('wk_'+k)}</span>${wkpiVal(k)}</div>`).join('')}</div><button class="wkc" onclick="A.wkcfg()" aria-label="⚙">⚙︎</button></div>`}
 const wkCfg=()=>{const on=wkpiOn();return WKCFG?`<div class="card"><div class="mut" style="margin-bottom:8px">${x('wk_cfg')}</div><div class="chips wkch">${WKPI_ALL.map(k=>`<button class="chip ${on.includes(k)?'on':''}" onclick="A.wkpi('${k}')">${on.includes(k)?'✓ ':''}${x('wk_'+k)}</button>`).join('')}</div></div>`:''}
 // barra «treino em curso» nos outros ecrãs (ou com o treino minimizado): tocar volta ao treino
 function drawWB(){const b=$('#wb');if(!b)return;const on=!!(W&&(tab!='treino'||WMIN));document.body.classList.toggle('wbon',on);
@@ -42,7 +45,7 @@ function finAsk(){if(!W)return;try{document.activeElement&&document.activeElemen
 const ok=W.ex.reduce((a,e)=>a+e.sets.filter(z=>z.ok).length,0),pend=W.ex.reduce((a,e)=>a+e.sets.filter(z=>!z.ok&&setOK(e.t,z)).length,0),vl=W.ex.reduce((a,e)=>a+(e.t=='wr'||e.t=='wb'?e.sets.reduce((b,z)=>b+(z.ok&&z.ty!='w'?(+z.kg||0)*(+z.reps||0):0),0):0),0),mins=Math.max(1,Math.round((Date.now()-W.t)/6e4));
 let q=$('#fq');if(!q){q=document.createElement('div');q.id='fq';q.className='fq';q.onclick=e=>{if(e.target===q)finNo()};document.body.appendChild(q)}
 q.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><div style="font-size:22px;font-weight:800;margin:0 0 2px">🏁 ${x('fq_t')}</div><div class="mut">${esc(W.name)}</div>
-<div class="evg" style="margin:14px 0"><div><span class="mut">${x('du')}</span><b>${fdur(mins)}</b></div><div><span class="mut">${x('ss')}</span><b>${ok}</b></div><div><span class="mut">${x('vo')}</span><b>${fvol(vl)}</b></div></div>
+<div class="evg" style="margin:14px 0"><div><span class="mut">${x('du')}</span><b>${fdur(mins)}</b></div><div><span class="mut">${x('ss')}</span><b>${ok}</b></div>${wkCarOnly()?`<div><span class="mut">${x('dist_l')}</span>${wkpiVal('vo')}</div>`:`<div><span class="mut">${x('vo')}</span><b>${fvol(vl)}</b></div>`}</div>
 ${pend?`<div class="mut" style="margin:-4px 0 12px">⚠️ ${x('fq_pend').replace('{n}',pend)}</div>`:''}${ok?'':`<div class="mut" style="margin:-4px 0 12px">⚠️ ${x('fq_none')}</div>`}
 <button class="btn ar full" onclick="finNo();A.fin()">✓ ${x('fin')}</button><button class="btn alt full" style="margin-top:8px" onclick="finNo()">${x('fq_no')}</button></div>`;
 q.style.display='flex';q.offsetHeight;q.classList.add('on')}
@@ -63,3 +66,4 @@ if(y!=null&&y>0){to=y;for(let i=0;i<W.ex.length;i++){const el=document.getElemen
 else{const i=wkCur();c=document.getElementById('ex'+i);if(i>0&&c)to=Math.max(0,c.getBoundingClientRect().top+window.scrollY-h-8);else if(!W.ex.some(e=>e.sets.some(z=>z.ok)))c=null}
 to=Math.min(to,Math.max(0,document.documentElement.scrollHeight-innerHeight));const ms=Math.min(750,Math.max(380,Math.abs(to-window.scrollY)*.35));wkScroll(to,ms);
 if(c){c.classList.remove('exfl');void c.offsetWidth;setTimeout(()=>{c.classList.add('exfl');setTimeout(()=>c.classList.remove('exfl'),1300)},Math.max(0,ms-150))}}catch(e){}},fresh?60:30)}
+Object.assign(D,{dist_l:['Distância','Distance']});
