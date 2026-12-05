@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **04-12-2026**, versão publicada **`appgym-v43`**.
+> Ler isto primeiro. Ponto de situação em **05-12-2026**, versão publicada **`appgym-v44`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -86,6 +86,8 @@
 | APK Android de teste | `npm run apk` → `AppGym-debug.apk` (não vai para o GitHub) |
 
 ## Feito (terminado e publicado)
+**05-12-2026 (`appgym-v44`)** · Menu de baixo a meio do ecrã no iPhone: esconde-se com o teclado aberto e volta ao sítio quando o teclado fecha ou ao voltar à app. **Falta o Telmo confirmar no iPhone** (não dá para reproduzir no computador).
+
 **04-12-2026 (`appgym-v43`)** · Espaço entre «Iniciar treino livre» e «Recordes/Exercícios»; verificação de espaços na app toda (sem mais casos); vírgula no detalhe do exercício.
 
 **04-12-2026 (`appgym-v42`)** · Temas Rosa choque, Ciano, Rosa claro e Menta; «Cor de destaque» (uma cor para toda a app ou qualquer cor à escolha); confirmar antes de terminar o treino. Falta o Telmo ver no iPhone.

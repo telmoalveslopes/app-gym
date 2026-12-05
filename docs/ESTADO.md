@@ -1,6 +1,6 @@
 # App Gym: estado do projeto
 
-> Documento de referência, atualizado a cada alteração. Última atualização: **04-12-2026, versão `appgym-v43`**.
+> Documento de referência, atualizado a cada alteração. Última atualização: **05-12-2026, versão `appgym-v44`**.
 > Para retomar o trabalho noutra conversa, ler primeiro **[CONTINUAR.md](CONTINUAR.md)**.
 
 ## 1. O que é
@@ -85,6 +85,7 @@ Nota: no plano grátis, um projeto Supabase sem uso durante 7 dias fica em pausa
 - `src/js/33-food-fav.js`: alimentos favoritos (`S.fav`, separador «★ Favoritos» ao adicionar comida).
 - `src/js/34-share-routine.js`: partilhar uma rotina por código de texto (`AGR1.…`) e «Importar rotina».
 - `src/js/38-set-prs.js`: recordes em cada série (Peso, 1RM, Volume, Reps, Tempo, Distância), calculados na hora a partir do histórico (nada guardado).
+- `src/js/39-viewport.js`: menu de baixo no sítio certo no iPhone (esconde com o teclado aberto e repõe ao fechar/voltar à app).
 - `src/vendor/zxing.min.js`: leitor de códigos de barras para o iPhone (o Safari não tem `BarcodeDetector`).
 - `tests/data-safety.mjs` e `scripts/dupnames.mjs`: correm no `npm run check` (dados antigos não se perdem; nomes repetidos entre ficheiros).
 - `supabase/emails/`: modelos dos emails automáticos e guia para ligar o envio (SMTP) e colar os modelos (`LEIA-ME.md`).
@@ -102,6 +103,7 @@ Nota: no plano grátis, um projeto Supabase sem uso durante 7 dias fica em pausa
 6. Commit e push para `main` (publica sozinho).
 
 ## 6. Histórico de alterações
+- **05-12-2026** (`appgym-v44`), reporte do Telmo: no iPhone o menu de baixo ficou a meio do ecrã até fechar e abrir a app (problema conhecido do Safari em apps do ecrã principal: depois de o teclado abrir/fechar ou ao voltar de outra app, as barras `position:fixed` ficam fora do sítio). Ficheiro novo `src/js/39-viewport.js`: com o teclado aberto o menu, a barra «Treino em curso» e a do descanso escondem-se (`body.kb`, detetado com `visualViewport`, ignorando o zoom); quando o teclado fecha, ao sair de um campo, ao voltar à app (`visibilitychange`/`pageshow`) ou ao rodar, repõe o deslocamento e obriga as barras a recalcular a posição. Não dá para reproduzir o erro no Chromium: testado que não há erros e que o menu se esconde/volta; falta confirmar no iPhone.
 - **04-12-2026 (6)** (`appgym-v43`), pedido do Telmo: «Iniciar treino livre» estava colado a «Recordes / Exercícios» (a fila não tinha margem): agora 12 px. Verificação de espaços em toda a app com um detetor automático (caixas com fundo/borda umas por cima das outras a menos de 8 px) em todos os separadores e 20 ecrãs secundários (definições, objetivos, lembretes, alimento, criar alimento, detalhe do exercício, perfil…), mais revisão das capturas: não havia mais casos. Aproveitado: detalhe do exercício mostrava «57.3 kg» e o gráfico «57.3» (agora `numL`).
 - **04-12-2026 (5)** (`appgym-v41`/`v42`), pedidos do Telmo:
   - **Cores personalizáveis**: 4 temas novos em `TH` (`02-theme.js`): Rosa choque, Ciano (escuros), Rosa claro, Menta (claros). **Cor de destaque** em Definições → Geral (`S.set.acc`, campo novo com valor por omissão `''`): vazio = uma cor por secção (como sempre); senão a mesma cor em toda a app (rosa choque, ciano, azul, roxo, verde, lima, dourado, laranja, vermelho, lilás, ou qualquer cor no arco-íris `<input type=color>`). `applyTheme` põe a cor em `--c-hoje/hab/tr/nut/pf` e `--ac`. `acc` está em `SDINST` (muda logo, não se perde ao gravar outras definições). Sincronização testada com `test:cloud`.

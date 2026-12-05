@@ -370,3 +370,5 @@ body.wbon main{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}body
 .fq .sheet{width:100%;max-width:560px;background:var(--card);border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s ease}
 .fq.on .sheet{transform:none}
 @media (prefers-reduced-motion:reduce){.fq,.fq .sheet{transition:none}}
+/* teclado aberto no iPhone: esconder as barras de baixo (05-12-2026) */
+body.kb nav,body.kb #wb,body.kb #rt{visibility:hidden}
