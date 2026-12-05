@@ -58,7 +58,7 @@ function finQuick(){const ac=(S.set.cardio||[]).filter(c=>+c.n>0),goal=k=>{const
 const l=FINQ.filter(q=>exInfo(q[0]).t).sort((a,b)=>(goal(b[1])?1:0)-(goal(a[1])?1:0));
 return `<div class="sh" style="margin-top:18px"><span>⚡ ${x('fs_q')}</span></div><div class="chips">${l.map(q=>{const g=goal(q[1]),n=g?finWeek(q[1]):0;return `<button class="chip${g&&n>=g?' on':''}" onclick="A.cardio('${q[0]}')">${finEm(q[1])} ${esc(xn(q[0]))}${g?` <small>${n}/${g}</small>`:''}</button>`}).join('')}</div>
 <div class="mut" style="font-size:12px;margin:6px 2px 0">${ac.length?x('fs_qh'):x('fs_qh0')}</div>`}
-Object.assign(A,{cardio(n){if(W){tab='treino';return R()}SM=null;WMIN=0;W={name:xn(n),t:Date.now(),ex:[newEx(n,1)]};tab='treino';save();R()}});
+// A.cardio (registo rápido) está em 42-quick-cardio.js
 Object.assign(D,{fs_t:['Treino concluído!','Workout complete!'],fs_n:['treino n.º {n}','workout #{n}'],fs_pr:['Recordes neste treino','Records this workout'],fs_nopr:['Sem recordes desta vez. Continua, eles chegam! 💪','No records this time. Keep going, they will come! 💪'],
 fs_see:['Ver treino','View workout'],fs_ok:['Fechar','Close'],fs_q:['Cardio rápido','Quick cardio'],fs_beta:['teste','test'],fs_hab:['Hábitos feitos','Habits done'],fs_qh:['Os números são as sessões desta semana da tua Atividade. Contam também nos hábitos.','Numbers are this week\'s sessions from your Activity. They also count for habits.'],fs_qh0:['Junta o teu cardio em Perfil → Atividade para ver aqui as sessões da semana.','Add your cardio in Profile → Activity to see weekly sessions here.']});
 // quadrado «Volume» de um treino guardado: num treino sem pesos mas com distância mostra a distância (em vez de «0 kg»)

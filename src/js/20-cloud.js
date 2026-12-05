@@ -28,7 +28,7 @@ async function cloudInit(){if(!CLOUD_ON){drawSY();return}authUrl();
 SB=supabase.createClient(CC.url,CC.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:K+'_auth'}});
 SB.auth.onAuthStateChange((ev,ses)=>{CU=ses?ses.user:null;if(ev=='PASSWORD_RECOVERY'){RECOV=1;openST('conta')}
 if((ev=='INITIAL_SESSION'||ev=='SIGNED_IN')&&CU)setTimeout(cloudPull,0);if(ev=='INITIAL_SESSION'&&!CU)setSY('sn');if(ev=='SIGNED_OUT')setSY('sn');if(ST)drawST();R()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden')cloudPush();else if(CU)cloudPull()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden'){try{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!(a.closest&&a.closest('#cqs')))a.blur()}catch(e){}cloudPush()}else if(CU)cloudPull()});
 addEventListener('online',()=>{if(CU)cloudPull()});addEventListener('pagehide',()=>cloudPush())}
 // chamado por save(): marca alterações e envia passado 1,5 s
 function cloudQ(){CMETA.dirty=1;cmSave();if(!CU)return;clearTimeout(CT);setSY('pend');CT=setTimeout(cloudPush,1500)}

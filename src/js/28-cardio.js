@@ -25,7 +25,7 @@ if(k=='p500')return mmss(Math.round(s/(d*2)))+' /500 m';if(k=='p100')return mmss
 const CXA=new Set(['pace','spd','p500','p100']);
 function cxCard(e,i){const ks=cxKeys(e.name,e.t);if(!ks)return'';const c=e.cx||{};
 return `<div class="cxb">${ks.map(k=>{const a=CXA.has(k),au=a&&cxAuto(k,e);
-if(k=='pace')return `<label class="cxf"><span>${lx(CXL[k])}</span><input type="text" inputmode="numeric" placeholder="mm:ss /${U.d()}" value="${au?au.split(' ')[0]:''}" onchange="A.cxp(${i},this.value)"><small>${au?x('cx_auto'):x('cx_ph')}</small></label>`;
+if(k=='pace')return `<label class="cxf"><span>${lx(CXL[k])}</span><input type="text" inputmode="numeric" oninput="tmask(this)" placeholder="mm:ss /${U.d()}" value="${au?au.split(' ')[0]:''}" onchange="A.cxp(${i},this.value)"><small>${au?x('cx_auto'):x('cx_ph')}</small></label>`;
 if(a)return `<div class="cxf"><span>${lx(CXL[k])}</span><b>${au||'–'}</b></div>`;
 return `<label class="cxf"><span>${lx(CXL[k])}</span><input type="text" inputmode="decimal" value="${c[k]??''}" onchange="A.cxs(${i},'${k}',this.value)"></label>`}).join('')}</div>`}
 // resumo (histórico e detalhe do treino)

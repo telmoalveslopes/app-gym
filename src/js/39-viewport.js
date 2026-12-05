@@ -11,4 +11,4 @@ const check=()=>{if(!vv)return;const open=(vv.scale||1)<1.05&&window.innerHeight
 if(vv){vv.addEventListener('resize',check);vv.addEventListener('scroll',check)}
 document.addEventListener('focusout',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))setTimeout(()=>{check();later()},60)});
 window.addEventListener('orientationchange',later);window.addEventListener('pageshow',later);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)later()})})();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){check();later()}})})();

@@ -16,7 +16,7 @@ const exInfo=n=>S.custom.find(c=>c.n===n)||EXM.get(n)||{n,g:'Cardio e corpo inte
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 // durações (reporte #26): a partir de 60 min mostra horas: «1 h 15 min», cronómetro «1:15:00»
 const fdur=m=>{m=Math.round(+m||0);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')},hms=s=>s<3600?mmss(s):Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
-const parseT=v=>{v=String(v).trim();if(!v)return'';if(v.includes(':')){const a=v.split(':').map(Number);return a.length==3?a[0]*3600+a[1]*60+a[2]:a[0]*60+(a[1]||0)}return+v||''};
+const parseT=v=>{v=String(v).trim().replace(/[.,;]/g,':');if(!v)return'';if(v.includes(':')){const a=v.split(':').map(Number);return a.length==3?a[0]*3600+a[1]*60+a[2]:a[0]*60+(a[1]||0)}return+v||''};
 // --- unidades: os dados ficam SEMPRE em métrico (kg, km, m, cm, ml); só o que se mostra e se escreve muda ---
 const UF=()=>({w:S.set.uw=='lb'?2.20462262:1,d:S.set.ud=='mi'?0.621371192:1,m:S.set.ud=='mi'?3.2808399:1,h:S.set.uh=='in'?1/2.54:1,v:S.set.uv=='oz'?1/29.5735296:1});
 const U={w:()=>S.set.uw=='lb'?'lb':'kg',d:()=>S.set.ud=='mi'?'mi':'km',m:()=>S.set.ud=='mi'?'ft':'m',h:()=>S.set.uh=='in'?'in':'cm',v:()=>S.set.uv=='oz'?'fl oz':'ml'};

@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **05-12-2026**, versão publicada **`appgym-v57`**.
+> Ler isto primeiro. Ponto de situação em **05-12-2026**, versão publicada **`appgym-v58`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -203,3 +203,5 @@ O antigo está no git; o que ainda falta está em «⏳ Pendente» (no topo) e e
 **05-12-2026 (`appgym-v56`)** · Revisão geral: 7 correções (hábitos %, «Desde», recordes de cardio, distância em treinos de cardio, ml na pesquisa, «1 série», inglês). O Telmo decidiu que o Perfil (Evolução) conta só recordes de PESO (ver v57).
 
 **05-12-2026 (`appgym-v57`)** · Perfil → Evolução: rótulo «Recordes de peso» (decisão do Telmo: contar só recordes de peso).
+
+**05-12-2026 (`appgym-v58`)** · Cardio rápido = só registar (folha com distância/tempo/pace, sem cronómetro); campos de tempo com «:» automático; minimizar já não perde o que se está a escrever. Falta o Telmo experimentar no iPhone (teclado por cima da folha: a folha ajusta-se ao `visualViewport`).
