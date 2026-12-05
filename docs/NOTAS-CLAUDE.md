@@ -19,6 +19,8 @@
 - `npm run test:cloud` serve uma **cópia** da app com base de dados falsa (porta 5181; `npm run test:cloud -- 5182` para outra) e não termina sozinho. **A cópia é feita quando arranca: depois de mudar o código, reiniciar o servidor**, senão testa-se o código antigo.
 
 ## Armadilhas já encontradas
+- Os registos de comida guardam só o NOME do alimento + gramas. Mudar o nome de um alimento obriga a trocá-lo em `S.nlog`, `S.cmeals`, `S.fav` e `S.barcodes` (ver `cfRename` em `41-food-edit.js`), senão os dias antigos perdem as calorias.
+- A classe CSS `.stk` já existe (barra empilhada): não a reutilizar para outra coisa.
 - (05-12-2026) iPhone, app do ecrã principal: barras `position:fixed` podem ficar a meio do ecrã depois do teclado ou ao voltar à app. Tratado em `39-viewport.js`; uma barra fixa nova deve entrar na lista de lá (`nav,#wb,#rt`) e na regra `body.kb` do CSS.
 - **(04-12-2026) Números para mostrar**: usar `numL(v)` (ou `fu`/`fvol`) e nunca o número cru, senão aparece «3.3» em português. Dentro de campos usar `numI(v)` (sem espaços de milhares, que a leitura não aceita).
 - (04-12-2026) Revisão visual automática: script Playwright que semeia dados (treinos com `A.start`+`A.fin`, `S.nlog`, `S.wlog`, hábitos) e tira capturas por ecrã em claro/escuro. As capturas `fullPage` deixam a barra de baixo a meio da imagem: tirar várias do tamanho do ecrã a descer.
