@@ -24,7 +24,7 @@ function drawWB(){const b=$('#wb');if(!b)return;const on=!!(W&&(tab!='treino'||W
 b.innerHTML=on?`<button onclick="A.wres()"><span class="grow"><small>${x('wcur')}</small><b>${esc(W.name)} · <span id="tm">${hms(Math.floor((Date.now()-W.t)/1e3))}</span></b></span><span class="wbr">${x('wres')}</span></button>`:''}
 Object.assign(A,{
 wmin(){WMIN=1;tab='treino';R();try{scrollTo(0,0)}catch(e){}},
-wres(){WMIN=0;tab='treino';R();try{scrollTo(0,0)}catch(e){}},
+wres(){WMIN=0;tab='treino';R();wkGo()},
 wkcfg(){WKCFG=!WKCFG;R()},
 wkpi(k){let l=wkpiOn().slice();const i=l.indexOf(k);if(i>=0){if(l.length>1)l.splice(i,1)}else{if(l.length>=4)l.shift();l.push(k)}S.set.wkpi=WKPI_ALL.filter(z=>l.includes(z));save();R()}});
 // #18: ✓ numa série vazia usa os valores da vez anterior (o que aparece a cinzento), como na Hevy; se não houver, os da série de cima
@@ -48,3 +48,10 @@ ${pend?`<div class="mut" style="margin:-4px 0 12px">⚠️ ${x('fq_pend').replac
 q.style.display='flex';q.offsetHeight;q.classList.add('on')}
 function finNo(){const q=$('#fq');if(q){q.classList.remove('on');q.style.display='none'}}
 Object.assign(D,{fq_t:['Terminar o treino?','Finish the workout?'],fq_no:['Continuar a treinar','Keep training'],fq_pend:['Tens {n} série(s) preenchida(s) por marcar com ✓.','You have {n} filled set(s) not ticked ✓.'],fq_none:['Ainda não marcaste nenhuma série.','You have not ticked any set yet.']});
+
+// voltar ao treino no exercício onde se estava (05-12-2026, pedido do Telmo): na mesma sessão volta à posição exata
+// onde se estava; ao abrir a app de novo vai para o exercício da última série marcada (W.lxn), ou o seguinte se esse já acabou
+let WSY=null;window.addEventListener('scroll',()=>{if(tab=='treino'&&W&&!WMIN)WSY=window.scrollY},{passive:true});
+function wkCur(){if(!W||!W.ex.length)return 0;const left=e=>e.sets.some(z=>!z.ok);let s=W.lxn!=null?W.ex.findIndex(e=>e.name===W.lxn):-1;
+if(s<0)return Math.max(0,W.ex.findIndex(left));if(left(W.ex[s]))return s;for(let k=s+1;k<W.ex.length;k++)if(left(W.ex[k]))return k;return s}
+function wkGo(fresh){if(!W||WMIN||tab!='treino')return;const y=fresh?null:WSY;const go=()=>{try{if(y!=null&&y>0){window.scrollTo(0,y);return}const i=wkCur(),c=document.getElementById('ex'+i);if(i>0&&c){const h=($('.wtop')||{}).offsetHeight||0;window.scrollTo(0,Math.max(0,c.getBoundingClientRect().top+window.scrollY-h-8))}else window.scrollTo(0,0)}catch(e){}};go();requestAnimationFrame(go)}

@@ -3,5 +3,5 @@ $('#n').innerHTML=['hoje','habitos','treino','nutri','perfil',...(typeof isCo=='
 const updTM=()=>{const t=$('#tm');if(t&&W)t.textContent=hms(Math.floor((Date.now()-W.t)/1e3))};setInterval(updTM,1000);
 if(S.set.home&&!W&&['hoje','habitos','treino','nutri','perfil'].includes(S.set.home))tab=S.set.home;
 if(W)tab='treino'; // #25: treino a meio → a app abre nele (continua guardado em S.W)
-R();if(typeof cloudInit=='function')cloudInit();
+R();if(W&&typeof wkGo=='function')setTimeout(()=>wkGo(1),50);if(typeof cloudInit=='function')cloudInit();
 

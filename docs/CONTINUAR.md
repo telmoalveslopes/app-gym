@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **05-12-2026**, versão publicada **`appgym-v45`**.
+> Ler isto primeiro. Ponto de situação em **05-12-2026**, versão publicada **`appgym-v46`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -87,6 +87,8 @@
 
 ## Feito (terminado e publicado)
 **05-12-2026 (`appgym-v45`)** · Descanso sempre visível (com o teclado aberto ficava escondido). Falta o Telmo confirmar no iPhone.
+
+**05-12-2026 (`appgym-v46`)** · Ao voltar ao treino a app vai para o exercício onde se estava (antes ia para o início). Testado no Chromium: minimizar/continuar, mudar de aba e reabrir.
 
 **05-12-2026 (`appgym-v44`)** · Menu de baixo a meio do ecrã no iPhone: esconde-se com o teclado aberto e volta ao sítio quando o teclado fecha ou ao voltar à app. **Falta o Telmo confirmar no iPhone** (não dá para reproduzir no computador).
 
