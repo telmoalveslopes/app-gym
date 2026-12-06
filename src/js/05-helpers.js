@@ -7,7 +7,7 @@ const fd=d=>d.slice(8)+'/'+d.slice(5,7);
 // BETA: para funções em teste, que só ligam ao abrir a app com ?beta=1 no endereço (pedido do Telmo: ver antes de publicar).
 // Neste momento nenhuma função usa (o cardio e os líquidos do #36 foram aprovados e ligados para todos a 05-12-2026).
 const BETA=(()=>{try{return /[?&]beta=1/.test(location.search)}catch(e){return false}})();
-const wH=d=>((S.nlog[d]||{}).w||[]).reduce((a,e)=>a+(+e.g||0),0)+(typeof liqW=='function'?liqW(d):0),wml=d=>wH(d)+(typeof liqML=='function'?liqML(d):0),wgoal=()=>Math.round(TG()[32]/250)*250||2000,wok=d=>wml(d)>=wgoal();
+const wH=d=>((S.nlog[d]||{}).w||[]).reduce((a,e)=>a+(+e.g||0),0)+(typeof liqW=='function'?liqW(d):0),wml=d=>wH(d)+(typeof liqML=='function'?liqML(d):0),wgAuto=()=>Math.round(TG()[32]/250)*250||2000,wgoal=()=>+S.set.wgo>0?Math.round(+S.set.wgo):wgAuto(),wok=d=>wml(d)>=wgoal();
 const hdone=(h,d)=>h.ak?!!(h.done[d]||(typeof akDone=='function'&&akDone(h.ak,d))):h.auto?!!(h.done[d]||S.workouts.some(w=>w.date===d)):h.aw?!!(h.done[d]||wok(d)):!!h.done[d];
 const streak=h=>{let n=0,i=hdone(h,back(0))?0:1;while(i<400&&hdone(h,back(i))){n++;i++}return n};
 const wk=(h,d)=>wdays(d).filter(y=>y<=d&&hdone(h,y)).length;

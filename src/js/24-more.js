@@ -4,8 +4,16 @@
 const NLV=()=>S.set.nview!='eaten';
 
 // --- água: escolher a quantidade bebida ---
+// meta de água ajustável (06-12-2026, pergunta do Telmo): toca em «770 / 2500 ml ✏️». Campo novo e opcional S.set.wgo (ml);
+// sem ele (ou «Automática») continua 35 ml por kg de peso.
+let WGE=0;
+function wgEdit(){const au=wgAuto(),cur=+S.set.wgo>0?+S.set.wgo:0,ch=S.set.uv=='oz'?[1500,2000,2500,3000,3500,4000]:[1500,2000,2500,3000,3500,4000];
+return `<div class="wge"><div class="mut" style="font-size:13px;margin-bottom:6px">🎯 ${x('wg_t')}</div><div class="chips"><button class="chip${cur?'':' on'}" onclick="wgSet(0)">${x('wg_auto')} · ${fu('v',au)}</button>${ch.map(v=>`<button class="chip${cur==v?' on':''}" onclick="wgSet(${v})">${fu('v',v)}</button>`).join('')}</div>
+<div class="row" style="gap:8px;margin-top:8px"><input id="wgi" type="text" inputmode="numeric" placeholder="${x('wg_oth')} (${U.v()})" value="${cur&&!ch.includes(cur)?uIn('v',cur):''}" style="flex:1;min-width:0;text-align:left"><button class="btn sm" onclick="wgSet(+uOut('v',$('#wgi').value)||0,1)">OK</button></div>
+<div class="mut" style="font-size:12px;margin-top:6px">${x('wg_h').replace('{w}',fu('w',+S.set.w||70))}</div></div>`}
+function wgSet(v,typed){if(typed&&!(v>=300&&v<=8000))return alert(x('wg_bad'));if(v>0)S.set.wgo=Math.round(v);else delete S.set.wgo;WGE=0;save();R()}
 function waterCard(d){const l=((S.nlog[d]||{}).w||[]),ml=wml(d),wg=wgoal(),p=Math.min(100,wg?ml/wg*100:0),dr=liqDrinks(d),dml=dr.reduce((a,b)=>a+(b.w?0:b.h),0),dkc=Math.round(dr.reduce((a,b)=>a+b.kc,0)),pw=Math.min(p,wg?wH(d)/wg*100:0),q=S.set.uv=='oz'?[5,8,12,16,24]:[150,250,330,500,750];
-return `<div class="card"><div class="meal"><b class="grow">💧 ${x('liq')}</b><span class="mut"><b style="color:var(--tx)">${uIn('v',ml)}</b> / ${fu('v',wg)}</span></div>
+return `<div class="card"><div class="meal"><b class="grow">💧 ${x('liq')}</b><button class="lnk mut" style="padding:0" onclick="WGE=!WGE;R()" aria-label="${x('wg_t')}"><b style="color:var(--tx)">${uIn('v',ml)}</b> / ${fu('v',wg)} ✏️</button></div>${WGE?wgEdit():''}
 <div class="wbar"><i style="width:${p}%;${dr.length?`background:linear-gradient(90deg,var(--wtr,#3aa0ff) ${p?pw/p*100:0}%,#9fd3ff ${p?pw/p*100:0}%)`:''}"></i></div>
 ${dr.length?`<div class="lqd"><div class="mut" style="font-size:12px;margin:8px 0 4px"><span class="lqk"></span>${x('wtr')} ${fu('v',wH(d))} · <span class="lqk b"></span>${x('liq_o')} ${fu('v',dml)} · 🔥 ${dkc} kcal</div>${dr.some(b=>b.h<b.ml)?`<div class="mut" style="font-size:12px;margin:-2px 0 4px">${x('liq_h')}</div>`:''}${dr.map(b=>`<div class="lqi"><span class="grow">${b.e} ${esc(xn(b.n))} <small class="mut">· ${esc(mname(b.m))}</small></span><span class="mut">${fu('v',b.ml)}${b.h<b.ml?` → <b class="${b.h<b.ml*.6?'lqlow':''}">💧 ${fu('v',b.h)}</b>`:''} · ${Math.round(b.kc)} kcal</span></div>`).join('')}</div>`:''}
 <div class="chips" style="margin-top:10px">${q.map(v=>{const m=S.set.uv=='oz'?Math.round(v*29.5735):v;return `<button class="chip" onclick="A.wadd(${m})">＋ ${v} ${U.v()}</button>`}).join('')}</div>
@@ -280,7 +288,7 @@ const s=norm(n);return Math.round(ml*(/cafe|coffee|expresso|espresso/.test(s)?.9
 // água posta numa refeição conta como água; as outras bebidas à parte, pelo que hidratam de verdade (h)
 const liqML=d=>liqDrinks(d).reduce((a,b)=>a+(b.w?0:b.h),0),liqW=d=>liqDrinks(d).reduce((a,b)=>a+(b.w?b.ml:0),0);
 const LIQC='~liq'; // filtro da pesquisa de comida: todos os líquidos (isLiq), não só a categoria Bebidas
-Object.assign(D,{liq:['Líquidos','Fluids'],liq_o:['Outras bebidas','Other drinks'],liq_h:['→ 💧 = o que hidrata de verdade (o álcool faz perder líquido; o café um pouco).','→ 💧 = what actually hydrates (alcohol makes you lose fluid; coffee slightly).'],liq_add:['Bebida com calorias','Drink with calories'],liq_addh:['Leite, sumo, café, batido, pré-treino… Escolhe a refeição: as calorias contam lá e os ml aparecem aqui sozinhos.','Milk, juice, coffee, shake, pre-workout… Pick the meal: calories count there and the ml show up here automatically.']});
+Object.assign(D,{wg_t:['Meta de água por dia','Daily water goal'],wg_auto:['Automática','Automatic'],wg_oth:['Outra','Other'],wg_bad:['Escreve um valor entre 300 e 8000 ml.','Enter a value between 300 and 8000 ml.'],wg_h:['Automática = 35 ml por kg do teu peso ({w}). Em dias de muito calor ou treino longo, bebe mais.','Automatic = 35 ml per kg of your weight ({w}). On very hot days or long workouts, drink more.'],liq:['Líquidos','Fluids'],liq_o:['Outras bebidas','Other drinks'],liq_h:['→ 💧 = o que hidrata de verdade (o álcool faz perder líquido; o café um pouco).','→ 💧 = what actually hydrates (alcohol makes you lose fluid; coffee slightly).'],liq_add:['Bebida com calorias','Drink with calories'],liq_addh:['Leite, sumo, café, batido, pré-treino… Escolhe a refeição: as calorias contam lá e os ml aparecem aqui sozinhos.','Milk, juice, coffee, shake, pre-workout… Pick the meal: calories count there and the ml show up here automatically.']});
 
 // recordes de cardio (05-12-2026, revisão): «Mais reps» não faz sentido numa corrida. Mostra a maior distância, o maior tempo
 // e o melhor ritmo (só séries com distância e tempo) — numa série ou na sessão inteira, o que for maior.

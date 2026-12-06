@@ -411,3 +411,5 @@ body.kb nav,body.kb #wb{visibility:hidden} /* o descanso (#rt) nunca se esconde 
 .cses{display:flex;align-items:center;gap:8px;margin-top:8px}
 .cses .seg{margin:0;flex:0 0 auto}.cses .seg button{padding:6px 10px}
 .cses input{flex:1;min-width:0;font-size:17px}
+/* meta de água (06-12-2026) */
+.wge{background:var(--bg);border-radius:14px;padding:10px 12px;margin:8px 0}
