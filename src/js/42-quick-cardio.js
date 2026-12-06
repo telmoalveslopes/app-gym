@@ -6,6 +6,9 @@
 let CQ=null;
 // campo de tempo com o teclado numérico do iPhone (que não tem «:»): os dois-pontos põem-se sozinhos (530 → 5:30, 13000 → 1:30:00)
 function tmask(el){const d=el.value.replace(/\D/g,'').slice(0,6);el.value=d.length>4?d.slice(0,-4)+':'+d.slice(-4,-2)+':'+d.slice(-2):d.length>2?d.slice(0,-2)+':'+d.slice(-2):d}
+// reps (06-12-2026, Telmo: «não faz sentido dar para pôr vírgula nas reps»): só algarismos ao escrever e sempre número inteiro
+function rmask(el){const v=el.value.replace(/\D/g,'').slice(0,4);if(v!==el.value)el.value=v}
+const repN=v=>{v=String(v??'').trim().replace(',','.');if(v==='')return'';const n=Math.round(+v);return isFinite(n)&&n>0?n:0};
 const cqPace=n=>{const ks=cxKeys(n,exInfo(n).t)||[];return ks.find(k=>CXA.has(k))||null};
 const cqEx=()=>{const t=exInfo(CQ.n).t;return{name:CQ.n,t,...(CQ.kc>0?{cx:{kcal:CQ.kc}}:{}),sets:[{reps:0,kg:0,time:Math.round(CQ.time)||0,dist:t=='dd'?Math.round(CQ.dist*1000)/1000||0:0,ty:'n'}]}};
 const cqVal=k=>{const e=$('#cq_'+k);return e?e.value:''};
