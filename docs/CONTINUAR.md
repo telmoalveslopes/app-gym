@@ -227,3 +227,5 @@ O antigo está no git; o que ainda falta está em «⏳ Pendente» (no topo) e e
 **06-12-2026 (`appgym-v68`)** · Voltar ao treino vai para a próxima série por fazer. **Para o Claude do PC:** ajudar o Telmo a ligar o Supabase só de leitura e instalar o WebKit — passos em `docs/FERRAMENTAS.md`.
 
 **06-12-2026 (`appgym-v69`)** · Meta de água ajustável (toque em «… / 2500 ml ✏️» no cartão Líquidos).
+
+**06-12-2026** · `.mcp.json` com o Supabase **só de leitura** (entrada pelo browser, sem chave). **Para o Claude do PC:** ajudar o Telmo a aceitar o servidor e fazer `/mcp` → Authenticate; depois instalar o WebKit (`npm i -g playwright` + `npx playwright install webkit`). Passos em `docs/FERRAMENTAS.md`.

@@ -84,6 +84,7 @@ docs/ESTADO.md        estado do projeto e histórico (atualizado a cada mudança
 docs/IPHONE-NATIVO.md plano para passar a app nativa no iPhone (TestFlight/App Store)
 docs/GUIA-TESTADORES.md  mensagem e guia para quem vai testar a app
 docs/SEGURANCA.md     revisão de segurança e arquitetura (30-11-2026)
+.mcp.json             Supabase só de leitura para o Claude Code (entrada pelo browser; ver docs/FERRAMENTAS.md)
 docs/FERRAMENTAS.md   ferramentas extra para o Claude no PC (Supabase só leitura, WebKit)
 docs/TELEMOVEL.md     trabalhar na app só com o iPhone (Claude Code na nuvem, reportes, publicar)
 docs/PARA-FAZER.md    ideias e tarefas não urgentes

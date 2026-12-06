@@ -10,30 +10,35 @@ O Telmo mandou um vídeo com ferramentas para o Claude Code (Supabase, Vercel, S
 | **Superpowers** | Instruções para o Claude planear antes de fazer. Não muda a app. | Não é preciso. |
 | **Simulador de iOS** | Precisa de um Mac com Xcode; o Telmo usa Windows. | Não dá. Em vez disso: **WebKit do Playwright** (o motor do Safari), passos abaixo. |
 
-## 1. Supabase só de leitura (no PC, Claude Code)
+## 1. Supabase só de leitura (no PC, Claude Code) — já preparado no repositório (06-12-2026)
 Assim o Claude pode ler os reportes (`feedback`) e ver tabelas, mas **não consegue mudar nem apagar nada**.
 O SQL que mude dados continua a ser corrido à mão pelo Telmo, como até aqui.
 
-1. Em supabase.com → foto da conta (canto) → **Account → Access Tokens → Generate new token**. Nome: `claude-pc`. Copiar o token.
-   Este token é pessoal: **nunca** vai para o repositório nem para o chat.
-2. Num terminal na pasta `C:\App_ginásio` (pôr o token no lugar de `O_TEU_TOKEN`):
-   ```
-   claude mcp add supabase -s local -e SUPABASE_ACCESS_TOKEN=O_TEU_TOKEN -- npx -y @supabase/mcp-server-supabase@latest --read-only --project-ref=zcqfceygctyqsjexangc
-   ```
-   (`-s local` = só neste PC e nesta pasta; não vai para o git.)
-3. Abrir o Claude Code de novo e escrever `/mcp`: deve aparecer `supabase` ligado.
+O ficheiro `.mcp.json` (na raiz do repositório) já tem o servidor do Supabase **só de leitura** e **só para o projeto da app**:
+`https://mcp.supabase.com/mcp?project_ref=zcqfceygctyqsjexangc&read_only=true`. Não tem nenhuma chave: a entrada faz-se no browser.
+
+O que o Telmo faz no PC (uma vez):
+1. Na pasta `C:\App_ginásio`: `git pull` (para receber o `.mcp.json`) e abrir o Claude Code.
+2. O Claude Code pergunta se quer usar o servidor `supabase` deste projeto → **aceitar**.
+3. Escrever `/mcp` → `supabase` → **Authenticate**. Abre o browser: entrar na conta do Supabase e **autorizar**.
 4. Experimentar: «lê os reportes novos dos testadores».
 
-Se o comando tiver mudado entretanto, o Claude do PC deve confirmar na documentação do Supabase («Supabase MCP server»)
-e manter sempre `--read-only` e o `--project-ref` do projeto da app.
+Nunca tirar o `read_only=true` nem o `project_ref` do `.mcp.json`. Se um dia for preciso escrever na base de dados,
+continua a ser SQL corrido à mão pelo Telmo no site do Supabase.
 
-Nas sessões na nuvem (iPhone) isto não existe: aí continua o botão «📋 Copiar os novos para o Claude».
+Nas sessões na nuvem (iPhone) o servidor aparece mas não tem a entrada feita: aí continua o botão «📋 Copiar os novos para o Claude».
+
+Alternativa (se a entrada pelo browser falhar): gerar um token em supabase.com → Account → Access Tokens e correr no PC
+`claude mcp add supabase -s local -e SUPABASE_ACCESS_TOKEN=O_TEU_TOKEN -- npx -y @supabase/mcp-server-supabase@latest --read-only --project-ref=zcqfceygctyqsjexangc`
+(o token nunca vai para o repositório nem para o chat).
 
 ## 2. Testar com o motor do Safari (WebKit), no PC
 O Chromium não se porta como o Safari do iPhone (teclado, barras fixas, datas). O Playwright tem o WebKit, que é o motor do Safari:
 ```
+npm i -g playwright
 npx playwright install webkit
 ```
-Depois, nos testes, usar `const {webkit, devices} = require('playwright')` e `webkit.launch()` com `devices['iPhone 13']`.
+(instalar à parte, com `-g`, e **não** como dependência do projeto: nas sessões na nuvem o Playwright já vem instalado com
+o Chromium, e outra versão no `node_modules` deixava de o encontrar.) Depois, nos testes, usar `const {webkit, devices} = require('playwright')` e `webkit.launch()` com `devices['iPhone 13']`.
 Não é um iPhone a sério (o teclado virtual não aparece), mas apanha mais problemas do Safari do que o Chromium.
 Nas sessões na nuvem o Playwright só tem o Chromium; não correr `playwright install` lá.
