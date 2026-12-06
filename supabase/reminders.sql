@@ -32,6 +32,17 @@ grant select on public.app_data to service_role;
 grant select, insert, update, delete on public.push_subs to service_role;
 grant select, insert on public.push_vapid to service_role;
 
+-- 2b) Treino em curso (06-12-2026): fim do descanso por enviar (um por aparelho). Só o servidor mexe.
+create table if not exists public.push_live (
+  endpoint text primary key references public.push_subs(endpoint) on delete cascade,
+  at       timestamptz not null,   -- quando o descanso acaba
+  tok      text not null,          -- muda a cada pedido: um aviso antigo não sai se o descanso mudou
+  msg      jsonb not null
+);
+alter table public.push_live enable row level security;
+revoke all on public.push_live from anon, authenticated;
+grant select, insert, update, delete on public.push_live to service_role;
+
 -- 3) Chamar a função a cada minuto
 create extension if not exists pg_cron;
 create extension if not exists pg_net;

@@ -61,3 +61,4 @@
 - Conversas antigas da App Gym (26-11 a 06-12-2026) apagadas a pedido do Telmo a 06-12-2026, depois de confirmar que tudo o que tinham está nos `docs/`. O que se decidiu fica aqui, no `CONTINUAR.md` e no `ESTADO.md`, nunca só numa conversa.
 
 - **«Os meus» vs «Refeições» (06-12-2026):** para o Telmo, «Refeições» = receitas/combinações com vários itens (`S.cmeals`); «Os meus» = só os alimentos que ele criou porque não estavam na base de dados. O que vem do código de barras/online/USDA/PT também vai para `S.cfoods` (com `src`), mas não é «dele»: usar `cfMine(f)`.
+- **Live Activity (06-12-2026):** impossível em app web no iPhone (só nativas, ActivityKit). Alternativa feita: notificações pelo servidor (`47-live.js` + ramo `live` da função `reminders`). «Sem atraso» = a função espera com `EdgeRuntime.waitUntil` (limite de 150 s no plano grátis). No hidden do iPhone não fazer `await` antes do `fetch` (keepalive): a página pode parar logo.

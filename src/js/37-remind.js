@@ -29,6 +29,7 @@ const rows=(S.rem||[]).map((r,i)=>{const pr=RPRE.find(z=>z[0]==r.k)||RPRE[7];ret
 ${r.k=='wk'?`<div class="mut" style="font-size:13px;margin-top:6px">${x('rm_wkh')}</div>`:''}</div>`}).join('');
 p.innerHTML=`<div class="w" style="padding-bottom:40px"><div style="display:flex;align-items:center;gap:6px"><h1 style="flex:1">🔔 ${x('rm_t')}</h1><button class="btn red" onclick="closeRM()">✕</button></div>
 <div class="card">${stBox}${RMS.msg?`<div class="mut" style="margin-top:8px">${esc(RMS.msg)}</div>`:''}</div>
+${st=='on'&&typeof lvCard=='function'?lvCard():''}
 <div class="sh"><span>${x('rm_my')}<span class="cnt">${(S.rem||[]).length}</span></span><button class="lnk" onclick="RMS.add=!RMS.add;drawRM()">＋ ${x('add')}</button></div>
 ${RMS.add||!(S.rem||[]).length?`<div class="card"><div class="mut" style="margin-bottom:6px">${x('rm_pick')}</div><div class="chips" style="flex-wrap:wrap">${RPRE.map(([k,e,t])=>`<button class="chip" onclick="rmAdd('${k}')">${e} ${esc(lx(t))}</button>`).join('')}</div></div>`:''}
 ${rows}<div class="mut" style="margin:12px 2px">${x('rm_h')}</div></div>`}
@@ -44,7 +45,7 @@ const pm=await Notification.requestPermission();if(pm!='granted'){RMS.st=pm=='de
 const pk=(await (await fetch(rmFnUrl()+'?pk=1')).json()).pk;if(!pk)throw new Error('pk');
 const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:rmKey(pk)});
 const j=s.toJSON(),{error}=await SB.from('push_subs').upsert({endpoint:j.endpoint,user_id:CU.id,sub:j,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Lisbon',lang:L,updated_at:new Date().toISOString()});if(error)throw error;
-RMS.st='on';if(!(S.rem||[]).length)RMS.add=1;if(typeof cloudPush=="function")cloudPush();RMS.msg=x('rm_ok')}catch(e){RMS.msg=x('rm_err')+' '+(e&&e.message||'')}RMS.busy=0;drawRM()}
+RMS.st='on';if(typeof lvRef=='function')lvRef();if(!(S.rem||[]).length)RMS.add=1;if(typeof cloudPush=="function")cloudPush();RMS.msg=x('rm_ok')}catch(e){RMS.msg=x('rm_err')+' '+(e&&e.message||'')}RMS.busy=0;drawRM()}
 async function rmOff(){RMS.busy=1;drawRM();try{const r=await navigator.serviceWorker.getRegistration(),s=r&&await r.pushManager.getSubscription();if(s){await SB.from('push_subs').delete().eq('endpoint',s.endpoint);await s.unsubscribe()}RMS.st='off';RMS.msg=''}catch(e){RMS.msg=x('rm_err')+' '+(e&&e.message||'')}RMS.busy=0;drawRM()}
 async function rmTest(){RMS.busy=1;RMS.msg='';drawRM();try{const r=await navigator.serviceWorker.getRegistration(),s=r&&await r.pushManager.getSubscription();
 const o=await (await fetch(rmFnUrl(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({test:s&&s.endpoint})})).json();RMS.msg=o.ok?x('rm_sent'):x('rm_err')}catch(e){RMS.msg=x('rm_err')+' '+(e&&e.message||'')}RMS.busy=0;drawRM()}

@@ -1,6 +1,8 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **06-12-2026**, versão publicada **`appgym-v71`** (v71: «Os meus» só mostra os alimentos criados/corrigidos pelo Telmo).
+> Ler isto primeiro. Ponto de situação em **06-12-2026**, versão publicada **`appgym-v72`** (v71: «Os meus» só com os alimentos do Telmo; v72: notificações do treino em curso e do fim do descanso)
+
+> **⚠️ Por fazer no Supabase (Telmo ou Claude do PC) para a v72 funcionar:** 1) SQL Editor → correr `supabase/live.sql`; 2) Edge Functions → reminders → Code → colar `supabase/functions/reminders/index.ts` → Deploy (Verify JWT continua DESLIGADO). Depois testar no iPhone: começar treino, marcar uma série, bloquear o telemóvel..
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 

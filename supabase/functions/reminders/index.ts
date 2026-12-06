@@ -4,6 +4,10 @@
 // Cada lembrete só vai uma vez por dia (push_subs.sent). O «Hora de treinar» (k='wk') não vai se já treinou nesse dia.
 // As chaves VAPID criam-se aqui na 1.ª vez e ficam na tabela push_vapid (só o servidor lê; ninguém as copia à mão).
 // GET ?pk=1 → chave pública (a app precisa dela para ligar as notificações). POST {test:endpoint} → envia um teste.
+// Treino em curso (06-12-2026): POST {live:{ep,now?,rest?,in?}} ao sair da app a meio do treino → envia já `now` (tag 'wk')
+// e guarda `rest` em push_live para enviar AO SEGUNDO quando o descanso acaba (`in` = ms que faltam, contados no servidor).
+// Sem atraso: a função fica à espera (EdgeRuntime.waitUntil) até à hora certa; descansos longos são apanhados pelo cron de
+// minuto a minuto quando faltam ≤ 70 s. POST {live_off:ep} ao voltar à app → cancela. Só envia uma vez (apaga a linha ao enviar).
 // Publicar: Supabase → Edge Functions → reminders (colar este ficheiro), com «Verify JWT» DESLIGADO (o cron chama sem login).
 import webpush from 'npm:web-push@3.6.7';
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -39,6 +43,19 @@ async function send(s: any, msg: Record<string, string>) {
   }
 }
 
+const T = (v: unknown, n: number) => String(v ?? '').slice(0, n);
+const wait = (ms: number) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
+const bg = (p: Promise<unknown>) => { try { (globalThis as any).EdgeRuntime.waitUntil(p); } catch { /* local */ } };
+// espera até à hora do fim do descanso e envia, se ninguém cancelou nem mudou entretanto (tok)
+async function fire(ep: string, tok: string, at: number) {
+  await wait(at - Date.now());
+  const { data } = await sb.from('push_live').delete().eq('endpoint', ep).eq('tok', tok).select('msg');
+  if (!data?.length) return;
+  const { data: s } = await sb.from('push_subs').select('*').eq('endpoint', ep).maybeSingle();
+  if (s) await send(s, data[0].msg);
+}
+const MAXW = 130000; // limite de vida da função (150 s no plano grátis), com margem
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: H });
   const k = await keys();
@@ -52,6 +69,35 @@ Deno.serve(async (req) => {
     if (!s) return J({ ok: false, error: 'not found' }, 404);
     const r = await send(s, { title: 'App Gym', body: s.lang === 'en' ? 'Notifications are on ✓' : 'Notificações ligadas ✓', tag: 'test' });
     return J({ ok: r > 0 });
+  }
+
+  if (body?.live_off) {
+    await sb.from('push_live').delete().eq('endpoint', String(body.live_off));
+    return J({ ok: true });
+  }
+  if (body?.live) {
+    const l = body.live, ep = String(l.ep || '');
+    const { data: s } = await sb.from('push_subs').select('*').eq('endpoint', ep).maybeSingle();
+    if (!s) return J({ ok: false, error: 'not found' }, 404);
+    await sb.from('push_live').delete().eq('endpoint', ep);
+    const ms = Math.min(+l.in || 0, 30 * 60000);
+    if (l.rest && ms > 0) {
+      const tok = crypto.randomUUID(), at = Date.now() + ms;
+      await sb.from('push_live').insert({ endpoint: ep, at: new Date(at).toISOString(), tok, msg: { title: T(l.rest.title, 80), body: T(l.rest.body, 160), tag: 'wk' } });
+      if (ms <= MAXW) bg(fire(ep, tok, at));
+    }
+    if (l.now) await send(s, { title: T(l.now.title, 80), body: T(l.now.body, 160), tag: 'wk' });
+    return J({ ok: true });
+  }
+
+  // fins de descanso que acabam no próximo minuto (os mais curtos já estão à espera desde o pedido)
+  {
+    const { data: lv } = await sb.from('push_live').select('endpoint,tok,at').lte('at', new Date(Date.now() + 70000).toISOString());
+    for (const r of lv || []) {
+      const at = Date.parse(r.at);
+      if (Date.now() - at > 120000) await sb.from('push_live').delete().eq('endpoint', r.endpoint).eq('tok', r.tok); // ficou para trás
+      else bg(fire(r.endpoint, r.tok, at));
+    }
   }
 
   const { data: subs } = await sb.from('push_subs').select('*');
