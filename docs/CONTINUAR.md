@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **06-12-2026**, versão publicada **`appgym-v66`**.
+> Ler isto primeiro. Ponto de situação em **06-12-2026**, versão publicada **`appgym-v67`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -221,3 +221,5 @@ O antigo está no git; o que ainda falta está em «⏳ Pendente» (no topo) e e
 **06-12-2026 (`appgym-v65`)** · Toque duplo já não faz ação dupla; erros em linguagem simples; teclado não tapa o campo; rascunhos do cardio rápido, reportar e criar alimento não se perdem ao fechar.
 
 **06-12-2026 (`appgym-v66`)** · Ao terminar um treino de rotina com mudanças: escolher atualizar a rotina ou manter a antiga.
+
+**06-12-2026 (`appgym-v67`)** · Arrastar com o teclado aberto fecha o teclado (barras deixavam de ficar no sítio). Falta o Telmo confirmar no iPhone.

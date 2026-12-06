@@ -17,8 +17,8 @@ return navigator.onLine===false||/failed to fetch|networkerror|load failed|netwo
 // 3) Teclado tapa o campo: no iPhone (app no ecrã principal) o campo onde se escreve às vezes fica por baixo do teclado.
 // Ao entrar num campo, se ele ficar fora da parte visível, a página (ou a folha) desliza para o pôr ao meio.
 document.addEventListener('focusin',e=>{const el=e.target;if(!el||!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||/^(checkbox|radio|range|color|file)$/.test(el.type))return;
-const fit=()=>{try{const vv=window.visualViewport,top=vv?vv.offsetTop:0,h=vv?vv.height:innerHeight,r=el.getBoundingClientRect();
-if(r.bottom>top+h-12||r.top<top+8)el.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}};setTimeout(fit,320);setTimeout(fit,650)});
+const t0=Date.now(),fit=()=>{if(TCH>t0)return;try{const vv=window.visualViewport,top=vv?vv.offsetTop:0,h=vv?vv.height:innerHeight,r=el.getBoundingClientRect();
+if(r.bottom>top+h-12||r.top<top+8)el.scrollIntoView({block:'center'})}catch(_){}};setTimeout(fit,350)}); // uma só vez e nunca depois de a pessoa mexer no ecrã
 
 // 5) Fechar não apaga o formulário: criar alimento pergunta antes de deitar fora (o cardio rápido e o «Reportar» guardam o rascunho).
 function mkDirty(m){if(!m)return false;if(m.ed)return FS.mk0?JSON.stringify(m)!==FS.mk0:false;
