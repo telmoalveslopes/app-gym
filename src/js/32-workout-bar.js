@@ -47,7 +47,7 @@ let q=$('#fq');if(!q){q=document.createElement('div');q.id='fq';q.className='fq'
 q.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><div style="font-size:22px;font-weight:800;margin:0 0 2px">🏁 ${x('fq_t')}</div><div class="mut">${esc(W.name)}</div>
 <div class="evg" style="margin:14px 0"><div><span class="mut">${x('du')}</span><b>${fdur(mins)}</b></div><div><span class="mut">${x('ss')}</span><b>${ok}</b></div>${wkCarOnly()?`<div><span class="mut">${x('dist_l')}</span>${wkpiVal('vo')}</div>`:`<div><span class="mut">${x('vo')}</span><b>${fvol(vl)}</b></div>`}</div>
 ${pend?`<div class="mut" style="margin:-4px 0 12px">⚠️ ${x('fq_pend').replace('{n}',pend)}</div>`:''}${ok?'':`<div class="mut" style="margin:-4px 0 12px">⚠️ ${x('fq_none')}</div>`}
-<button class="btn ar full" onclick="finNo();A.fin()">✓ ${x('fin')}</button><button class="btn alt full" style="margin-top:8px" onclick="finNo()">${x('fq_no')}</button></div>`;
+${(typeof finRtBox=='function'&&finRtBox())||`<button class="btn ar full" onclick="finNo();A.fin()">✓ ${x('fin')}</button>`}<button class="btn alt full" style="margin-top:8px" onclick="finNo()">${x('fq_no')}</button></div>`;
 q.style.display='flex';q.offsetHeight;q.classList.add('on')}
 function finNo(){const q=$('#fq');if(q){q.classList.remove('on');q.style.display='none'}}
 Object.assign(D,{fq_t:['Terminar o treino?','Finish the workout?'],fq_no:['Continuar a treinar','Keep training'],fq_pend:['Tens {n} série(s) preenchida(s) por marcar com ✓.','You have {n} filled set(s) not ticked ✓.'],fq_none:['Ainda não marcaste nenhuma série.','You have not ticked any set yet.']});
