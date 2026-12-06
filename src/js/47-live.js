@@ -28,6 +28,6 @@ setTimeout(lvRef,2500);
 function lvCard(){const t=(k,l,h)=>`<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><div class="grow"><b>${x(l)}</b><div class="mut" style="font-size:13px">${x(h)}</div></div><label class="tgl"><input type="checkbox" ${lvOn(k)?'checked':''} onchange="S.set.${k}=this.checked?1:0;save()"><i></i></label></div>`;
 return `<div class="sh"><span>🏋️ ${x('lv_t')}</span></div><div class="card">${t('lvw','lv_w','lv_wh')}${t('lvr','lv_r','lv_rh')}</div>`}
 Object.assign(D,{lv_t:['Durante o treino','During a workout'],lv_w:['Treino em curso','Workout in progress'],lv_wh:['Ao sair da app a meio do treino, mostra o que vem a seguir.','When you leave the app mid-workout, shows what comes next.'],
-lv_r:['Fim do descanso','Rest finished'],lv_rh:['Avisa no segundo em que o descanso acaba, mesmo com o telemóvel bloqueado.','Alerts the second your rest ends, even with the phone locked.'],
+lv_r:['Fim do descanso','Rest finished'],lv_rh:['Avisa no segundo em que o descanso acaba, se estiveres fora da app (noutra app, no ecrã principal ou com o telemóvel bloqueado).','Alerts the second your rest ends while you are outside the app (another app, home screen or phone locked).'],
 lv_set:['série {n}','set {n}'],lv_all:['tudo feito ✓','all done ✓'],lv_ex:['exercícios','exercises'],lv_next:['a seguir','next'],lv_wk:['Treino','Workout'],
 lv_rst:['Descanso até às {t}','Resting until {t}'],lv_end:['Descanso acabou','Rest finished']});
