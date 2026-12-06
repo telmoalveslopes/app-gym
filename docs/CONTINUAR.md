@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **06-12-2026**, versão publicada **`appgym-v70`**.
+> Ler isto primeiro. Ponto de situação em **06-12-2026**, versão publicada **`appgym-v71`** (v71: «Os meus» só mostra os alimentos criados/corrigidos pelo Telmo).
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
