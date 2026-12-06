@@ -5,7 +5,10 @@
 // na Atividade, nos hábitos e nos recordes como antes. Não mexe no treino em curso (W), se houver.
 let CQ=null,CQD={}; // CQD: o que ficou escrito ao fechar sem guardar (por exercício), volta ao reabrir
 // campo de tempo com o teclado numérico do iPhone (que não tem «:»): os dois-pontos põem-se sozinhos (530 → 5:30, 13000 → 1:30:00)
-function tmask(el){const d=el.value.replace(/\D/g,'').slice(0,6);el.value=d.length>4?d.slice(0,-4)+':'+d.slice(-4,-2)+':'+d.slice(-2):d.length>2?d.slice(0,-2)+':'+d.slice(-2):d}
+// 06-12-2026 (Telmo: «ver sempre os dois pontos, tipo ao escrever 25 ver logo 0:25»): os algarismos entram pela direita,
+// como num micro-ondas: 2 → 0:02, 25 → 0:25, 137 → 1:37, 12345 → 1:23:45. Apagar volta para trás (0:25 → 0:02 → vazio).
+function tmask(el){const d=el.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,6);if(!d){el.value='';return}const s=d.padStart(3,'0');
+el.value=s.length>4?s.slice(0,-4)+':'+s.slice(-4,-2)+':'+s.slice(-2):s.slice(0,-2)+':'+s.slice(-2)}
 // reps (06-12-2026, Telmo: «não faz sentido dar para pôr vírgula nas reps»): só algarismos ao escrever e sempre número inteiro
 function rmask(el){const v=el.value.replace(/\D/g,'').slice(0,4);if(v!==el.value)el.value=v}
 const repN=v=>{v=String(v??'').trim().replace(',','.');if(v==='')return'';const n=Math.round(+v);return isFinite(n)&&n>0?n:0};
