@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **06-12-2026**, versão publicada **`appgym-v60`**.
+> Ler isto primeiro. Ponto de situação em **06-12-2026**, versão publicada **`appgym-v61`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -209,3 +209,5 @@ O antigo está no git; o que ainda falta está em «⏳ Pendente» (no topo) e e
 **06-12-2026 (`appgym-v59`)** · Etiquetas/marcas nos alimentos criados; cardio da Atividade por sessões (distância ou tempo); hábitos «N× por semana» acompanham a Atividade (`akSync`). Falta o Telmo ver no iPhone.
 
 **06-12-2026 (`appgym-v60`)** · Números já não são arredondados a 1 casa decimal (kg, km, peso do corpo).
+
+**06-12-2026 (`appgym-v61`)** · Monster, Red Bull, Coca-Cola, etc. (e produtos em ml do Open Food Facts) contam nos Líquidos.

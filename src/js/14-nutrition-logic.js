@@ -39,7 +39,9 @@ const u=ug>0?ug:100,o={n,c:'★',u,v};if(String(m.un||'').trim())o.un=String(m.u
 // doses e líquidos (02-12-2026, reporte do Telmo): f.u = gramas de 1 dose (já existia), f.un = nome da dose (novo, opcional),
 // f.ml = 1 para líquidos (mostra ml; 1 ml ≈ 1 g). Os registos continuam em gramas (e.g): nada muda nos dados antigos.
 const LIQRE=/^(leite|bebida|sumo|néctar|refrigerante|cola\b|coca|água|café|chá|cerveja|vinho|kefir|batido|smoothie|caldo|limonada|ice tea|isotónic|energ|milk|juice|soda|water|coffee|tea\b|beer|wine)/i;
-const isLiq=f=>!!f&&(f.ml==1||(f.ml!==0&&(f.c=='Bebidas'||LIQRE.test(f.n)))),fUnit=f=>isLiq(f)?'ml':'g',hasDose=f=>!!f&&+f.u>0&&(!!f.un||+f.u!=100),doseN=f=>f&&f.un||x('dose');
+// 06-12-2026 (Telmo: «adicionei Monster e não foi para os líquidos»): marcas de bebidas e «drink/bebida» em qualquer parte do nome
+const LIQB=/\b(monster(?! munch)|red ?bull|rockstar|celsius|coca[ -]?cola|pepsi|fanta|sprite|7 ?up|seven ?up|sumol|compal|lipton|nestea|powerade|gatorade|aquarius|schweppes|t[oó]nica|kombucha|ice ?tea|energy drink|bebida energ|drink|bebida|refrigerante|sumo|n[eé]ctar|batido|shake|smoothie|iogurte l[ií]quido|kefir|espresso|expresso|cappuccino|latte)\b/i;
+const isLiq=f=>!!f&&(f.ml==1||(f.ml!==0&&(f.c=='Bebidas'||LIQRE.test(f.n)||LIQB.test(f.n)))),fUnit=f=>isLiq(f)?'ml':'g',hasDose=f=>!!f&&+f.u>0&&(!!f.un||+f.u!=100),doseN=f=>f&&f.un||x('dose');
 function qtyT(n,g){const f=fInfo(n),u=fUnit(f),num=typeof mcNum=='function'?mcNum(g):g;if(f&&f.un&&+f.u>0){const q=Math.round(g/f.u*100)/100;if(q>0&&Math.abs(q*4-Math.round(q*4))<.02)return `${q.toLocaleString(LC())} ${esc(f.un)} · ${num} ${u}`}return `${num} ${u}`}
 const UL={9:3000,10:2000,11:100,12:1000,16:35,17:100,18:1000,20:2500,21:45,23:4000,25:40,26:400,36:3500,37:10,38:11,39:1100};
 

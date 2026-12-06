@@ -10,7 +10,7 @@ const cfOf=n=>S.cfoods.find(f=>f.n===n&&!f.hid);
 function cfEdit(n){const f=cfOf(n);if(!f||!FS)return;const I=k=>NU.findIndex(z=>z[0]==k),r=y=>+y>0?numI(Math.round(+y*1000)/1000):'';
 const xx={};MKX.forEach(k=>{if(k=='salt')return;const i=I(k);if(i>=0&&+f.v[i]>0)xx[k]=r(f.v[i])});
 const bc=Object.keys(S.barcodes||{}).find(c=>S.barcodes[c]===n)||'',hasU=!!f.un||(+f.u>0&&+f.u!=100);
-FS.mk={n:f.n,v:[0,1,2,3,4].map(i=>r(f.v[i])),x:xx,un:f.un||'',ug:hasU?numI(f.u):'',ml:f.ml?1:0,per:'100',bc,ed:n,tg:f.tg||''};FS.sel=null;drawFD();try{$('#fd').scrollTop=0}catch(e){}}
+FS.mk={n:f.n,v:[0,1,2,3,4].map(i=>r(f.v[i])),x:xx,un:f.un||'',ug:hasU?numI(f.u):'',ml:isLiq(f)?1:0,per:'100',bc,ed:n,tg:f.tg||''};FS.sel=null;drawFD();try{$('#fd').scrollTop=0}catch(e){}}
 // troca o nome de um alimento em tudo o que está guardado
 function cfRename(a,b){if(a===b)return;Object.values(S.nlog||{}).forEach(lg=>Object.keys(lg||{}).forEach(m=>{if(m!='w'&&Array.isArray(lg[m]))lg[m].forEach(e=>{if(e&&e.n===a)e.n=b})}));
 (S.cmeals||[]).forEach(c=>(c.items||[]).forEach(e=>{if(e&&e.n===a)e.n=b}));if(Array.isArray(S.fav))S.fav=S.fav.map(z=>z===a?b:z);
@@ -22,7 +22,7 @@ const ug=+String(m.ug||'').replace(',','.')||0,k=m.per=='s'&&ug>0?100/ug:1,num=y
 while(v.length<NU.length)v.push(0);[0,1,2,3,4].forEach(i=>v[i]=r3(num(m.v[i])));const X=m.x||{};
 MKX.forEach(q=>{if(q=='salt')return;const i=NU.findIndex(z=>z[0]==q);if(i>=0&&X[q]!==undefined)v[i]=r3(num(X[q]))});
 const ni=NU.findIndex(z=>z[0]=='na');if(ni>=0&&!nz(X.na)&&nz(X.salt))v[ni]=r3(num(X.salt)*400);
-f.v=v;if(ug>0)f.u=ug;else if(!String(m.un||'').trim())f.u=100;if(String(m.un||'').trim())f.un=String(m.un).trim().slice(0,30);else delete f.un;if(m.ml)f.ml=1;else delete f.ml;if(String(m.tg||'').trim())f.tg=tgClean(m.tg);else delete f.tg;
+f.v=v;if(ug>0)f.u=ug;else if(!String(m.un||'').trim())f.u=100;if(String(m.un||'').trim())f.un=String(m.un).trim().slice(0,30);else delete f.un;if(m.ml)f.ml=1;else if(isLiq({...f,ml:undefined}))f.ml=0;else delete f.ml;if(String(m.tg||'').trim())f.tg=tgClean(m.tg);else delete f.tg;
 if(n!==old){cfRename(old,n);f.n=n}if(m.bc)S.barcodes[m.bc]=n;
 save();FS.mk=null;FS.sel=n;FS.g=f.u||100;drawFD();R()}
 Object.assign(D,{cf_ed:['Corrigir','Fix'],cf_edt:['Corrigir alimento','Fix food'],cf_ok:['Alimento corrigido','Food fixed'],cf_edh:['Os dias em que já o comeste passam a contar com os valores novos.','Days you already ate it will use the new values.']});
