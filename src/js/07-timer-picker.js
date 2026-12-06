@@ -1,4 +1,8 @@
 function rest(s){RT={left:s,end:Date.now()+s*1e3,p:0};acUnlock();drawRT()}
+// Descanso com o tempo exato (06-12-2026, Telmo: «não só de 15 em 15 segundos»): o tempo é um campo onde se escreve.
+// «1:30» = 90 s; sem «:» são segundos («45» = 45 s; «130» fica «1:30» pela máscara); vazio ou 0 = off. Máx. 99:59.
+const rsSec=v=>{v=String(v||'').trim();if(!v)return 0;const p=v.split(':').map(n=>+n||0);return Math.max(0,Math.min(5999,p.length>1?p[0]*60+p[1]:p[0]))};
+const rsInp=(v,on)=>`<input class="rsi" type="text" inputmode="numeric" autocomplete="off" value="${v?mmss(v):''}" placeholder="off" onfocus="this.select()" oninput="tmask(this)" onkeydown="if(event.key=='Enter')this.blur()" onchange="${on}">`;
 function rtP(){if(RT){RT.p=!RT.p;if(!RT.p)RT.end=Date.now()+RT.left*1e3;drawRT()}}
 function rtA(d){if(RT){RT.left=Math.max(1,RT.left+d);RT.end=Date.now()+RT.left*1e3;drawRT()}}
 function drawRT(){const r=$('#rt');r.style.display=RT?'flex':'none';if(RT){$('#rtt').textContent=mmss(RT.left);$('#rtp').textContent=RT.p?'▶':'⏸'}rtKeep()}
