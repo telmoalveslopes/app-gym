@@ -17,6 +17,9 @@ if(ch.length&&old===ver(sw)){bad++;console.error(`ERRO: mudaste ${ch.length} fic
 // variáveis let/const repetidas entre ficheiros: no browser o 2.º script falha inteiro (SyntaxError «already been declared»).
 // Compilar todos juntos pela ordem do index.html apanha isso (03-12-2026: «let HF» repetido parou a app).
 {const vm=await import('node:vm'),refs=[...html.matchAll(/src="(js\/[^"]+)"/g)].map(m=>m[1]);try{new vm.Script(refs.map(r=>fs.readFileSync(path.join(d,r),'utf8')).join(';'+String.fromCharCode(10)))}catch(e){bad++;console.error('ERRO (todos os scripts juntos):',e.message)}}
+// CSP (06-12-2026): o index.html só deixa a app falar com o projeto Supabase do src/config.js; se o projeto mudar, a CSP tem de mudar também
+{const c=fs.readFileSync(d+'/config.js','utf8'),u=(c.match(/https:\/\/[a-z0-9-]+\.supabase\.co/)||[])[0],csp=(html.match(/Content-Security-Policy" content="([^"]+)"/)||[])[1]||'';
+if(u&&!csp.includes(u)){bad++;console.error('ERRO: a CSP do index.html não deixa ligar a '+u+' (o projeto do src/config.js). Atualiza o connect-src.')}}
 // dados das pessoas: fixData só acrescenta e a junção não perde nada (tests/data-safety.mjs)
 try{console.log(String(execFileSync('node',[path.join(d,'..','tests','data-safety.mjs')],{stdio:'pipe'})).trim())}catch(e){bad++;console.error(String(e.stdout||'')+String(e.stderr||''))}
 console.log(bad?'FALHOU':`OK (${js.length} ficheiros)`);process.exit(bad?1:0);

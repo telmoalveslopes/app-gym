@@ -31,3 +31,12 @@
 - Cada área tem o seu ficheiro (`26-food-search.js`, `27-swipe.js`, `28-cardio.js`, `29-feedback.js`…). Funcionalidades novas devem ir para ficheiros novos ou para o ficheiro da sua área, e nunca redefinir funções de outro ficheiro.
 - Dados: tudo em `S` (um objeto JSON), gravado no aparelho e na nuvem. Campos novos só se acrescentam (`cx` nos exercícios de cardio, `hid` nos alimentos escondidos). `SV` continua 2.
 - Quando a app crescer muito: passar para módulos ES com um empacotador (Vite), testes de ecrã automáticos (Playwright) e a app nativa (ver `docs/IPHONE-NATIVO.md`, adiada).
+
+## 5. Revisão de 06-12-2026 (vídeo «5 coisas que o Claude se esqueceu de fazer»)
+| Ponto do vídeo | Na App Gym | Feito |
+|---|---|---|
+| 1. Sessão no local storage | É o normal numa app sem servidor próprio (o Supabase guarda a sessão no aparelho). O risco é código malicioso na página levar a sessão para fora. | A CSP já existia; o `connect-src` aceitava **qualquer** projeto `*.supabase.co` (alguém podia enviar dados para um projeto seu). Agora só o projeto da app (`zcqfceygctyqsjexangc.supabase.co`). O `npm run check` falha se a CSP não bater certo com o `src/config.js`. Testado: outro projeto Supabase fica bloqueado. |
+| 2. Admin verificado no cliente | Não: papéis decididos no servidor (`profiles` só se lê; `is_admin`/`is_coach` nas regras RLS e funções). | Nada a fazer. |
+| 3. Sem 2FA | Não existe na app. | Não feito (o Telmo escolheu não fazer por agora). |
+| 4. Login sem limite de tentativas | O Supabase Auth limita; a app mostra «demasiadas tentativas». | Nada a fazer. |
+| 5. Sem regras de password | Só 8 caracteres. | `44-password.js`: 8+ caracteres, letras E números, recusa as mais usadas (12345678, benfica123…) e as com poucos caracteres diferentes, e as que têm o nome do email. Dica ao escrever. Vale ao criar conta e ao mudar a palavra-passe. **Falta o Telmo ligar a regra também no Supabase** (Authentication → Sign In / Providers → Email → «Password requirements: letters and digits», mínimo 8), senão dá para passar por cima da app pela API. |

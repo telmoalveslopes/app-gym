@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **06-12-2026**, versão publicada **`appgym-v62`**.
+> Ler isto primeiro. Ponto de situação em **06-12-2026**, versão publicada **`appgym-v63`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -213,3 +213,5 @@ O antigo está no git; o que ainda falta está em «⏳ Pendente» (no topo) e e
 **06-12-2026 (`appgym-v61`)** · Monster, Red Bull, Coca-Cola, etc. (e produtos em ml do Open Food Facts) contam nos Líquidos.
 
 **06-12-2026 (`appgym-v62`)** · O tempo de descanso continua depois de fechar e abrir a app.
+
+**06-12-2026 (`appgym-v63`)** · Segurança: CSP só com o projeto Supabase da app; regras de palavra-passe. **Por fazer (Telmo, no site do Supabase):** Authentication → Sign In / Providers → Email → Password requirements = «Lowercase, uppercase letters and digits» ou «letters and digits», mínimo 8. 2FA na app: não feito (decisão do Telmo).
