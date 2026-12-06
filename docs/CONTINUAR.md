@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **06-12-2026**, versão publicada **`appgym-v59`**.
+> Ler isto primeiro. Ponto de situação em **06-12-2026**, versão publicada **`appgym-v60`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -207,3 +207,5 @@ O antigo está no git; o que ainda falta está em «⏳ Pendente» (no topo) e e
 **05-12-2026 (`appgym-v58`)** · Cardio rápido = só registar (folha com distância/tempo/pace, sem cronómetro); campos de tempo com «:» automático; minimizar já não perde o que se está a escrever. Falta o Telmo experimentar no iPhone (teclado por cima da folha: a folha ajusta-se ao `visualViewport`).
 
 **06-12-2026 (`appgym-v59`)** · Etiquetas/marcas nos alimentos criados; cardio da Atividade por sessões (distância ou tempo); hábitos «N× por semana» acompanham a Atividade (`akSync`). Falta o Telmo ver no iPhone.
+
+**06-12-2026 (`appgym-v60`)** · Números já não são arredondados a 1 casa decimal (kg, km, peso do corpo).

@@ -25,7 +25,7 @@ function exDel(n){const c=S.custom.find(z=>z.n===n);if(!c)return;c.hid=1;save();
 Object.assign(D,{ex_del:['Apagar exercício','Delete exercise'],ex_delh:['Deixa de aparecer nas listas. Os treinos antigos com ele não mudam.','It stops showing in the lists. Past workouts with it stay the same.'],ex_deld:['«{n}» apagado','“{n}” deleted']});
 
 // --- peso corporal (estilo FatSecret) ---
-function logW(v){v=+uOut('w',v);if(!(v>20&&v<400))return;S.wlog[day()]=Math.round(v*10)/10;S.set.w=S.wlog[day()];save();R()}
+function logW(v){v=+uOut('w',v);if(!(v>20&&v<400))return;S.wlog[day()]=Math.round(v*100)/100;S.set.w=S.wlog[day()];save();R()}
 function wcard(){const ks=Object.keys(S.wlog).sort(),l=ks.slice(-30),td=S.wlog[day()],lv=l.length?S.wlog[l[l.length-1]]:null,df=l.length>1?Math.round((lv-S.wlog[l[0]])*10)/10:0;
 return `<div class="card"><div style="display:flex;align-items:baseline"><h2 style="flex:1;margin:0">⚖️ ${x('wtg')}</h2>${lv?`<b>${fu('w',lv)}</b>${l.length>1?`<span class="mut" style="margin-left:6px">${df>0?'+':''}${uIn('w',df)}</span>`:''}`:''}</div>
 ${l.length>1?lineChart(l.map(k=>uIn('w',S.wlog[k])),l.map(fd),U.w()):l.length?'':`<div class="mut" style="margin:6px 0">${x('wtn')}</div>`}

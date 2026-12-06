@@ -54,3 +54,4 @@
 - Memória do Molhe (02-12-2026): fica só no PC; o Telmo disse «agora não» a pô-la no GitHub. Só a App Gym está toda no GitHub.
 - Trabalho pelo iPhone (03-12-2026): reportes chegam à nuvem pelo botão «📋 Copiar os novos para o Claude»; o Telmo marca ✓ na app. Guia em `docs/TELEMOVEL.md`.
 - O teclado `inputmode="numeric"` do iPhone só tem algarismos (sem «:» nem «,»): campos de tempo usam `oninput="tmask(this)"` (42-quick-cardio.js). O Telmo quer o «Cardio rápido» só para registar, nunca com cronómetro.
+- O Telmo não quer números arredondados a 1 casa decimal (22,25 kg tem de aparecer 22,25). Não voltar a pôr `Math.round(v*10)/10` em valores que ele escreve.

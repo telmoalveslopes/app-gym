@@ -20,7 +20,9 @@ const parseT=v=>{v=String(v).trim().replace(/[.,;]/g,':');if(!v)return'';if(v.in
 // --- unidades: os dados ficam SEMPRE em métrico (kg, km, m, cm, ml); só o que se mostra e se escreve muda ---
 const UF=()=>({w:S.set.uw=='lb'?2.20462262:1,d:S.set.ud=='mi'?0.621371192:1,m:S.set.ud=='mi'?3.2808399:1,h:S.set.uh=='in'?1/2.54:1,v:S.set.uv=='oz'?1/29.5735296:1});
 const U={w:()=>S.set.uw=='lb'?'lb':'kg',d:()=>S.set.ud=='mi'?'mi':'km',m:()=>S.set.ud=='mi'?'ft':'m',h:()=>S.set.uh=='in'?'in':'cm',v:()=>S.set.uv=='oz'?'fl oz':'ml'};
-const uIn=(q,v)=>v===''||v==null?'':Math.round(+v*UF()[q]*10)/10; // métrico -> unidade escolhida
+// métrico -> unidade escolhida. 06-12-2026 (Telmo: «não é suposto arredondar a 1 casa decimal»): em kg/km fica o número escrito
+// (só se limpa o ruído das contas, 3 casas); convertido para lb/mi/oz fica com 2 casas.
+const uIn=(q,v)=>{if(v===''||v==null)return'';const f=UF()[q];return f==1?Math.round(+v*1000)/1000:Math.round(+v*f*100)/100};
 const uOut=(q,v)=>{v=String(v??'').trim().replace(',','.');return v===''||isNaN(+v)?'':Math.round(+v/UF()[q]*1e4)/1e4}; // unidade escolhida -> métrico
 // numL: número para MOSTRAR no formato da língua (pt: 22,5 e 31 395; en: 22.5 e 31,395). Nunca usar em value= de campos. (04-12-2026)
 const numL=v=>typeof v=='number'&&isFinite(v)?v.toLocaleString(LC(),{maximumFractionDigits:2}):v;
