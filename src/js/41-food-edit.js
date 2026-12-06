@@ -10,7 +10,7 @@ const cfOf=n=>S.cfoods.find(f=>f.n===n&&!f.hid);
 function cfEdit(n){const f=cfOf(n);if(!f||!FS)return;const I=k=>NU.findIndex(z=>z[0]==k),r=y=>+y>0?numI(Math.round(+y*1000)/1000):'';
 const xx={};MKX.forEach(k=>{if(k=='salt')return;const i=I(k);if(i>=0&&+f.v[i]>0)xx[k]=r(f.v[i])});
 const bc=Object.keys(S.barcodes||{}).find(c=>S.barcodes[c]===n)||'',hasU=!!f.un||(+f.u>0&&+f.u!=100);
-FS.mk={n:f.n,v:[0,1,2,3,4].map(i=>r(f.v[i])),x:xx,un:f.un||'',ug:hasU?numI(f.u):'',ml:isLiq(f)?1:0,per:'100',bc,ed:n,tg:f.tg||''};FS.sel=null;drawFD();try{$('#fd').scrollTop=0}catch(e){}}
+FS.mk={n:f.n,v:[0,1,2,3,4].map(i=>r(f.v[i])),x:xx,un:f.un||'',ug:hasU?numI(f.u):'',ml:isLiq(f)?1:0,per:'100',bc,ed:n,tg:f.tg||''};FS.mk0=JSON.stringify(FS.mk);FS.sel=null;drawFD();try{$('#fd').scrollTop=0}catch(e){}}
 // troca o nome de um alimento em tudo o que está guardado
 function cfRename(a,b){if(a===b)return;Object.values(S.nlog||{}).forEach(lg=>Object.keys(lg||{}).forEach(m=>{if(m!='w'&&Array.isArray(lg[m]))lg[m].forEach(e=>{if(e&&e.n===a)e.n=b})}));
 (S.cmeals||[]).forEach(c=>(c.items||[]).forEach(e=>{if(e&&e.n===a)e.n=b}));if(Array.isArray(S.fav))S.fav=S.fav.map(z=>z===a?b:z);

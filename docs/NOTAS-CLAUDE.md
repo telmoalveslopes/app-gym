@@ -55,3 +55,4 @@
 - Trabalho pelo iPhone (03-12-2026): reportes chegam à nuvem pelo botão «📋 Copiar os novos para o Claude»; o Telmo marca ✓ na app. Guia em `docs/TELEMOVEL.md`.
 - O teclado `inputmode="numeric"` do iPhone só tem algarismos (sem «:» nem «,»): campos de tempo usam `oninput="tmask(this)"` (42-quick-cardio.js). O Telmo quer o «Cardio rápido» só para registar, nunca com cronómetro.
 - O Telmo não quer números arredondados a 1 casa decimal (22,25 kg tem de aparecer 22,25). Não voltar a pôr `Math.round(v*10)/10` em valores que ele escreve.
+- Mensagens de erro para o Telmo/utilizadores: nunca o texto técnico (`e.message`). Usar `errNice(e)` (45-polish.js). Botões de somar/subir que se tocam depressa têm de ficar fora da proteção de toque duplo (lista em 45-polish.js) ou ter `data-rep`.

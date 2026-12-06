@@ -11,7 +11,7 @@
 const MEALS0=['b','l','s','d'],MV=2; // MV: versão da forma como o plano é aplicado (subir obriga a reaplicar planos já recebidos)
 let PR=null,CO=null,COS=null,CEP=null,COMSG='',ADL=null,COD=day(),COQ='',COTN=15,COR=null,COMS='l'; // COS = student_id aberto; CEP plano em edição
 const isCo=()=>!!PR&&(PR.role=='coach'||PR.role=='admin'),isAd=()=>!!PR&&PR.role=='admin';
-const cErr=e=>{const m=String(e&&e.message||e);return /invalid code/.test(m)?x('co_badc'):/own code/.test(m)?x('co_own'):/not allowed|security/.test(m)?x('co_na'):/no user/.test(m)?x('co_nou'):/is admin/.test(m)?x('co_isad'):x('e_gen')+m};
+const cErr=e=>{const m=String(e&&e.message||e);return /invalid code/.test(m)?x('co_badc'):/own code/.test(m)?x('co_own'):/not allowed|security/.test(m)?x('co_na'):/no user/.test(m)?x('co_nou'):/is admin/.test(m)?x('co_isad'):errNice(e)};
 const withS=(d,f)=>{const o=S;S=d;try{return f()}finally{S=o}};
 const mlab=k=>D['m_'+k]?x('m_'+k):k;
 const ddiff=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);

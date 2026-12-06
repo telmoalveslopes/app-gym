@@ -55,7 +55,7 @@ LBK.snap('merge');const cloudNewer=Date.parse(row.updated_at)>(S._at||0);const m
 adopt(m);CMETA={uid:CU.id,syncedAt:row.updated_at,dirty:1};cmSave();push=1}}
 catch(e){setSY(navigator.onLine===false?'off':'er')}finally{CBUSY=0}if(push)await cloudPush();if(CU&&typeof coachSync=='function')coachSync()}
 // ---- conta ----
-const errMsg=e=>{const m=String(e&&e.message||e);return /expired or is invalid|invalid otp|token.*(expired|invalid)/i.test(m)?x('otp_bad'):/invalid login/i.test(m)?x('e_cred'):/not confirmed/i.test(m)?(ACONF=1,x('e_conf')):/rate limit|security purposes|only request/i.test(m)||e&&e.status==429?x('e_rate'):x('e_gen')+m};
+const errMsg=e=>{const m=String(e&&e.message||e);return /expired or is invalid|invalid otp|token.*(expired|invalid)/i.test(m)?x('otp_bad'):/invalid login/i.test(m)?x('e_cred'):/not confirmed/i.test(m)?(ACONF=1,x('e_conf')):/rate limit|security purposes|only request/i.test(m)||e&&e.status==429?x('e_rate'):errNice(e)};
 // impede toques repetidos enquanto espera pelo servidor (cada email novo anula o link do anterior)
 const abusy=async f=>{if(ABUSY)return;const v=aval();ABUSY=1;drawST();const a=$('#aem'),b=$('#apw');if(a)a.value=v.em;if(b)b.value=v.pw;try{await f(v)}catch(e){AMSG=errMsg(e)}finally{const v=aval();ABUSY=0;drawST();const a=$('#aem'),b=$('#apw');if(a&&!a.value)a.value=v.em;if(b&&!b.value)b.value=v.pw}};
 const aval=()=>({em:($('#aem')||{}).value||AEM||'',pw:($('#apw')||{}).value||''});

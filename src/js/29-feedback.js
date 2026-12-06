@@ -12,14 +12,14 @@ addEventListener('unhandledrejection',e=>{const r=e.reason;errLog('promise: '+(r
 async function appVer(){try{const k=await caches.keys();return k.filter(z=>z.startsWith('appgym-')).sort().pop()||'?'}catch(e){return '?'}}
 async function fbInfo(){return{v:await appVer(),ua:navigator.userAgent.slice(0,200),app:!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone),scr:innerWidth+'×'+innerHeight,lang:L,tab:typeof tab!='undefined'?tab:'',
 email:CU&&CU.email||'',name:String(S.set.name||'').slice(0,60),n:{treinos:S.workouts.length,dias_comida:Object.keys(S.nlog||{}).length,alimentos:S.cfoods.length},errs:ERRS.slice(-10),at:new Date().toISOString()}}
-let FB=null;
+let FB=null,FBD=null;
 function fbCard(){return `<div class="card"><h2>🧪 ${x('fb_t')}</h2><div class="mut" style="margin-bottom:8px">${x('fb_h')}</div>
 <button class="btn full" onclick="openFB()">🐞 ${x('fb_b')}</button><button class="btn alt full" onclick="openGuide()">📖 ${x('gd_b')}</button>${ERRS.length?`<div class="mut" style="font-size:12px;margin-top:6px">${x('fb_errs').replace('{n}',ERRS.length)}</div>`:''}<div class="mut" id="fbv" style="font-size:12px;margin-top:6px"></div></div>`}
 // versão instalada (01-12-2026): ajuda a saber se o telemóvel já tem a atualização
 function fbVer(){appVer().then(v=>{const e=$('#fbv');if(e)e.textContent=x('fb_ver')+': '+v})}
 function fbBox(){let p=$('#fbx');if(!p){p=document.createElement('div');p.id='fbx';p.className='ovl';document.body.appendChild(p)}p.style.display='block';return p}
-function openFB(){FB={k:'bug',m:'',inf:1,st:''};drawFB()}
-function closeFB(){FB=null;const p=$('#fbx');if(p)p.style.display='none'}
+function openFB(){FB=FBD&&FBD.m?{...FBD,st:''}:{k:'bug',m:'',inf:1,st:''};drawFB()}
+function closeFB(){FBD=FB&&FB.st!='ok'&&String(FB.m||'').trim()?{k:FB.k,m:FB.m,inf:FB.inf}:null;FB=null;const p=$('#fbx');if(p)p.style.display='none'}
 function drawFB(){const p=fbBox(),f=FB;p.innerHTML=`<div class="w" style="padding-bottom:40px"><div style="display:flex;align-items:center"><h1 style="flex:1">🐞 ${x('fb_b')}</h1><button class="btn red" onclick="closeFB()">✕</button></div>
 <div class="card"><div class="seg">${[['bug','fb_k1'],['idea','fb_k2'],['other','fb_k3']].map(([k,l])=>`<button class="${f.k==k?'on':''}" onclick="FB.k='${k}';FB.m=$('#fbm').value;drawFB()">${x(l)}</button>`).join('')}</div>
 <textarea id="fbm" rows="7" maxlength="2000" placeholder="${x(f.k=='bug'?'fb_ph1':'fb_ph2')}" oninput="FB.m=this.value" style="width:100%;margin-top:12px;font:inherit;font-size:16px;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;resize:vertical">${esc(f.m)}</textarea>
@@ -27,7 +27,7 @@ function drawFB(){const p=fbBox(),f=FB;p.innerHTML=`<div class="w" style="paddin
 ${CU&&SB?`<button class="btn ar full" onclick="sendFB()" ${f.st=='send'?'disabled':''}>${f.st=='send'?x('fb_sending'):'📨 '+x('fb_send')}</button>`:`<div class="mut" style="margin:6px 0">${x('fb_noacc')}</div>`}
 <button class="btn alt full" onclick="copyFB()">📋 ${x('fb_copy')}</button>${f.st=='ok'?`<div class="mut" style="color:#2fbf71;margin-top:8px">✓ ${x('fb_ok')}</div>`:f.st=='err'?`<div class="mut" style="color:#ff5a52;margin-top:8px">${x('fb_err')}</div>`:''}</div></div>`}
 async function sendFB(){const m=(FB.m||'').trim();if(!m)return alert(x('fb_empty'));FB.st='send';drawFB();
-try{const {error}=await SB.rpc('send_feedback',{p_kind:FB.k,p_msg:m,p_info:FB.inf?await fbInfo():{}});if(error)throw error;FB={k:'bug',m:'',inf:1,st:'ok'};ERRS=[];try{localStorage.removeItem('appgym_errs')}catch(e){}}catch(e){FB.st='err'}drawFB()}
+try{const {error}=await SB.rpc('send_feedback',{p_kind:FB.k,p_msg:m,p_info:FB.inf?await fbInfo():{}});if(error)throw error;FB={k:'bug',m:'',inf:1,st:'ok'};FBD=null;ERRS=[];try{localStorage.removeItem('appgym_errs')}catch(e){}}catch(e){FB.st='err'}drawFB()}
 async function copyFB(){const m=(FB.m||'').trim();const t=`[App Gym · ${x(FB.k=='bug'?'fb_k1':FB.k=='idea'?'fb_k2':'fb_k3')}]\n${m}\n\n${FB.inf?JSON.stringify(await fbInfo()):''}`;try{await navigator.clipboard.writeText(t);alert(x('fb_copied'))}catch(e){prompt(x('fb_copy'),t)}}
 // --- admin: reportes recebidos (aba Alunos) ---
 let FBA=null;

@@ -15,7 +15,7 @@ const nit=n=>n+" "+x(n==1?"itm1":"itms"),fkc=l=>l.reduce((a,e)=>{const f=fInfo(e
 // Dá para adicionar o mesmo outra vez. Em cima, «✓ N» (quantos se adicionaram) fecha. FS.ok = nº adicionados, FS.addN = {nome: vezes}.
 // FS.ed = {m,i}: a editar um alimento já registado (tocar nele na Nutrição abre este mesmo ecrã, com «Guardar» e «Remover»).
 function openFD(m){FS={m,v:'home',tab:'rec',q:'',c:'',sel:null,g:100,mk:null,cm:null,pick:0,ok:0,addN:{}};drawFD()}
-function closeFD(){FS=null;$('#fd').style.display='none';if(tab=='alunos')R()}
+function closeFD(){if(FS&&FS.mk&&mkDirty(FS.mk)&&!confirm(x('mk_disc')))return;FS=null;$('#fd').style.display='none';if(tab=='alunos')R()}
 function drawFD(){const p=$('#fd'),s=FS;if(s.bcLink&&s.sel&&fInfo(s.sel)){S.barcodes[s.bcLink]=s.sel;const cf=S.cfoods.find(f=>f.n===s.sel);if(cf&&cf.src!='USDA'&&typeof shareFood=='function')shareFood(cf,cf.src=='Open Food Facts'?'off':'user','',s.bcLink);s.bcLink=null;save();setTimeout(()=>alert(x('bc_linked')),50)}p.style.display='block';const bld=s.cm&&!s.pick,srch=s.v=='search'&&!s.sel&&!s.mk&&!bld;
 const title=s.ed?x('fa_ed'):s.mk?(s.mk.ed?x('cf_edt'):x('cf').replace('+ ','')):bld?(s.cm.id?x('cmed'):x('cmnew')):s.pick?x('cmadd'):mname(s.m);
 const head=`<div class="fdhd" style="display:flex;align-items:center;gap:6px">${s.v=='search'||s.sel||s.mk||s.cm?`<button class="btn alt sm" onclick="fdBack()" aria-label="${x('back')}">←</button>`:''}<h1 style="flex:1;font-size:24px">${esc(title)}</h1>${s.sel||s.mk||bld?'':`<button class="btn alt sm" onclick="FS.mk={n:FS.q.trim(),v:['','','','','']};drawFD()">${x('cf')}</button><button class="btn alt sm" onclick="openBC()" aria-label="${x('bc')}">${bcIco()}</button>`}<span id="fdx">${fdX()}</span></div>`;

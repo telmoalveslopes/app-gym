@@ -3,7 +3,7 @@
 // o que já se fez: distância, tempo e pace (com dois, a app calcula o terceiro), calorias (opcional) e o dia.
 // Ao guardar fica um treino normal no histórico (o mesmo formato do fin(), com uma série já feita), por isso conta
 // na Atividade, nos hábitos e nos recordes como antes. Não mexe no treino em curso (W), se houver.
-let CQ=null;
+let CQ=null,CQD={}; // CQD: o que ficou escrito ao fechar sem guardar (por exercício), volta ao reabrir
 // campo de tempo com o teclado numérico do iPhone (que não tem «:»): os dois-pontos põem-se sozinhos (530 → 5:30, 13000 → 1:30:00)
 function tmask(el){const d=el.value.replace(/\D/g,'').slice(0,6);el.value=d.length>4?d.slice(0,-4)+':'+d.slice(-4,-2)+':'+d.slice(-2):d.length>2?d.slice(0,-2)+':'+d.slice(-2):d}
 // reps (06-12-2026, Telmo: «não faz sentido dar para pôr vírgula nas reps»): só algarismos ao escrever e sempre número inteiro
@@ -44,11 +44,11 @@ function cqSave(){if(!CQ)return;const e=cqEx();if(!(e.sets[0].time>0||e.sets[0].
 const w={id:Date.now(),date:CQ.date,name:xn(CQ.n),dur:Math.max(1,Math.round(e.sets[0].time/60)),ex:[e]};
 // no sítio certo do histórico (os treinos estão por ordem de dia)
 let i=S.workouts.length;while(i>0&&S.workouts[i-1].date>w.date)i--;S.workouts.splice(i,0,w);
-cqClose();save();R();if(typeof finShow=='function')finShow(w)}
+delete CQD[CQ.n];cqClose(0);save();R();if(typeof finShow=='function')finShow(w)}
 // com o teclado aberto no iPhone, a folha fica na parte visível do ecrã (por cima do teclado)
 const cqFit=()=>{const q=$('#cqs'),vv=window.visualViewport;if(!q||!vv)return;if(CQ){q.style.top=vv.offsetTop+'px';q.style.height=vv.height+'px';q.style.bottom='auto'}else q.style.top=q.style.height=q.style.bottom=''};
 if(window.visualViewport){visualViewport.addEventListener('resize',cqFit);visualViewport.addEventListener('scroll',cqFit)}
-function cqClose(){try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}const q=$('#cqs');if(q){q.classList.remove('on');q.style.display='none'}CQ=null;cqFit()}
-Object.assign(A,{cardio(n){CQ={n,dist:0,time:0,kc:0,date:day(),au:null};cqShow();setTimeout(()=>{const f=$('#cq_d')||$('#cq_t');if(f)f.focus()},260)}});
+function cqClose(keep){if(keep!==0&&CQ){const v={d:cqVal('d'),t:cqVal('t'),p:cqVal('p'),k:cqVal('k')};if(v.d||v.t||v.p||v.k)CQD[CQ.n]={v,date:CQ.date};else delete CQD[CQ.n]}try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}const q=$('#cqs');if(q){q.classList.remove('on');q.style.display='none'}CQ=null;cqFit()}
+Object.assign(A,{cardio(n){const dr=CQD[n];CQ={n,dist:0,time:0,kc:0,date:dr&&dr.date<=day()?dr.date:day(),au:null};cqShow();if(dr){['d','t','p','k'].forEach(k=>{const e=$('#cq_'+k);if(e&&dr.v[k])e.value=dr.v[k]});cqDate();cqIn('k')}setTimeout(()=>{const f=$('#cq_d')||$('#cq_t');if(f)f.focus()},260)}});
 Object.assign(D,{cq_sub:['Regista o que já fizeste','Log what you did'],cq_save:['Guardar','Save'],cq_yd:['Ontem','Yesterday'],
 cq_hp:['Preenche dois (distância, tempo ou pace) e a app calcula o outro.','Fill in two (distance, time or pace) and the app works out the other.']});

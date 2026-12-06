@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **06-12-2026**, versão publicada **`appgym-v64`**.
+> Ler isto primeiro. Ponto de situação em **06-12-2026**, versão publicada **`appgym-v65`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -217,3 +217,5 @@ O antigo está no git; o que ainda falta está em «⏳ Pendente» (no topo) e e
 **06-12-2026 (`appgym-v63`)** · Segurança: CSP só com o projeto Supabase da app; regras de palavra-passe. **Por fazer (Telmo, no site do Supabase):** Authentication → Sign In / Providers → Email → Password requirements = «Lowercase, uppercase letters and digits» ou «letters and digits», mínimo 8. 2FA na app: não feito (decisão do Telmo).
 
 **06-12-2026 (`appgym-v64`)** · Reps só com números inteiros (teclado sem vírgula).
+
+**06-12-2026 (`appgym-v65`)** · Toque duplo já não faz ação dupla; erros em linguagem simples; teclado não tapa o campo; rascunhos do cardio rápido, reportar e criar alimento não se perdem ao fechar.
