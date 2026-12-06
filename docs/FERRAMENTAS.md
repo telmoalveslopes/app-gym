@@ -17,6 +17,19 @@ O SQL que mude dados continua a ser corrido à mão pelo Telmo, como até aqui.
 O ficheiro `.mcp.json` (na raiz do repositório) já tem o servidor do Supabase **só de leitura** e **só para o projeto da app**:
 `https://mcp.supabase.com/mcp?project_ref=zcqfceygctyqsjexangc&read_only=true`. Não tem nenhuma chave: a entrada faz-se no browser.
 
+**Ligado a 06-12-2026 (feito pelo Telmo; testado: o Claude leu os reportes sozinho).** Como correu, para repetir noutro PC:
+- O `claude` instalou-se em `%USERPROFILE%\.localin\claude.exe`, mas o instalador não juntou essa pasta ao PATH
+  («claude is not recognized»). Correr pelo caminho completo: `cd C:\App_ginásio; & "$env:USERPROFILE\.localin\claude.exe"`
+  (ou juntar `%USERPROFILE%\.localin` ao PATH do utilizador e abrir um terminal novo).
+- Na pergunta «New MCP server found», escolher **«Use this MCP server»**, nunca «Use this and all future MCP servers»
+  (o repositório é público: aceitaria sem perguntar servidores que alguém juntasse).
+- Só leitura: o Claude lê, mas não consegue mudar o `status` dos reportes; o Telmo marca ✓ na app.
+
+**Histórico (06-12-2026, antes de ligar):** `git pull` feito, mas o servidor ainda **não estava ligado** (o Claude não vê
+nenhuma ferramenta do Supabase). Falta o passo 2 e 3, que só o Telmo pode fazer (aprovar e entrar na conta).
+Na app Claude (desktop) é mais simples fazê-lo uma vez num terminal: na pasta `C:\App_ginásio` correr `claude`,
+aceitar o servidor `supabase`, `/mcp` → `supabase` → Authenticate, e depois abrir uma conversa nova.
+
 O que o Telmo faz no PC (uma vez):
 1. Na pasta `C:\App_ginásio`: `git pull` (para receber o `.mcp.json`) e abrir o Claude Code.
 2. O Claude Code pergunta se quer usar o servidor `supabase` deste projeto → **aceitar**.
@@ -32,7 +45,14 @@ Alternativa (se a entrada pelo browser falhar): gerar um token em supabase.com �
 `claude mcp add supabase -s local -e SUPABASE_ACCESS_TOKEN=O_TEU_TOKEN -- npx -y @supabase/mcp-server-supabase@latest --read-only --project-ref=zcqfceygctyqsjexangc`
 (o token nunca vai para o repositório nem para o chat).
 
-## 2. Testar com o motor do Safari (WebKit), no PC
+## 2. Testar com o motor do Safari (WebKit), no PC — instalado a 06-12-2026
+**Já está instalado no PC** (Playwright global + WebKit 27.2 em `%LOCALAPPDATA%\ms-playwright`). Para testar:
+1. Num terminal: `npm run test:cloud -- 5182` (cópia da app com base de dados falsa).
+2. Noutro: `npm run test:webkit` (`scripts/test-webkit.cjs`): abre como iPhone 13, fecha o guia «Como começar»,
+   carrega em cada separador, guarda capturas em `.test-webkit/` e falha se houver erros na consola.
+   Para testes próprios, copiar esse ficheiro: ele já sabe encontrar o Playwright instalado com `-g`.
+
+Como foi instalado (só repetir se mudar de PC; se `npm i -g` der ENOENT, criar antes a pasta `%APPDATA%\npm`):
 O Chromium não se porta como o Safari do iPhone (teclado, barras fixas, datas). O Playwright tem o WebKit, que é o motor do Safari:
 ```
 npm i -g playwright

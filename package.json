@@ -15,6 +15,7 @@
     "ios": "npm run cap:sync && npx cap open ios",
     "apk": "node scripts/apk.mjs",
     "test:cloud": "node scripts/test-cloud.mjs",
+    "test:webkit": "node scripts/test-webkit.cjs",
     "vendor": "node -e \"require('fs').copyFileSync('node_modules/@supabase/supabase-js/dist/umd/supabase.js','src/vendor/supabase.js')\"",
     "test:data": "node tests/data-safety.mjs"
   },
