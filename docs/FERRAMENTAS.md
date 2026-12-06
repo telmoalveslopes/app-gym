@@ -17,7 +17,15 @@ O SQL que mude dados continua a ser corrido à mão pelo Telmo, como até aqui.
 O ficheiro `.mcp.json` (na raiz do repositório) já tem o servidor do Supabase **só de leitura** e **só para o projeto da app**:
 `https://mcp.supabase.com/mcp?project_ref=zcqfceygctyqsjexangc&read_only=true`. Não tem nenhuma chave: a entrada faz-se no browser.
 
-**Estado a 06-12-2026 (Claude do PC):** `git pull` feito, mas o servidor ainda **não está ligado** (o Claude não vê
+**Ligado a 06-12-2026 (feito pelo Telmo; testado: o Claude leu os reportes sozinho).** Como correu, para repetir noutro PC:
+- O `claude` instalou-se em `%USERPROFILE%\.localin\claude.exe`, mas o instalador não juntou essa pasta ao PATH
+  («claude is not recognized»). Correr pelo caminho completo: `cd C:\App_ginásio; & "$env:USERPROFILE\.localin\claude.exe"`
+  (ou juntar `%USERPROFILE%\.localin` ao PATH do utilizador e abrir um terminal novo).
+- Na pergunta «New MCP server found», escolher **«Use this MCP server»**, nunca «Use this and all future MCP servers»
+  (o repositório é público: aceitaria sem perguntar servidores que alguém juntasse).
+- Só leitura: o Claude lê, mas não consegue mudar o `status` dos reportes; o Telmo marca ✓ na app.
+
+**Histórico (06-12-2026, antes de ligar):** `git pull` feito, mas o servidor ainda **não estava ligado** (o Claude não vê
 nenhuma ferramenta do Supabase). Falta o passo 2 e 3, que só o Telmo pode fazer (aprovar e entrar na conta).
 Na app Claude (desktop) é mais simples fazê-lo uma vez num terminal: na pasta `C:\App_ginásio` correr `claude`,
 aceitar o servidor `supabase`, `/mcp` → `supabase` → Authenticate, e depois abrir uma conversa nova.

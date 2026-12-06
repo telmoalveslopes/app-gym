@@ -58,3 +58,4 @@
 - Mensagens de erro para o Telmo/utilizadores: nunca o texto técnico (`e.message`). Usar `errNice(e)` (45-polish.js). Botões de somar/subir que se tocam depressa têm de ficar fora da proteção de toque duplo (lista em 45-polish.js) ou ter `data-rep`.
 - Testes no WebKit (PC): na primeira abertura aparece o guia «Como começar» por cima de tudo e os cliques nos separadores falham até o fechar (`button[onclick="closeFB()"]`). O Playwright global não é encontrado por `require` sem ajuda: o `scripts/test-webkit.cjs` usa `npm root -g`.
 - Ferramentas extra (Supabase MCP só leitura, WebKit): ver `docs/FERRAMENTAS.md`. Nunca pôr o token do Supabase no repositório; nunca tirar o `--read-only`.
+- Conversas antigas da App Gym (26-11 a 06-12-2026) apagadas a pedido do Telmo a 06-12-2026, depois de confirmar que tudo o que tinham está nos `docs/`. O que se decidiu fica aqui, no `CONTINUAR.md` e no `ESTADO.md`, nunca só numa conversa.
