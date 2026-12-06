@@ -10,6 +10,23 @@ No fim de cada sessão de trabalho, atualizar o `docs/CONTINUAR.md` com o que fi
 - **Ver o ecrã**: se houver um browser sem janela (ex.: Playwright/Chromium) usar o `npm run test:cloud` e testar com cliques a sério; se não houver, dizer claramente ao Telmo que o ecrã não foi visto e o que ele deve experimentar no iPhone.
 - **Publicar**: a regra de publicação automática mantém-se. Tentar `git push origin HEAD:main`. Se a sessão não deixar fazer push para o `main`, enviar o ramo, abrir o pull request e dizer ao Telmo para carregar em «Merge» (no cartão Changes da sessão ou no GitHub). Só vai para o ar depois de entrar no `main`.
 
+## Forma de trabalhar «vibe coder 10x» (pedido do Telmo, 06-12-2026: «guiar-te por aqui a partir de agora»)
+Vem de um vídeo que o Telmo mandou. Os 5 passos, adaptados a esta app:
+1. **Superpowers** (plugin instalado no projeto, `.claude/settings.json`): para funções NOVAS ou pedidos vagos, usar a skill
+   `brainstorming` primeiro: fazer as perguntas que faltam (uma de cada vez, com opções) antes de escrever código.
+   Correções pequenas e pedidos claros não precisam de brainstorming: fazer logo.
+2. **Plano**: para trabalho grande (várias partes/ficheiros), `writing-plans` → mostrar o plano curto ao Telmo → `executing-plans`.
+3. **MCPs = dados reais, não adivinhar**: o Supabase (só leitura, `.mcp.json`) para ver tabelas, reportes e registos da
+   função `reminders` antes de supor como estão as coisas. Superwall e PostHog do vídeo não se usam (a app não tem pagamentos
+   nem analytics).
+4. **Ver a app a funcionar** (no vídeo é o Argent, que só existe em Mac): aqui é o browser da app Claude com
+   `npm run test:cloud` (cliques e texto a sério) e o `npm run test:webkit` (motor do Safari, iPhone 13).
+5. **Revisão de código antes de publicar**: em mudanças maiores (dados, sincronização, servidor, ou mais de 1–2 ficheiros)
+   correr a revisão (`/code-review` ou a skill `requesting-code-review`) e corrigir o que for real antes do push.
+   Nunca pôr chaves no código (no vídeo: `const KEY = 'sk-live-…'`).
+- As regras deste ficheiro mandam sobre as do Superpowers: continua a publicação direta no `main` (sem ramos/worktrees/PR
+  no PC), `npm run check`, subir `VERSION`, `docs/ESTADO.md`. TDD só onde houver testes (ex.: `scripts/`), não obrigatório.
+
 ## Publicação automática (pedido do Telmo, 26-11-2026)
 - O ramo `main` do repositório `telmoalveslopes/app-gym` publica sozinho no GitHub Pages:
   https://telmoalveslopes.github.io/app-gym/ (workflow `.github/workflows/pages.yml`, publica a pasta `src/`).

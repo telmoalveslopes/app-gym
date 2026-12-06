@@ -4,6 +4,7 @@ android/
 ios/
 .DS_Store
 *.apk
-.claude/
+.claude/*
+!.claude/settings.json
 .test/
 .test-*/

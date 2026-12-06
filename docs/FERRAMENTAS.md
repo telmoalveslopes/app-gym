@@ -7,7 +7,9 @@ O Telmo mandou um vídeo com ferramentas para o Claude Code (Supabase, Vercel, S
 |---|---|---|
 | **Supabase (MCP)** | O Claude lia os reportes dos testadores e via a base de dados sozinho, sem o Telmo copiar e colar. | **Sim, só leitura, só no PC.** Passos abaixo. |
 | **Vercel** | Publicar sites. A app já publica sozinha no GitHub Pages, de graça. | Não. |
-| **Superpowers** | Instruções para o Claude planear antes de fazer. Não muda a app. | Não é preciso. |
+| **Superpowers** | Instruções para o Claude planear antes de fazer. Não muda a app. | ~~Não é preciso.~~ **Instalado a 06-12-2026** (2.º vídeo do Telmo, «vibe coder 10x»): plugin `superpowers@claude-plugins-official` no projeto (`.claude/settings.json`, vai para o git). Como se usa: `CLAUDE.md` → «Forma de trabalhar». |
+| **Argent** (2.º vídeo) | O Claude controla o simulador do iPhone. | Só em Mac com Xcode: não dá. Fica o WebKit (abaixo). |
+| **Superwall / PostHog** (2.º vídeo) | Pagamentos/subscrições e analytics. | Não: a app não tem pagamentos nem analytics. |
 | **Simulador de iOS** | Precisa de um Mac com Xcode; o Telmo usa Windows. | Não dá. Em vez disso: **WebKit do Playwright** (o motor do Safari), passos abaixo. |
 
 ## 1. Supabase só de leitura (no PC, Claude Code) — já preparado no repositório (06-12-2026)
