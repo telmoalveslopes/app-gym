@@ -1,4 +1,4 @@
-function rest(s){RT={left:s,end:Date.now()+s*1e3,p:0};try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}drawRT()}
+function rest(s){RT={left:s,end:Date.now()+s*1e3,p:0};acUnlock();drawRT()}
 function rtP(){if(RT){RT.p=!RT.p;if(!RT.p)RT.end=Date.now()+RT.left*1e3;drawRT()}}
 function rtA(d){if(RT){RT.left=Math.max(1,RT.left+d);RT.end=Date.now()+RT.left*1e3;drawRT()}}
 function drawRT(){const r=$('#rt');r.style.display=RT?'flex':'none';if(RT){$('#rtt').textContent=mmss(RT.left);$('#rtp').textContent=RT.p?'▶':'⏸'}rtKeep()}
@@ -7,8 +7,18 @@ function drawRT(){const r=$('#rt');r.style.display=RT?'flex':'none';if(RT){$('#r
 // Só grava quando muda (começar, pausa, ±15, fechar, acabar), não a cada segundo.
 let RTK='';function rtKeep(){if(!W)return;const k=RT?(RT.p?'p'+RT.left:'e'+RT.end):'';if(k===RTK)return;RTK=k;if(RT)W.rt={end:RT.end,left:RT.left,p:RT.p?1:0};else delete W.rt;try{save()}catch(e){}}
 function rtLoad(){try{const r=W&&W.rt;if(!r)return;if(r.p&&+r.left>0)RT={left:+r.left,end:0,p:1};else if(+r.end>Date.now())RT={left:Math.ceil((r.end-Date.now())/1e3),end:+r.end,p:0};RTK=RT?(RT.p?'p'+RT.left:'e'+RT.end):'';if(!RT)delete W.rt}catch(e){}}
-let AC=null;function beep(){try{navigator.vibrate&&navigator.vibrate([200,100,200]);const c=AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(c.state=='suspended')c.resume();const o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();o.stop(c.currentTime+.4)}catch(e){}}
-const tickRT=()=>{if(RT&&!RT.p){RT.left=Math.max(0,Math.ceil((RT.end-Date.now())/1e3));if(RT.left<=0){RT=null;beep()}drawRT()}};setInterval(tickRT,500);document.addEventListener('visibilitychange',tickRT);
+// Som do descanso (06-12-2026, Telmo: «irrita-me e é muito estourado»): antes era um apito de 880 Hz a volume máximo, que
+// começava e parava de repente (o estalo). Agora: ao começar o descanso NÃO toca nada (só prepara o som em silêncio, o iPhone
+// exige um toque para o som poder tocar mais tarde); ao acabar, um «ding-dong» suave de duas notas, baixo, com entrada e
+// saída gradual. Fora da app quem avisa é a notificação, com o som do iPhone (47-live.js).
+let AC=null;
+function acUnlock(){try{const c=AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(c.state=='suspended')c.resume();
+const g=c.createGain();g.gain.value=0;const o=c.createOscillator();o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.01)}catch(e){}}
+function beep(){try{navigator.vibrate&&navigator.vibrate([120,80,120]);const c=AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(c.state=='suspended')c.resume();
+const t0=c.currentTime+.02,note=(f,t,v)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);
+g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.9);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.95)};
+note(784,t0,.16);note(1175,t0+.18,.12)}catch(e){}}
+const tickRT=()=>{if(RT&&!RT.p){RT.left=Math.max(0,Math.ceil((RT.end-Date.now())/1e3));if(RT.left<=0){const late=Date.now()-RT.end>3000;RT=null;if(!late&&document.visibilityState=='visible')beep()}drawRT()}};setInterval(tickRT,500);document.addEventListener('visibilitychange',tickRT);
 function openPK(cb){PK={cb,sel:[],q:'',g:'',mk:null};drawPK()}
 function closePK(){PK=null;$('#pk').style.display='none'}
 function donePK(){const c=PK.cb,l=PK.sel;closePK();c(l)}
