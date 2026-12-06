@@ -54,7 +54,7 @@ return `<div class="sh" style="margin-top:14px"><span>✅ ${x('fs_hab')}</span><
 // linha curta para o histórico: 🏃 5 km · 24:40 · 4:56 /km
 function finCardLine(w){const cs=w.ex.map(finCardio).filter(Boolean);if(!cs.length)return'';return `<div class="mut clamp1" style="font-size:13px">${cs.map(c=>{const p=c.d>0&&c.s>0?cxAuto(c.k=='bike'?'spd':c.k=='row'?'p500':'pace',c.e):'';return finEm(c.ck)+' '+[c.d>0?fu('d',c.d):'',c.s>0?hms(Math.round(c.s)):'',p].filter(Boolean).join(' · ')}).join(' · ')}</div>`}
 // «Cardio rápido» (debaixo das rotinas): primeiro os tipos da Atividade, com as sessões desta semana (1/2)
-function finQuick(){const ac=(S.set.cardio||[]).filter(c=>+c.n>0),goal=k=>{const c=ac.find(z=>z.t==k);return c?+c.n:0};
+function finQuick(){const ac=(S.set.cardio||[]).filter(c=>+c.n>0),cn=carCnt(),goal=k=>cn[k]||0;
 const l=FINQ.filter(q=>exInfo(q[0]).t).sort((a,b)=>(goal(b[1])?1:0)-(goal(a[1])?1:0));
 return `<div class="sh" style="margin-top:18px"><span>⚡ ${x('fs_q')}</span></div><div class="chips">${l.map(q=>{const g=goal(q[1]),n=g?finWeek(q[1]):0;return `<button class="chip${g&&n>=g?' on':''}" onclick="A.cardio('${q[0]}')">${finEm(q[1])} ${esc(xn(q[0]))}${g?` <small>${n}/${g}</small>`:''}</button>`}).join('')}</div>
 <div class="mut" style="font-size:12px;margin:6px 2px 0">${ac.length?x('fs_qh'):x('fs_qh0')}</div>`}

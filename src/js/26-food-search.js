@@ -15,10 +15,10 @@ let FIDX=null;const fIdx=()=>FIDX||(FIDX=FOODS.map(f=>[f,fKey(f)]));
 const FCI={'Cereais e pão':'🍞','Carnes e ovos':'🥩','Peixe e marisco':'🐟','Lacticínios':'🥛','Gorduras':'🫒','Legumes e vegetais':'🥦','Leguminosas':'🫘','Fruta':'🍎','Frutos secos e sementes':'🥜','Bebidas':'🥤','Outros':'🍽️','Suplementos e barras':'💪','Marcas e rótulos':'🏷️','Fast food':'🍔','★':'★'};
 // pontuação: começa pela pesquisa > uma palavra começa pela 1.ª palavra > contém; ★ (os meus) sobe; fast food desce se não se pediu uma cadeia
 function fScore(f,k,Q){let s=k.startsWith(Q.s)?0:k.split(' ').some(w=>w.startsWith(Q.t[0]))?1:2;if(f.c=='★')s-=.5;if(f.c=='Fast food'&&!Q.chain)s+=3;return s}
-function fLocal(Q){const my=S.cfoods.filter(f=>!f.hid).map(f=>[{...f,c:'★'},fKey(f)]),out=[],seen=new Set();
+function fLocal(Q){const my=S.cfoods.filter(f=>!f.hid).map(f=>[{...f,c:'★'},fKey(f)+(f.tg?' '+fQ(f.tg).s:'')]),out=[],seen=new Set();
 for(const [f,k] of [...my,...fIdx()]){if(FS.c&&(FS.c==LIQC?!isLiq(f):f.c!==FS.c))continue;if(Q.t.length&&!Q.t.every(w=>k.includes(w)))continue;const nk=sk(f.n);if(seen.has(nk))continue;seen.add(nk);out.push([f,fScore(f,k,Q)])}
 return out.sort((a,b)=>a[1]-b[1]||(Q.chain?0:a[0].n.length-b[0].n.length)||xn(a[0].n).localeCompare(xn(b[0].n),L)).map(z=>z[0])}
-const fSub=f=>f.c=='★'?(f.src?esc(f.src):x('myf')):f.c=='Fast food'?esc((f.n.match(/\(([^()]+)\)$/)||['',''])[1]):esc(cat(f.c));
+const fSub=f=>f.c=='★'?(f.tg?'🏷️ '+esc(f.tg):f.src?esc(f.src):x('myf')):f.c=='Fast food'?esc((f.n.match(/\(([^()]+)\)$/)||['',''])[1]):esc(cat(f.c));
 function fsRow(f){const nm=f.c=='Fast food'?xn(f.n).replace(/\s*\([^()]+\)$/,''):xn(f.n),g=f.u||100;
 return `<div class="frw" data-n="${esc(f.n)}" onclick="FS.sel=this.dataset.n;FS.g=fInfo(FS.sel).u||100;drawFD()"><span class="fic">${FCI[f.c]||'🍽️'}</span><div class="grow"><div class="fnm1">${esc(nm)}</div><div class="mut">${fSub(f)} · ${g} ${fUnit(f)} = ${Math.round(f.v[0]*g/100)} kcal</div>${fAddB(f.n)}</div><span class="fkc"><b>${Math.round(f.v[0])}</b><small>kcal/100${fUnit(f)}</small></span>${FS.pick?'':`<button class="qadd" data-n="${esc(f.n)}" onclick="event.stopPropagation();qAdd(this.dataset.n,${g},this)">＋</button>`}</div>`}
 const fsSec=(t,load)=>`<div class="fsec">${t}${load?' <span class="spin"></span>':''}</div>`;

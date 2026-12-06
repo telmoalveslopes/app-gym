@@ -215,7 +215,7 @@ const sdStrip=o=>{const c={...o};SDINST.forEach(k=>delete c[k]);return JSON.stri
 const sdirty=()=>!!SDR&&sdStrip(SDR)!==sdStrip(S.set);
 const withSet=(st,f)=>{const o=S.set;S.set=st;try{return f()}finally{S.set=o}};
 const glOpen=()=>$('#gl').style.display=='block';
-function sdSave(){if(!SDR)return;const c={...SDR};SDINST.forEach(k=>delete c[k]);Object.assign(S.set,c);SDR=null;save();if(ST)drawST();if(glOpen())drawGL();R()}
+function sdSave(){if(!SDR)return;const c={...SDR};SDINST.forEach(k=>delete c[k]);Object.assign(S.set,c);SDR=null;try{akSync()}catch(e){}save();if(ST)drawST();if(glOpen())drawGL();R()}
 function sdCancel(){SDR=null;if(ST)drawST();if(glOpen())drawGL()}
 function sdBar(){return sdirty()?`<div class="sdbar"><button class="btn alt" onclick="sdCancel()">${x('cn')}</button><button class="btn ar" style="flex:1" onclick="sdSave()">💾 ${x('sv_ch')}</button></div>`:''}
 const sdUpd=()=>{['#sdb','#gsdb'].forEach(q=>{const e=$(q);if(e)e.innerHTML=sdBar()})};
@@ -248,9 +248,17 @@ if(k=='stp')return `👣 ${x('ak_stph')}`;return ''}
 // propostas: o que ainda não existe, a partir das metas e da Atividade (dias de musculação, cardio, passos)
 function akList(){const s=S.set,o=[['kcal','🎯',['Meta de calorias','Calorie goal'],'d',0],['prot','🥩',['Meta de proteína','Protein goal'],'d',0],['mac','📊',['Meta de macros','Macros goal'],'d',0]];
 if(+s.sd>0)o.push(['wk','🏋️',[`Treinar ${s.sd}× por semana`,`Train ${s.sd}× a week`],'w',+s.sd]);else o.push(['wk','🏋️',['Treinar 3× por semana','Train 3× a week'],'w',3]);
-(s.cardio||[]).forEach(c=>{const C=typeof CARDIO!='undefined'&&CARDIO[c.t];if(!C||!(+c.n>0))return;o.push(['car:'+c.t,C[1],[`${C[2][0]} ${c.n}× por semana`,`${C[2][1]} ${c.n}× a week`],'w',Math.min(7,+c.n)])});
+Object.entries(carCnt(s)).forEach(([t,n])=>{const C=CARDIO[t];o.push(['car:'+t,C[1],[`${C[2][0]} ${n}× por semana`,`${C[2][1]} ${n}× a week`],'w',Math.min(7,n)])});
 if(+s.stp>0)o.push(['stp','👣',[`${(+s.stp).toLocaleString(LC())} passos por dia`,`${(+s.stp).toLocaleString(LC())} steps a day`],'d',0]);
 return o.filter(([k])=>!S.habits.some(h=>h.ak==k||(k=='wk'&&h.auto)))}
+// sessões por semana de cada tipo de cardio da Atividade (várias linhas do mesmo tipo somam)
+const carCnt=(s=S.set)=>{const o={};(Array.isArray(s.cardio)?s.cardio:[]).forEach(c=>{if(typeof CARDIO!='undefined'&&CARDIO[c.t]&&+c.n>0)o[c.t]=(o[c.t]||0)+Math.round(+c.n)});return o};
+// 06-12-2026 (reporte do Telmo: «meti 3× nas corridas e os hábitos não atualizaram»): ao guardar a Atividade, os hábitos automáticos
+// que já existem acompanham o número de vezes por semana (e o nome, se ainda for o nome automático). Devolve 1 se mudou algo.
+function akSync(){let ch=0;const s=S.set,cn=carCnt(s);(S.habits||[]).forEach(h=>{const k=h.ak;if(!k||h.f!='w')return;let n=0,nm=null;
+if(k.startsWith('car:')){const t=k.slice(4);if(cn[t]>0){n=Math.min(7,cn[t]);nm=[`${CARDIO[t][2][0]} ${cn[t]}× por semana`,`${CARDIO[t][2][1]} ${cn[t]}× a week`]}}
+else if(k=='wk'&&+s.sd>0){n=Math.min(7,+s.sd);nm=[`Treinar ${s.sd}× por semana`,`Train ${s.sd}× a week`]}
+if(!n)return;if(+h.t!==n){h.t=n;ch=1}if(/^.+ \d+× (por semana|a week)$/.test(h.name||'')){const v=lx(nm);if(h.name!==v){h.name=v;ch=1}}});return ch}
 function akCard(){const l=akList();if(!l.length)return'';return `<div class="card"><h2>⚡ ${x('ak_t')}</h2><div class="mut" style="margin-bottom:8px">${x('ak_h')}</div><div class="chips" style="flex-wrap:wrap">${l.map(([k,e,n,f,t])=>`<button class="chip" onclick="akAdd('${k}',this)">＋ ${e} ${esc(lx(n))}</button>`).join('')}</div></div>`}
 function akAdd(k,el){const r=akList().find(z=>z[0]==k);if(!r)return;const[,e,n,f,t]=r;S.habits.push({id:Date.now(),done:{},name:lx(n),emoji:e,f,days:[],t:f=='w'?t:0,aw:0,ak:k});save();if(el&&el.closest('#st'))el.outerHTML=`<span class="chip on">✓ ${e} ${esc(lx(n))}</span>`;else R()}
 Object.assign(D,{ak_t:['Hábitos automáticos','Automatic habits'],ak_h:['Marcam-se sozinhos com o que registas (comida, treinos, cardio). Toca para criar.','They tick themselves from what you log (food, workouts, cardio). Tap to create.'],ak_stph:['marca à mão (o iPhone não deixa ler a app Saúde)','tick by hand (iPhone does not let web apps read Health)']});

@@ -31,7 +31,7 @@ if(C[3]=='w'&&wt>0)return (1.8*wt*6.12/w+3.5)*w*mi*5/1000*(c.t=='row'?1.1:1); //
 return(met-1)*w*mi/60}
 function tdeeDet(s=S.set){const w=+s.w||70,b=bmrOf(s).v,stp=Math.max(0,Math.min(60000,+s.stp||0)),st=stp*stride(s)/1000*.5*w, // ACSM: caminhar custa ~0,5 kcal/kg/km acima do repouso
 jb=b*(JOB[s.job]||JOB.s)[0],str=Math.max(0,Math.min(7,+s.sd||0))*Math.max(0,+s.smin||0)/60*((SINT[s.sint]||SINT.m)[0]-1)*w/7,
-car=(Array.isArray(s.cardio)?s.cardio:[]).reduce((a,c)=>a+Math.max(0,+c.n||0)*carKcal(c,w),0)/7,sub=b+st+jb+str+car,t=sub/.9;
+car=(Array.isArray(s.cardio)?s.cardio:[]).reduce((a,c)=>a+carWk(c,w),0)/7,sub=b+st+jb+str+car,t=sub/.9;
 return{bmr:b,st,jb,str,car,tef:t-sub,t}}
 // TDEE real pelos dados: média do que comeu nos dias registados − (tendência do peso × 7700 kcal/kg)
 let RTC={};
@@ -54,13 +54,28 @@ ${lw&&Math.abs(lw-(+s.w||0))>=.1?`<button class="btn alt full" onclick="bset('w'
 <div class="mut" style="margin-top:8px">${x('b_frmh')}</div>
 <button class="btn ar full" onclick="STT='act';drawST()">🏃 ${x('b_toact')} ›</button></div>`}
 // --- Definições: aba Atividade ---
-function carRow(c,i){const C=CARDIO[c.t]||CARDIO.run,inp=(k,l,v,dec)=>`<label class="mini"><span>${l}</span><input type="text" inputmode="${dec?'decimal':'numeric'}" value="${v??''}" oninput="bcar(${i},'${k}',this.value)"></label>`;
+// Cada cardio tem as suas sessões da semana (06-12-2026, pedido do Telmo: «1 corrida de 5 km e uma de 20»): c.ses=[{km}|{min}],
+// campo novo e opcional; c.n continua a ser o número de sessões (hábitos, cardio rápido) e c.min a média de minutos.
+// Só distância OU tempo por sessão: o pace e o resto ficam para o registo (cardio rápido). Os antigos (sem ses) contam como antes.
+const CSPD={run:10,walk:5,tread:9,bike:20,spin:25,swim:2.5,ell:8,row:12}; // km/h típicos, para estimar o tempo de uma sessão por distância
+const carSes=c=>Array.isArray(c.ses)&&c.ses.length?c.ses:Array.from({length:Math.max(0,Math.round(+c.n||0))},()=>+c.km>0&&!(+c.min>0)&&CSPD[c.t]?{km:+c.km}:{min:+c.min||30});
+const sesMin=(c,s)=>+s.min>0?+s.min:+s.km>0&&CSPD[c.t]?+s.km/CSPD[c.t]*60:0;
+const sesKcal=(c,s,w)=>carKcal({t:c.t,int:c.int||'m',min:sesMin(c,s),km:+s.km||0},w);
+const carWk=(c,w)=>Array.isArray(c.ses)?c.ses.reduce((a,s)=>a+sesKcal(c,s,w),0):Math.max(0,+c.n||0)*carKcal(c,w);
+function carRow(c,i){const C=CARDIO[c.t]||CARDIO.run,ss=carSes(c),hasD=!!CSPD[c.t],tm=ss.some(z=>z.km==null);
 return `<div class="pre"><div style="display:flex;gap:8px;align-items:center"><select style="flex:1" onchange="bcar(${i},'t',this.value,1)">${Object.entries(CARDIO).map(([k,v])=>`<option value="${k}" ${c.t==k?'selected':''}>${v[1]} ${lx(v[2])}</option>`).join('')}</select><button class="btn red" onclick="sdraft().cardio.splice(${i},1);bset('am','det',1)">✕</button></div>
-<div style="display:flex;gap:8px;margin-top:8px">${inp('n',x('b_ses'),c.n)}${inp('min','min',c.min)}</div>
-${C[3]=='s'?`<div style="display:flex;gap:8px;margin-top:8px"><label class="mini"><span>${x('b_pace')} (/${U.d()})</span><input id="cpace${i}" type="text" inputmode="numeric" oninput="tmask(this)" placeholder="5:30" value="${c.spd?spdPace(uIn('d',c.spd)):''}" oninput="bpace(${i},this.value)"></label><label class="mini"><span>${x('b_spd')} (${U.d()}/h)</span><input id="cspd${i}" type="text" inputmode="decimal" value="${c.spd?uIn('d',c.spd):''}" oninput="bcar(${i},'spd',uOut('d',this.value));const q=$('#cpace${i}');if(q)q.value=+this.value.replace(',','.')>0?spdPace(+String(this.value).replace(',','.')):''"></label></div><div style="display:flex;gap:8px;margin-top:8px">${inp('inc',x('b_inc')+' (%)',c.inc,1)}<label class="mini"><span>${U.d()} ${x('b_opt')}</span><input type="text" inputmode="decimal" value="${c.km?uIn('d',c.km):''}" oninput="bcar(${i},'km',uOut('d',this.value))"></label></div>`:''}
-${C[3]=='w'?`<div style="display:flex;gap:8px;margin-top:8px">${inp('w',x('b_watt')+' ('+x('b_opt')+')',c.w)}</div>`:''}
-${C[3]=='s'&&(+c.spd>0||+c.km>0)||C[3]=='w'&&+c.w>0?'':`<div class="seg" style="margin-top:8px">${INT.map(([k,l])=>`<button class="${(c.int||'m')==k?'on':''}" onclick="bcar(${i},'int','${k}',1)">${lx(l)}</button>`).join('')}</div>`}
-<div class="mut" style="margin-top:6px;font-size:12px">≈ ${Math.round(carKcal(c,+S.set.w||70))} kcal ${x('b_pses')}${C[3]=='s'?' · '+x('b_sph'):C[3]=='w'?' · '+x('b_wh'):''}</div></div>`}
+${ss.map((z,j)=>{const d=z.km!=null;return `<div class="cses"><span class="mut">${j+1}.</span>${hasD?`<div class="seg"><button class="${d?'on':''}" onclick="bses(${i},${j},'u','km')">${U.d()}</button><button class="${d?'':'on'}" onclick="bses(${i},${j},'u','min')">min</button></div>`:''}<input type="text" inputmode="decimal" value="${d?(z.km!==''?numI(uIn('d',z.km)):''):(z.min??'')}" placeholder="${d?'5':'30'}" oninput="bses(${i},${j},'v',this.value)"><span class="mut">${d?U.d():'min'}</span><button class="ibtn" onclick="bses(${i},${j},'del')" aria-label="${x('dl')}">✕</button></div>`}).join('')}
+<button class="btn alt full" style="margin-top:8px" onclick="bses(${i},-1,'add')">＋ ${x('b_sesadd')}</button>
+${tm?`<div class="seg" style="margin-top:8px">${INT.map(([k,l])=>`<button class="${(c.int||'m')==k?'on':''}" onclick="bcar(${i},'int','${k}',1)">${lx(l)}</button>`).join('')}</div>`:''}
+<div class="mut cest" style="margin-top:6px;font-size:12px">${carEst(c)}</div></div>`}
+const carEst=c=>`${carSes(c).length}× ${x('b_wk')} · ≈ ${Math.round(carWk(c,+S.set.w||70))} kcal ${x('b_pwk')}`;
+function bses(i,j,op,v){const s=sdraft(),c=s.cardio[i];if(!c)return;if(!Array.isArray(c.ses))c.ses=carSes(c).map(z=>({...z}));const ss=c.ses;
+if(op=='add'){const l=ss[ss.length-1];ss.push(l?{...l}:CSPD[c.t]?{km:5}:{min:30})}
+else if(op=='del')ss.splice(j,1);
+else if(op=='u'){const z=ss[j];if(!z||(v=='km')==(z.km!=null))return;ss[j]=v=='km'?{km:Math.round(sesMin(c,z)/60*(CSPD[c.t]||10)*10)/10||''}:{min:Math.round(sesMin(c,z))||''}}
+else if(op=='v'){const z=ss[j];if(!z)return;const n=String(v).replace(',','.').trim(),num=n===''||isNaN(+n)?'':Math.max(0,+n);if(z.km!=null)z.km=num===''?'':Math.round(+uOut('d',num)*1000)/1000;else z.min=num}
+c.n=ss.length;const mins=ss.map(z=>sesMin(c,z)).filter(m=>m>0);c.min=mins.length?Math.round(mins.reduce((a,b)=>a+b,0)/mins.length):(+c.min||0);s.am='det';
+if(op=='v'){bLive();const e=document.querySelectorAll('#st .pre .cest')[i];if(e)withSet(s,()=>{e.textContent=carEst(c)})}else drawST()}
 function stAct(){const s=S.set,det=s.am=='det',cs=Array.isArray(s.cardio)?s.cardio:[];
 const mode=`<div class="seg tabs"><button class="${det?'on':''}" onclick="bset('am','det',1)">${x('b_det')}</button><button class="${det?'':'on'}" onclick="bset('am','simple',1)">${x('b_sim')}</button></div>`;
 if(!det)return mode+`<div class="card"><h2>${x('act')}</h2><select onchange="bset('act',+this.value)">${[[1.2,'a1'],[1.375,'a2'],[1.55,'a3'],[1.725,'a4'],[1.9,'a5']].map(([v,l])=>`<option value="${v}" ${+s.act==v?'selected':''}>${x(l)}</option>`).join('')}</select><div class="mut" style="margin-top:8px">${x('b_simh')}</div></div><div class="card" id="bres">${bRes()}</div>`;
@@ -72,7 +87,7 @@ return mode+`<div class="card"><h2>💼 ${x('b_job')}</h2><div class="seg">${Obj
 <div class="mut" style="margin:10px 0 4px">${x('b_sint')}</div><div class="seg">${Object.entries(SINT).map(([k,v])=>`<button class="${(s.sint||'m')==k?'on':''}" onclick="bset('sint','${k}',1)">${lx(v[1])}</button>`).join('')}</div>
 <div class="mut" style="margin-top:6px">${x('b_strh').replace('{n}',bRealSd())}</div></div>
 <div class="card"><h2>🏃 ${x('b_car')}</h2>${cs.map(carRow).join('')||`<div class="mut">${x('b_nocar')}</div>`}
-<button class="btn alt full" onclick="sdraft().cardio=(sdraft().cardio||[]).concat([{t:'run',n:2,min:30}]);bset('am','det',1)">＋ ${x('b_addc')}</button></div>
+<button class="btn alt full" onclick="sdraft().cardio=(sdraft().cardio||[]).concat([{t:'run',n:1,min:30,ses:[{km:5}]}]);bset('am','det',1)">＋ ${x('b_addc')}</button></div>
 <div class="card" id="bres">${bRes()}</div>`}
 // resultado: decomposição do TDEE, kcal recomendadas, macros e TDEE real pelos dados
 function bRes(){const s=S.set,c=calc(),d=s.am=='det'?tdeeDet(s):null,r=realTdee(),nm=i=>L=='en'?NU[i][2]:NU[i][1];
@@ -93,7 +108,7 @@ function bnum(k,v){const s=sdraft();v=String(v).replace(',','.').trim();if(k=='b
 const paceSec=v=>{v=String(v).trim().replace(',','.');if(!v)return 0;if(v.includes(':')){const a=v.split(':').map(Number);return a[0]*60+(a[1]||0)}const n=+v;return n>0?Math.round(n*60):0};
 const spdPace=sp=>sp>0?mmss(Math.round(3600/sp)):'';
 function bpace(i,v){const p=paceSec(v);if(!(p>=120&&p<=3600))return;const sp=Math.round(3600/p*100)/100,e=$('#cspd'+i);if(e)e.value=sp;bcar(i,'spd',uOut('d',sp))}
-function bcar(i,k,v,redraw){const s=sdraft(),c=s.cardio[i];if(!c)return;c[k]=k=='t'||k=='int'?v:(String(v).trim()===''?'':Math.max(0,+String(v).replace(',','.')||0));s.am='det';if(redraw)drawST();else{bLive();const e=document.querySelectorAll('#st .pre .mut')[i];if(e)withSet(s,()=>{const C=CARDIO[c.t]||CARDIO.run;e.textContent='≈ '+Math.round(carKcal(c,+S.set.w||70))+' kcal '+x('b_pses')+(C[3]=='s'?' · '+x('b_sph'):C[3]=='w'?' · '+x('b_wh'):'')})}}
+function bcar(i,k,v,redraw){const s=sdraft(),c=s.cardio[i];if(!c)return;if(k=='t'&&Array.isArray(c.ses)&&!CSPD[v])c.ses=c.ses.map(z=>z.km!=null?{min:Math.round(sesMin(c,z))||30}:z);c[k]=k=='t'||k=='int'?v:(String(v).trim()===''?'':Math.max(0,+String(v).replace(',','.')||0));s.am='det';if(redraw)drawST();else{bLive();const e=document.querySelectorAll('#st .pre .cest')[i];if(e)withSet(s,()=>{e.textContent=carEst(c)})}}
 
 // --- Perfil: aba Evolução ---
 let EP=30;
@@ -131,7 +146,7 @@ b_bf:['% de gordura','Body fat %'],b_opt:['opcional','optional'],b_usew:['Usar o
 b_bmr:['Metabolismo basal','Basal metabolism'],b_toact:['Atividade e calorias','Activity and calories'],b_det:['Detalhado','Detailed'],b_sim:['Simples','Simple'],b_simh:['O modo Detalhado usa os teus passos, dias de musculação e cardio e é mais preciso.','Detailed mode uses your steps, lifting days and cardio and is more accurate.'],
 b_job:['Dia a dia','Daily life'],b_jobh:['Como passas o dia de trabalho ou estudo, sem contar com os passos.','How you spend your work or study day, not counting steps.'],b_stp:['Passos','Steps'],b_stpd:['Passos por dia (média)','Steps per day (average)'],b_stph:['Vê a média no app Saúde do iPhone (Passos → semana).','Check the average in the iPhone Health app (Steps → week).'],
 b_str:['Musculação','Strength training'],b_days:['Dias por semana','Days per week'],b_min:['Duração de cada treino','Length of each session'],b_strh:['Nas últimas 4 semanas registaste {n} treinos por semana na app.','In the last 4 weeks you logged {n} workouts per week in the app.'],
-b_car:['Cardio','Cardio'],b_ses:['vezes/semana','times/week'],b_nocar:['Sem cardio.','No cardio.'],b_addc:['Juntar cardio','Add cardio'],b_tef:['Digestão','Digestion'],b_res:['O teu gasto diário','Your daily expenditure'],
+b_car:['Cardio','Cardio'],b_ses:['vezes/semana','times/week'],b_sesadd:['Sessão','Session'],b_wk:['por semana','a week'],b_pwk:['por semana','a week'],b_nocar:['Sem cardio.','No cardio.'],b_addc:['Juntar cardio','Add cardio'],b_tef:['Digestão','Digestion'],b_res:['O teu gasto diário','Your daily expenditure'],
 b_cust:['Tens metas personalizadas em Nutrição → Metas; estas contas servem só de referência.','You have custom goals in Nutrition → Goals; these numbers are just a reference.'],b_ptg:['As metas do teu PT têm prioridade sobre este cálculo.','Your PT goals take priority over this calculation.'],
 b_real:['TDEE real','Real TDEE'],b_realh:['Pelos teus registos: comeste em média {a} kcal em {n} dias e o peso mudou {w} por semana.','From your logs: you ate {a} kcal on average over {n} days and weight changed {w} per week.'],b_real0:['O TDEE real aparece quando tiveres pelo menos 10 dias com comida registada e 2 pesagens com 10 dias de distância (últimas 4 semanas).','Real TDEE appears once you have at least 10 days of food logged and 2 weigh-ins 10 days apart (last 4 weeks).'],
 pevo:['Evolução','Progress'],ev_d:['dias','days'],ev_chg:['Variação','Change'],ev_rate:['Por semana','Per week'],ev_wi:['Pesagens','Weigh-ins'],ev_now:['Regista o peso em Perfil → Corpo para veres a evolução.','Log your weight in Profile → Body to see the trend.'],ev_nut:['Alimentação','Nutrition'],ev_ontg:['Dias na meta','Days on target'],ev_pok:['Dias com proteína','Days with protein'],
