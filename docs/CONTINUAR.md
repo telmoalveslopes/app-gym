@@ -2,7 +2,7 @@
 
 > Ler isto primeiro. Ponto de situação em **06-12-2026**, versão publicada **`appgym-v72`** (v71: «Os meus» só com os alimentos do Telmo; v72: notificações do treino em curso e do fim do descanso)
 
-> **✅ Supabase da v72 feito a 06-12-2026 (Claude do PC):** `supabase/live.sql` corrido («Success»; `push_live` com RLS, só o `service_role` mexe) e função `reminders` publicada (Verify JWT desligado; `?pk=1`, POST vazio e `live_off` respondem bem). **Falta o Telmo testar no iPhone:** começar treino, marcar uma série, bloquear o telemóvel e ver se chegam as notificações do treino e do fim do descanso.
+> **✅ Supabase da v72 feito a 06-12-2026 (Claude do PC):** `supabase/live.sql` corrido («Success»; `push_live` com RLS, só o `service_role` mexe) e função `reminders` publicada (Verify JWT desligado; `?pk=1`, POST vazio e `live_off` respondem bem). **v74 (06-12-2026):** só fica a notificação do fim do descanso (a do treino em curso foi tirada a pedido do Telmo) e não deve repetir. **Falta o Telmo testar no iPhone:** começar treino, marcar uma série, sair da app (ecrã principal, outra app ou bloquear) e ver se chega UMA notificação quando o descanso acaba.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
