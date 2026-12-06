@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **06-12-2026**, versão publicada **`appgym-v67`**.
+> Ler isto primeiro. Ponto de situação em **06-12-2026**, versão publicada **`appgym-v68`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -223,3 +223,5 @@ O antigo está no git; o que ainda falta está em «⏳ Pendente» (no topo) e e
 **06-12-2026 (`appgym-v66`)** · Ao terminar um treino de rotina com mudanças: escolher atualizar a rotina ou manter a antiga.
 
 **06-12-2026 (`appgym-v67`)** · Arrastar com o teclado aberto fecha o teclado (barras deixavam de ficar no sítio). Falta o Telmo confirmar no iPhone.
+
+**06-12-2026 (`appgym-v68`)** · Voltar ao treino vai para a próxima série por fazer. **Para o Claude do PC:** ajudar o Telmo a ligar o Supabase só de leitura e instalar o WebKit — passos em `docs/FERRAMENTAS.md`.
