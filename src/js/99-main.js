@@ -4,5 +4,6 @@ const updTM=()=>{const t=$('#tm');if(t&&W)t.textContent=hms(Math.floor((Date.now
 if(S.set.home&&!W&&['hoje','habitos','treino','nutri','perfil'].includes(S.set.home))tab=S.set.home;
 try{if(akSync())save()}catch(e){}
 if(W)tab='treino'; // #25: treino a meio → a app abre nele (continua guardado em S.W)
+if(typeof rtLoad=='function'){rtLoad();drawRT()}
 R();if(W&&typeof wkGo=='function')wkGo(1);if(typeof cloudInit=='function')cloudInit();
 

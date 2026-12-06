@@ -1,7 +1,12 @@
 function rest(s){RT={left:s,end:Date.now()+s*1e3,p:0};try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}drawRT()}
 function rtP(){if(RT){RT.p=!RT.p;if(!RT.p)RT.end=Date.now()+RT.left*1e3;drawRT()}}
 function rtA(d){if(RT){RT.left=Math.max(1,RT.left+d);RT.end=Date.now()+RT.left*1e3;drawRT()}}
-function drawRT(){const r=$('#rt');r.style.display=RT?'flex':'none';if(RT){$('#rtt').textContent=mmss(RT.left);$('#rtp').textContent=RT.p?'▶':'⏸'}}
+function drawRT(){const r=$('#rt');r.style.display=RT?'flex':'none';if(RT){$('#rtt').textContent=mmss(RT.left);$('#rtp').textContent=RT.p?'▶':'⏸'}rtKeep()}
+// 06-12-2026 (Telmo: «fechei a app e o tempo de descanso desapareceu»): o descanso fica guardado no treino em curso
+// (W.rt, campo novo e opcional; nunca passa para o histórico) e volta ao abrir a app, a contar pela hora certa.
+// Só grava quando muda (começar, pausa, ±15, fechar, acabar), não a cada segundo.
+let RTK='';function rtKeep(){if(!W)return;const k=RT?(RT.p?'p'+RT.left:'e'+RT.end):'';if(k===RTK)return;RTK=k;if(RT)W.rt={end:RT.end,left:RT.left,p:RT.p?1:0};else delete W.rt;try{save()}catch(e){}}
+function rtLoad(){try{const r=W&&W.rt;if(!r)return;if(r.p&&+r.left>0)RT={left:+r.left,end:0,p:1};else if(+r.end>Date.now())RT={left:Math.ceil((r.end-Date.now())/1e3),end:+r.end,p:0};RTK=RT?(RT.p?'p'+RT.left:'e'+RT.end):'';if(!RT)delete W.rt}catch(e){}}
 let AC=null;function beep(){try{navigator.vibrate&&navigator.vibrate([200,100,200]);const c=AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(c.state=='suspended')c.resume();const o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();o.stop(c.currentTime+.4)}catch(e){}}
 const tickRT=()=>{if(RT&&!RT.p){RT.left=Math.max(0,Math.ceil((RT.end-Date.now())/1e3));if(RT.left<=0){RT=null;beep()}drawRT()}};setInterval(tickRT,500);document.addEventListener('visibilitychange',tickRT);
 function openPK(cb){PK={cb,sel:[],q:'',g:'',mk:null};drawPK()}
