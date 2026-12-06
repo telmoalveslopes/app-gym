@@ -1,6 +1,6 @@
 # Continuar noutra conversa
 
-> Ler isto primeiro. Ponto de situação em **06-12-2026**, versão publicada **`appgym-v69`**.
+> Ler isto primeiro. Ponto de situação em **06-12-2026**, versão publicada **`appgym-v70`**.
 > Tudo o que está em «Feito» está **terminado, publicado e verificado** (ver «Última verificação geral»).
 > Este ficheiro + `docs/ESTADO.md` + `CLAUDE.md` chegam para continuar: não é preciso a conversa antiga.
 
@@ -229,3 +229,5 @@ O antigo está no git; o que ainda falta está em «⏳ Pendente» (no topo) e e
 **06-12-2026 (`appgym-v69`)** · Meta de água ajustável (toque em «… / 2500 ml ✏️» no cartão Líquidos).
 
 **06-12-2026** · `.mcp.json` com o Supabase **só de leitura** (entrada pelo browser, sem chave). **Para o Claude do PC:** ajudar o Telmo a aceitar o servidor e fazer `/mcp` → Authenticate; depois instalar o WebKit (`npm i -g playwright` + `npx playwright install webkit`). Passos em `docs/FERRAMENTAS.md`.
+
+**06-12-2026 (`appgym-v70`)** · Alimentos com 0 kcal (bebidas zero) já se podem criar e ler pelo código de barras.

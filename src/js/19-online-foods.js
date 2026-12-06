@@ -10,7 +10,7 @@ const USDAM={'208':0,'957':0,'958':0,'203':1,'205':2,'204':3,'291':4,'269':5,'60
 // kcal como em usdaFood: a 208 tem prioridade; senão a primeira de 957/958
 const usdaK=f=>{const n=f.foodNutrients||[],a=n.find(z=>String(z.nutrientNumber)=='208');return a?a.value:(n.find(z=>['957','958'].includes(String(z.nutrientNumber)))||{}).value};
 // produto do Open Food Facts sem valores nutricionais (muitos em Portugal): não se guarda com zeros; abre «criar alimento» com o nome e o código
-const offEmpty=f=>!(+f.v[0])&&!(+f.v[1])&&!(+f.v[2])&&!(+f.v[3]);
+const offEmpty=f=>!f.z0&&!(+f.v[0])&&!(+f.v[1])&&!(+f.v[2])&&!(+f.v[3]);
 Object.assign(D,{offnv:['Este produto ainda não tem os valores no Open Food Facts. Copia-os do rótulo (por 100 g): fica para ti e para toda a gente.',"This product has no nutrition values on Open Food Facts yet. Copy them from the label (per 100 g): it's saved for you and everyone."],offnv0:['sem valores','no values']});
 // Open Food Facts: duas pesquisas ao mesmo tempo, uma só com produtos vendidos em Portugal (aparecem primeiro, 🇵🇹) e outra no mundo.
 // A pesquisa procura no nome e na marca (ex.: «mimosa», «leite mimosa»). Se nada aparecer com várias palavras, tenta sem a última.

@@ -17,7 +17,7 @@ function cfRename(a,b){if(a===b)return;Object.values(S.nlog||{}).forEach(lg=>Obj
 Object.keys(S.barcodes||{}).forEach(c=>{if(S.barcodes[c]===a)S.barcodes[c]=b})}
 function saveFEdit(){const m=FS.mk,old=m.ed,f=cfOf(old),n=m.n.trim();if(!f){FS.mk=null;return drawFD()}if(!n)return alert(x('mk_nm'));
 if(n!==old&&(FM.has(n)||S.cfoods.some(z=>z!==f&&z.n===n)))return alert(x('mk_dup'));
-const nz=y=>+String(y??'').replace(',','.')>0;if(!(nz(m.v[0])||nz(m.v[1])||nz(m.v[2])||nz(m.v[3])))return alert(x('mk_val'));
+const nz=y=>+String(y??'').replace(',','.')>0;if(!m.v.slice(0,4).some(y=>String(y??'').trim()!==''&&!isNaN(+String(y).replace(',','.'))))return alert(x('mk_val'));
 const ug=+String(m.ug||'').replace(',','.')||0,k=m.per=='s'&&ug>0?100/ug:1,num=y=>(+String(y??'').replace(',','.')||0)*k,r3=y=>Math.round(y*1000)/1000,v=f.v.slice();
 while(v.length<NU.length)v.push(0);[0,1,2,3,4].forEach(i=>v[i]=r3(num(m.v[i])));const X=m.x||{};
 MKX.forEach(q=>{if(q=='salt')return;const i=NU.findIndex(z=>z[0]==q);if(i>=0&&X[q]!==undefined)v[i]=r3(num(X[q]))});
