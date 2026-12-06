@@ -229,3 +229,5 @@ O antigo está no git; o que ainda falta está em «⏳ Pendente» (no topo) e e
 **06-12-2026 (`appgym-v69`)** · Meta de água ajustável (toque em «… / 2500 ml ✏️» no cartão Líquidos).
 
 **06-12-2026** · `.mcp.json` com o Supabase **só de leitura** (entrada pelo browser, sem chave). **Para o Claude do PC:** ajudar o Telmo a aceitar o servidor e fazer `/mcp` → Authenticate; depois instalar o WebKit (`npm i -g playwright` + `npx playwright install webkit`). Passos em `docs/FERRAMENTAS.md`.
+
+**06-12-2026 (Claude do PC)** · WebKit **instalado** no PC; novo `npm run test:webkit` (app como iPhone 13 no motor do Safari): 5 separadores sem erros. **Supabase ainda por ligar**: falta o Telmo correr `claude` num terminal em `C:\App_ginásio`, aceitar o servidor `supabase` e `/mcp` → Authenticate (ver `docs/FERRAMENTAS.md`).
