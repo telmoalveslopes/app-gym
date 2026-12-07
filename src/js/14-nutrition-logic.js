@@ -12,6 +12,8 @@ t[20]=(a>70||(!m&&a>50))?1200:1000;t[21]=(!m&&a<=50)?18:8;t[22]=a>30?(m?420:320)
 t[29]=k*.01/9;t[30]=m?1.6:1.1;t[31]=a>50?(m?14:11):(m?17:12);t[32]=w*35;t[33]=20;t[34]=400;t[35]=5;t[36]=m?550:425;t[37]=.9;t[38]=m?2.3:1.8;t[39]=150;
 [10,20,39,30,15,25,15,4,26].forEach((v,i)=>t[40+i]=v*w/1000);t[51]=k*.1/4;t[67]=30;t[69]=m?4000:3000;t[70]=a>50?(m?30:20):(m?35:25);t[71]=45;return t}
 const target=i=>TG()[i],pct=(t,i)=>target(i)?t[i]/target(i)*100:0,r1=v=>v>=100?Math.round(v):Math.round(v*10)/10;
+// para mostrar (07-12-2026): com vírgula em português («37,2 g»), como no resto da app
+const r1s=v=>numL(r1(v));
 // openFD, drawFD, listFD, selF, pvF, addF: ver 21-food-add.js
 function mkF(){const m=FS.mk;m.x=m.x||{};const pd=m.per=='s',inp=(v,on,w=100,ph='')=>`<input type="text" inputmode="decimal" style="width:${w}px" placeholder="${ph}" value="${esc(v??'')}" oninput="${on}">`;
 return `<div class="card">${m.ed?`<div class="mut" style="margin-bottom:10px">✏️ ${x('cf_edh')}</div>`:''}${m.why?`<div class="mut" style="margin-bottom:10px">🏷️ ${x(m.why)}</div>`:''}<h2>${x('nm')}</h2><input value="${esc(m.n)}" oninput="FS.mk.n=this.value">

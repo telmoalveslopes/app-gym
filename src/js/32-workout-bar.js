@@ -42,15 +42,15 @@ requestAnimationFrame(()=>{b.style.opacity='.995';requestAnimationFrame(()=>{b.s
 
 // confirmar antes de terminar o treino (04-12-2026, pedido do Telmo: um toque sem querer terminava logo)
 function finAsk(){if(!W)return;try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}
-const ok=W.ex.reduce((a,e)=>a+e.sets.filter(z=>z.ok).length,0),pend=W.ex.reduce((a,e)=>a+e.sets.filter(z=>!z.ok&&setOK(e.t,z)).length,0),vl=W.ex.reduce((a,e)=>a+(e.t=='wr'||e.t=='wb'?e.sets.reduce((b,z)=>b+(z.ok&&z.ty!='w'?(+z.kg||0)*(+z.reps||0):0),0):0),0),mins=Math.max(1,Math.round((Date.now()-W.t)/6e4));
+const ok=W.ex.reduce((a,e)=>a+e.sets.filter(z=>z.ok).length,0),pend=W.ex.reduce((a,e)=>a+e.sets.filter(z=>!z.ok&&setOK(e.t,z)).length,0),emp=W.ex.reduce((a,e)=>a+e.sets.filter(z=>!z.ok&&!setOK(e.t,z)).length,0),vl=W.ex.reduce((a,e)=>a+(e.t=='wr'||e.t=='wb'?e.sets.reduce((b,z)=>b+(z.ok&&z.ty!='w'?(+z.kg||0)*(+z.reps||0):0),0):0),0),mins=Math.max(1,Math.round((Date.now()-W.t)/6e4));
 let q=$('#fq');if(!q){q=document.createElement('div');q.id='fq';q.className='fq';q.onclick=e=>{if(e.target===q)finNo()};document.body.appendChild(q)}
 q.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><div style="font-size:22px;font-weight:800;margin:0 0 2px">🏁 ${x('fq_t')}</div><div class="mut">${esc(W.name)}</div>
 <div class="evg" style="margin:14px 0"><div><span class="mut">${x('du')}</span><b>${fdur(mins)}</b></div><div><span class="mut">${x('ss')}</span><b>${ok}</b></div>${wkCarOnly()?`<div><span class="mut">${x('dist_l')}</span>${wkpiVal('vo')}</div>`:`<div><span class="mut">${x('vo')}</span><b>${fvol(vl)}</b></div>`}</div>
-${pend?`<div class="mut" style="margin:-4px 0 12px">⚠️ ${x('fq_pend').replace('{n}',pend)}</div>`:''}${ok?'':`<div class="mut" style="margin:-4px 0 12px">⚠️ ${x('fq_none')}</div>`}
+${pend?`<div class="mut" style="margin:-4px 0 12px">⚠️ ${x('fq_pend').replace('{n}',pend)}</div>`:''}${ok?'':`<div class="mut" style="margin:-4px 0 12px">⚠️ ${x('fq_none')}</div>`}${ok&&emp?`<div class="mut" style="margin:-4px 0 12px">ℹ️ ${(emp==1?x('fq_emp1'):x('fq_emp')).replace('{n}',emp)}</div>`:''}
 ${(typeof finRtBox=='function'&&finRtBox())||`<button class="btn ar full" onclick="finNo();A.fin()">✓ ${x('fin')}</button>`}<button class="btn alt full" style="margin-top:8px" onclick="finNo()">${x('fq_no')}</button></div>`;
 q.style.display='flex';q.offsetHeight;q.classList.add('on')}
 function finNo(){const q=$('#fq');if(q){q.classList.remove('on');q.style.display='none'}}
-Object.assign(D,{fq_t:['Terminar o treino?','Finish the workout?'],fq_no:['Continuar a treinar','Keep training'],fq_pend:['Tens {n} série(s) preenchida(s) por marcar com ✓.','You have {n} filled set(s) not ticked ✓.'],fq_none:['Ainda não marcaste nenhuma série.','You have not ticked any set yet.']});
+Object.assign(D,{fq_t:['Terminar o treino?','Finish the workout?'],fq_no:['Continuar a treinar','Keep training'],fq_pend:['Tens {n} série(s) preenchida(s) por marcar com ✓.','You have {n} filled set(s) not ticked ✓.'],fq_emp1:['1 série vazia não fica guardada.','1 empty set will not be saved.'],fq_emp:['{n} séries vazias não ficam guardadas.','{n} empty sets will not be saved.'],fq_none:['Ainda não marcaste nenhuma série.','You have not ticked any set yet.']});
 
 // voltar ao treino (05-12-2026, revisto a 06-12-2026: «está a ir para o set errado»): vai sempre para a PRÓXIMA SÉRIE POR FAZER.
 // Antes repunha a posição do ecrã (que ficava errada com o teclado/troca de abas) e procurava o exercício pelo nome (errado com o

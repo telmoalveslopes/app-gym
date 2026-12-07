@@ -1,9 +1,9 @@
 function nutri(){const d=ND,t=tot(d),G=goal(),lg=S.nlog[d]||{},isT=d==day(),nn=i=>(L=='en'?NU[i][2]:NU[i][1])+(NU[i][7]=='e'?' ~':'');
 const sc=[['brain',[14,17,18,19,25,21,30,36]],['musc',[1,42,22,24,16,25]],['imm',[10,11,25,26,9,12,37]],['bone',[20,11,13,22,23,38]]].map(([k,ix])=>[k,Math.round(ix.reduce((a,i)=>a+Math.min(100,pct(t,i)),0)/ix.length)]);
 const row=i=>{const p=pct(t,i),tg=target(i),mx=NU[i][5]=='x';if(NU[i][7]=='n')return `<div class="nr"><div class="nrt"><b>${nn(i)}</b><span class="mut"> - ${x('nd')}</span></div></div>`;
-if(!tg)return `<div class="nr"><div class="nrt"><b>${nn(i)}</b><span class="mut"> - ${r1(t[i])} ${NU[i][3]}</span></div></div>`;
+if(!tg)return `<div class="nr"><div class="nrt"><b>${nn(i)}</b><span class="mut"> - ${r1s(t[i])} ${NU[i][3]}</span></div></div>`;
 const col=mx?(p>100?'r':''):(UL[i]&&t[i]>UL[i]?'r':p>=100?'g':'');
-return `<div class="nr"><div class="nrt"><b>${nn(i)}</b><span class="mut"> - ${r1(t[i])} / ${mx?'< ':''}${r1(tg)} ${NU[i][3]}</span><b class="pc ${col}">${Math.round(p)}%</b></div><div class="nb"><i class="${col}" style="width:${Math.min(100,p)}%"></i></div></div>`};
+return `<div class="nr"><div class="nrt"><b>${nn(i)}</b><span class="mut"> - ${r1s(t[i])} / ${mx?'< ':''}${r1s(tg)} ${NU[i][3]}</span><b class="pc ${col}">${Math.round(p)}%</b></div><div class="nb"><i class="${col}" style="width:${Math.min(100,p)}%"></i></div></div>`};
 const grp=(k,ix)=>`<details class="rep"><summary>${x(k)}</summary>${ix.map(row).join('')}</details>`;
 const kc=Math.round(t[0]),left=G[0]-kc,fl=L=='en'?'Fat':'Gordura',wn=(lg.w||[]).length,ml=wml(d),wg=wgoal(),ng=Math.max(8,Math.ceil(wg/250),wn+1);
 const NL=S.set.nview!='eaten'; // NL: mostrar o que falta (por defeito) ou o que já comeu (Definições → Geral → Personalização)

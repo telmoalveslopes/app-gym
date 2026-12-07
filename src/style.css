@@ -307,7 +307,7 @@ h2 .cnt{margin-left:6px;color:var(--mut);font-weight:600}
 /* treino em curso (03-12-2026): topo preso com os dados escolhidos, barra nos outros ecrãs */
 .wtop{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);padding-bottom:8px}.wtop .top{position:static;padding-bottom:6px}
 .wkbar{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:8px 6px 8px 12px}
-.wkk{flex:1;display:grid;gap:6px}.wkk>div{min-width:0}.wkk span{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wkk b{display:block;font-size:18px;color:var(--area,var(--ac))}
+.wkk{flex:1;display:grid;gap:6px}.wkk>div{min-width:0;display:flex;flex-direction:column;justify-content:flex-end}.wkk span{display:block;font-size:11px;line-height:1.15;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.wkk b{display:block;font-size:18px;color:var(--area,var(--ac))}
 .wkc{background:none;border:0;color:var(--mut);font-size:20px;padding:4px 6px}
 #wb{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:456px;margin:0 auto;z-index:24}
 #wb button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;background:var(--ac);color:var(--on);border:0;border-radius:18px;padding:10px 14px;font:inherit;box-shadow:0 6px 20px rgba(0,0,0,.25)}
