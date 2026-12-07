@@ -7,7 +7,7 @@ if(['energy-kcal_100g','energy_100g'].some(k=>n[k]!=null&&n[k]!==''&&+n[k]===0))
 // Câmara traseira em alta resolução. Usa o BarcodeDetector do sistema quando existe (Android/Chrome); no iPhone (o Safari não o tem)
 // usa a biblioteca ZXing incluída na app (vendor/zxing.min.js, carregada só quando se abre o leitor; funciona sem internet).
 // Só aceita EAN-13/EAN-8/UPC com o dígito de controlo certo; outros códigos têm de ser lidos 2 vezes seguidas iguais.
-// Ordem da procura: os meus códigos (S.barcodes) → comunidade → Open Food Facts → «criar alimento» ou «associar a um alimento que já tenho».
+// Ordem da procura: os meus códigos (S.barcodes) → comunidade → Open Food Facts → USDA (marcas americanas) → «criar alimento» ou «associar a um alimento que já tenho».
 function bm(t){const e=$('#bm');if(e)e.textContent=t}
 const eanOk=c=>{if(!/^\d{8}$|^\d{12,14}$/.test(c))return c.length>=6;const d=c.split('').map(Number),k=d.pop();let s=0;d.reverse().forEach((v,i)=>s+=v*(i%2?1:3));return(10-s%10)%10===k};
 function stopCam(){if(BS){BS.stop=true;clearTimeout(BS.t);if(BS.stream)BS.stream.getTracks().forEach(t=>t.stop());const v=$('#bv');if(v&&v.srcObject){try{v.srcObject.getTracks().forEach(t=>t.stop())}catch(e){}v.srcObject=null}}}
@@ -38,7 +38,9 @@ if(nm){FS.sel=nm;FS.g=fInfo(nm).u||100;FS.mk=null}else{FS.sel=null;FS.mk={n:'',v
 // associar este código a um alimento que já existe: abre a pesquisa; o alimento escolhido a seguir fica com o código
 function bcLink(code){const m=BS?BS.m:'s';closeBC();if(!FS)FS=fdNew(m);FS.bcLink=code;FS.v='search';FS.q='';FS.foc=1;FS.sel=null;FS.mk=null;drawFD()}
 // o mesmo produto pode vir como UPC-A (12), EAN-13 com 0 à frente ou GTIN-14: procura-se em todas as formas
-const bcVars=c=>{const o=[c];if(c.length==12)o.push('0'+c);if(c.length==13&&c[0]=='0')o.push(c.slice(1));if(c.length==14&&c[0]=='0'){o.push(c.slice(1));if(c[1]=='0')o.push(c.slice(2))}return[...new Set(o)]};
+// UPC-E (8 algarismos, começa por 0 ou 1: produtos pequenos americanos) = forma curta de um UPC-A de 12 (07-12-2026)
+const upcE2A=c=>{if(!/^[01]\d{7}$/.test(c))return null;const d=c.slice(1,7),l=+d[5],m=l<3?d.slice(0,2)+l+'0000'+d.slice(2,5):l==3?d.slice(0,3)+'00000'+d.slice(3,5):l==4?d.slice(0,4)+'00000'+d[4]:d.slice(0,5)+'0000'+l,a=c[0]+m+c[7];return eanOk(a)?a:null};
+const bcVars=c=>{const o=[c];{const a=upcE2A(c);if(a)o.push(a,'0'+a)}if(c.length==12)o.push('0'+c);if(c.length==13&&c[0]=='0')o.push(c.slice(1));if(c.length==14&&c[0]=='0'){o.push(c.slice(1));if(c[1]=='0')o.push(c.slice(2))}return[...new Set(o)]};
 async function offByCode(code){const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json?fields=code,product_name,product_name_pt,brands,nutriments,serving_quantity,serving_quantity_unit,product_quantity_unit,quantity,categories_tags');if(!r.ok&&r.status!=404)throw 0;const j=await r.json();return j&&j.status==1&&j.product?j.product:null}
 async function lookBC(raw){const code=String(raw||'').replace(/\D/g,'');if(!code||!BS||BS.busy)return;if(code.length<6){bm(x('bc_short'));return}BS.busy=1;stopCam();bm(x('scanning')+' '+code);const vs=bcVars(code);
 let nm=null;for(const c of vs){const k=S.barcodes[c];if(k&&fInfo(k)){nm=k;break}}
@@ -46,10 +48,18 @@ if(!nm&&typeof shBarcode=='function')for(const c of vs){const k=await shBarcode(
 let net=0;if(!nm){for(const c of vs){let pr=null;try{pr=await offByCode(c)}catch(e){net=1;break}if(!pr)continue;if(!pr.product_name&&pr.product_name_pt)pr.product_name=pr.product_name_pt;
 const f=offFood(pr,code);if(typeof offEmpty=='function'&&offEmpty(f)){const m=BS?BS.m:'s';closeBC();if(!FS)FS=fdNew(m);FS.sel=null;FS.mk={n:f.n,v:['','','','',''],bc:code,why:'offnv'};drawFD();return}
 f.src='Open Food Facts';S.cfoods.push(f);vs.forEach(z=>S.barcodes[z]=f.n);nm=f.n;save();if(typeof shareFood=='function')shareFood({...f,brand:pr.brands||''},'off',code,code);break}}
+if(!nm&&!net&&BS){try{nm=await usdaByCode(vs,code)}catch(e){}}
 if(nm){if(!S.barcodes[code]){S.barcodes[code]=nm;save()}toFD(nm);return}if(!BS)return;BS.busy=0;bm((net?x('bc_net'):x('bcnf'))+' ('+code+')');const e=$('#br');
 if(e)e.innerHTML=`<div class="card" style="margin:8px 0"><h2>✍️ ${x('bc_nmh')}</h2><div style="display:flex;gap:6px"><input id="bcq" placeholder="${x('bc_nmph')}" onkeydown="if(event.key=='Enter')bcName('${esc(code)}')"><button class="btn" onclick="bcName('${esc(code)}')">🔍</button></div><div class="mut" style="margin-top:6px;font-size:13px">${x('bc_nmx')}</div></div>
 <button class="btn full" onclick="toFD(null,'${esc(code)}')">${x('cf')}</button>${net?`<button class="btn alt full" onclick="BS.busy=0;lookBC('${esc(code)}')">↻ ${x('bc_retry')}</button>`:''}<button class="btn alt full" onclick="BS.last='';BS.n=0;BS.stop=false;bm('');$('#br').innerHTML='';startCam()">↻ ${x('bc_again')}</button>`;
 setTimeout(()=>{const q=$('#bcq');if(q)q.focus()},50)}
+// USDA (produtos de marca americanos, ex.: suplementos e barras importados): último recurso, procura pelo código exato (07-12-2026)
+const tcW=s=>String(s||'').toLowerCase().replace(/(^|[\s(\-\/&])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).trim();
+async function usdaByCode(vs,code){const nz=c=>c.replace(/^0+/,''),want=new Set(vs.map(nz));
+const r=await fetch('https://api.nal.usda.gov/fdc/v1/foods/search?api_key='+USDA_KEY+'&dataType=Branded&pageSize=5&query='+encodeURIComponent(code));if(!r.ok)return null;const j=await r.json();
+const p=(j.foods||[]).find(f=>want.has(nz(String(f.gtinUpc||''))));if(!p)return null;const f=usdaFood(p);if(!(f.v[0]||f.v[1]||f.v[2]||f.v[3]))return null;
+let n=[tcW(p.description),tcW(p.brandName||p.brandOwner)].filter(Boolean).join(' - ');if(fInfo(n))n+=' ('+code+')';f.n=n;const su=String(p.servingSizeUnit||'').toUpperCase();if(+p.servingSize>0&&/^(G|GRM|ML|MLT)$/.test(su))f.u=Math.round(+p.servingSize*10)/10;if(/^(ML|MLT)$/.test(su))f.ml=1;
+S.cfoods.push(f);vs.forEach(z=>S.barcodes[z]=n);save();if(typeof shareFood=='function')shareFood({...f,brand:p.brandName||p.brandOwner||''},'usda',p.fdcId,code);return n}
 // escrever o nome: abre a pesquisa com o nome; o alimento escolhido (da app, dos meus, da comunidade ou online) fica com este código
 function bcName(code){const q=(($('#bcq')||{}).value||'').trim();bcLink(code);if(q){FS.q=q;FS.foc=0;drawFD()}}
 Object.assign(D,{bc_short:['Escreve o código completo (os números por baixo das barras).','Type the full code (the numbers under the bars).'],bc_net:['Sem ligação à internet para procurar o código.','No internet connection to look up the code.'],bc_retry:['Tentar outra vez','Try again'],bc_nmh:['Não encontrámos: escreve o nome do produto','Not found: type the product name'],bc_nmph:['ex.: iogurte grego Oikos','e.g. Oikos greek yogurt'],bc_nmx:['Escolhe o produto na lista e o código fica associado: da próxima vez que o leres, aparece logo.','Pick the product from the list and the code gets linked: next time you scan it, it shows up straight away.'],bc_aim:['Aponta para o código de barras, dentro do retângulo, a uns 15 cm. Se não ler, escreve os números por baixo.','Point at the barcode, inside the box, about 15 cm away. If it does not read, type the numbers below.'],bc_link:['Associar a um alimento que já tenho','Link to a food I already have'],bc_again:['Ler outra vez','Scan again'],bc_linked:['Código associado: da próxima vez que o leres, aparece logo este alimento.','Code linked: next time you scan it, this food shows up straight away.'],bc_lnkh:['Escolhe o alimento a que pertence o código {c}.','Pick the food that barcode {c} belongs to.'],bc_mk:['Código de barras (opcional)','Barcode (optional)'],bc_mkh:['Com o código, da próxima vez basta ler a embalagem.','With the code, next time just scan the package.']});
