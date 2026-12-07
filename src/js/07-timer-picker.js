@@ -5,7 +5,11 @@ const rsSec=v=>{v=String(v||'').trim();if(!v)return 0;const p=v.split(':').map(n
 const rsInp=(v,on)=>`<input class="rsi" type="text" inputmode="numeric" autocomplete="off" value="${v?mmss(v):''}" placeholder="off" onfocus="this.select()" oninput="tmask(this)" onkeydown="if(event.key=='Enter')this.blur()" onchange="${on}">`;
 function rtP(){if(RT){RT.p=!RT.p;if(!RT.p)RT.end=Date.now()+RT.left*1e3;drawRT()}}
 function rtA(d){if(RT){RT.left=Math.max(1,RT.left+d);RT.end=Date.now()+RT.left*1e3;drawRT()}}
-function drawRT(){const r=$('#rt');r.style.display=RT?'flex':'none';if(RT){$('#rtt').textContent=mmss(RT.left);$('#rtp').textContent=RT.p?'▶':'⏸'}rtKeep()}
+// tocar no tempo da barra deixa escrever o descanso exato (07-12-2026); enquanto se escreve o tick não mexe no campo
+let RTE=0;
+function rtEdit(){if(!RT||RTE)return;RTE=1;$('#rtt').innerHTML=`<input id="rti" type="text" inputmode="numeric" autocomplete="off" placeholder="${mmss(RT.left)}" oninput="tmask(this)" onkeydown="if(event.key=='Enter')this.blur()" onblur="rtSet(rsSec(this.value))">`;try{$('#rti').focus()}catch(e){}}
+function rtSet(v){RTE=0;if(RT&&v>0){RT.left=v;if(!RT.p)RT.end=Date.now()+v*1e3}drawRT()}
+function drawRT(){const r=$('#rt');r.style.display=RT?'flex':'none';if(!RT){RTE=0;const q=document.getElementById('rti');if(q){q.onblur=null;q.blur();$('#rtt').textContent=''}}if(RT){if(!RTE)$('#rtt').textContent=mmss(RT.left);$('#rtp').textContent=RT.p?'▶':'⏸'}rtKeep()}
 // 06-12-2026 (Telmo: «fechei a app e o tempo de descanso desapareceu»): o descanso fica guardado no treino em curso
 // (W.rt, campo novo e opcional; nunca passa para o histórico) e volta ao abrir a app, a contar pela hora certa.
 // Só grava quando muda (começar, pausa, ±15, fechar, acabar), não a cada segundo.

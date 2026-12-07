@@ -31,7 +31,13 @@ wres(){WMIN=0;tab='treino';R();wkGo()},
 wkcfg(){WKCFG=!WKCFG;R()},
 wkpi(k){let l=wkpiOn().slice();const i=l.indexOf(k);if(i>=0){if(l.length>1)l.splice(i,1)}else{if(l.length>=4)l.shift();l.push(k)}S.set.wkpi=WKPI_ALL.filter(z=>l.includes(z));save();R()}});
 // #18: ✓ numa série vazia usa os valores da vez anterior (o que aparece a cinzento), como na Hevy; se não houver, os da série de cima
-function wkFill(i,j){const e=W.ex[i],s=e.sets[j],p=prev(e.name)[j]||e.sets[j-1]||null;if(!p)return;let ch=0;
+// Valores a cinzento (07-12-2026, como no Hevy): os do último treino; se não houver, os da série de cima já preenchida.
+// O ✓ numa série vazia usa os mesmos (wkFill).
+function wkPh(i,j){const e=W.ex[i],p=prev(e.name)[j];if(p)return p;const u=j>0&&e.sets[j-1];return u&&setOK(e.t,u)?u:null}
+const wkPhS=(e,p,k)=>p?(k=='time'?mmss(p.time||0):numI(kq(e.t,k)?uIn(kq(e.t,k),p[k]||0):p[k])):k=='time'?'mm:ss':'';
+// depois de escrever na série j, a de baixo mostra logo os novos valores (sem redesenhar: o teclado do iPhone não fecha)
+function wkPhNext(i,j){try{const e=W.ex[i];if(!e.sets[j+1])return;const p=wkPh(i,j+1);FT[e.t].forEach(k=>{const el=document.querySelector(`input[data-k="${i}|${j+1}|${k}"]`);if(el)el.placeholder=wkPhS(e,p,k)})}catch(er){}}
+function wkFill(i,j){const e=W.ex[i],s=e.sets[j],p=wkPh(i,j);if(!p)return;let ch=0;
 FT[e.t].forEach(k=>{if(!fOK(k,s[k])&&fOK(k,p[k])){s[k]=+p[k];ch=1}});return ch}
 // #25: o treino a meio continua ao fechar e abrir a app; abre logo nele
 const wkTick=()=>{const t=$('#tls');if(t&&W&&W.ls)t.textContent=hms(Math.floor((Date.now()-W.ls)/1e3))};setInterval(wkTick,1000);
