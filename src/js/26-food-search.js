@@ -10,9 +10,9 @@ const FALIAS={macdonalds:'mcdonalds',mcdonald:'mcdonalds',macdonald:'mcdonalds',
 const FCHAINS=new Set(['mcdonalds','dominos','kfc','pizzahut','tacobell','telepizza','burgerking']);
 const fQ=q=>{let s=sk(q).replace(/\b(mac|mc) ?donald ?s?\b/g,'mcdonalds').replace(/\bpizza hut\b/g,'pizzahut').replace(/\btaco bell\b/g,'tacobell').replace(/\btele pizza\b/g,'telepizza').replace(/\bburg(u)?er ?king\b/g,'burgerking');
 const t=s.split(' ').filter(Boolean).map(w=>FALIAS[w]||w);return{s:t.join(' '),t,chain:t.some(w=>FCHAINS.has(w))}};
-const fKey=f=>{const c=f.c=='Fast food'?(' fast food '+(f.n.match(/\(([^()]+)\)$/)||['',''])[1].replace(/\s/g,'')):'';return sk(f.n+' '+(xn(f.n)!=f.n?xn(f.n):'')+c)};
+const fKey=f=>{const c=f.c=='Fast food'?(' fast food '+(f.n.match(/\(([^()]+)\)$/)||['',''])[1].replace(/\s/g,'')):'';return sk(f.n+' '+(xn(f.n)!=f.n?xn(f.n):'')+c+(f.tg?' '+f.tg:''))};
 let FIDX=null;const fIdx=()=>FIDX||(FIDX=FOODS.map(f=>[f,fKey(f)]));
-const FCI={'Cereais e pão':'🍞','Carnes e ovos':'🥩','Peixe e marisco':'🐟','Lacticínios':'🥛','Gorduras':'🫒','Legumes e vegetais':'🥦','Leguminosas':'🫘','Fruta':'🍎','Frutos secos e sementes':'🥜','Bebidas':'🥤','Outros':'🍽️','Suplementos e barras':'💪','Marcas e rótulos':'🏷️','Fast food':'🍔','★':'★'};
+const FCI={'Cereais e pão':'🍞','Carnes e ovos':'🥩','Peixe e marisco':'🐟','Lacticínios':'🥛','Gorduras':'🫒','Legumes e vegetais':'🥦','Leguminosas':'🫘','Fruta':'🍎','Frutos secos e sementes':'🥜','Bebidas':'🥤','Outros':'🍽️','Suplementos e barras':'💪','Marcas e rótulos':'🏷️','Gelados':'🍦','Fast food':'🍔','★':'★'};
 // pontuação: começa pela pesquisa > uma palavra começa pela 1.ª palavra > contém; ★ (os meus) sobe; fast food desce se não se pediu uma cadeia
 function fScore(f,k,Q){let s=k.startsWith(Q.s)?0:k.split(' ').some(w=>w.startsWith(Q.t[0]))?1:2;if(f.c=='★')s-=.5;if(f.c=='Fast food'&&!Q.chain)s+=3;return s}
 function fLocal(Q){const my=S.cfoods.filter(f=>!f.hid).map(f=>[{...f,c:'★'},fKey(f)+(f.tg?' '+fQ(f.tg).s:'')]),out=[],seen=new Set();

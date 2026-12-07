@@ -47,12 +47,13 @@ const PORT=[
 [/^Iogurte/,'',[[['1 iogurte','1 pot'],125]]],
 [/^(Queijo flamengo|Queijo cheddar|Queijo mozarela)/,'',[[['1 fatia','1 slice'],20],[['2 fatias','2 slices'],40]]],
 [/^(Mel|Açúcar)$/,'',[[['Colher de chá','Teaspoon'],5],[['Colher de sopa','Tablespoon'],15]]],
-[/^Manteiga de amendoim/,'',[[['Colher de sopa','Tablespoon'],16]]]];
+[/^Manteiga de amendoim/,'',[[['Colher de sopa','Tablespoon'],16]]],
+[/^(Häagen-Dazs|Ben & Jerry's|Carte d'Or|Gelado de|Sorvete de)/,'',[[['1 bola','1 scoop'],50],[['2 bolas','2 scoops'],100],[['3 bolas','3 scoops'],150]]]];
 // genéricas por categoria (para tudo o resto)
 const CPORT={'Carnes e ovos':[['ps',100],['pm',150],['pl',200]],'Peixe e marisco':[['ps',100],['pm',150],['pl',200]],
 'Cereais e pão':[['ps',100],['pm',150],['pl',250]],'Leguminosas':[['ps',80],['pm',130],['pl',180]],'Legumes e vegetais':[['ps',80],['pm',150],['pl',250]],
 'Fruta':[[['1 unidade','1 piece'],0]],'Lacticínios':[[['Copo pequeno','Small glass'],150],[['Copo','Glass'],250]],'Bebidas':[[['Copo','Glass'],200],[['Lata','Can'],330]],
-'Gorduras':[[['Colher de chá','Teaspoon'],5],[['Colher de sopa','Tablespoon'],13]],'Frutos secos e sementes':[[['Punhado pequeno','Small handful'],15],[['Mão cheia','Handful'],30]]};
+'Gorduras':[[['Colher de chá','Teaspoon'],5],[['Colher de sopa','Tablespoon'],13]],'Frutos secos e sementes':[[['Punhado pequeno','Small handful'],15],[['Mão cheia','Handful'],30]],'Gelados':[[['1 gelado','1 ice cream'],0]]};
 const CRAW=/\b(cru|crua|seco|seca)\b/i;
 const pLab=(k,gn)=>{const l=Array.isArray(k)?k:PSZ[k];return L=='en'?l[1]:l[0].replace('{o}',gn=='a'?'a':'o')};
 // lista de doses de um alimento: [{n:rótulo,g,k:'d'|'t'|'c'|'u',i?:índice em S.fpor}]
@@ -81,9 +82,9 @@ function porDel(i){const f=fInfo(FS.sel),a=f&&(S.fpor||{})[f.n];if(!a||!a[i]||!c
 // texto da quantidade nos registos: «1,5 × Média · 177 g» quando bate com uma dose
 function porTxt(f,g){if(!f||!(g>0))return'';const l=ports(f);for(const p of l){if(p.k=='c')continue;const q=Math.round(g/p.g*100)/100;if(q>0&&q<=20&&Math.abs(q*4-Math.round(q*4))<.02)return (q==1?'':q.toLocaleString(LC())+' × ')+p.n}return''}
 // ----- marcas -----
-const ftag=f=>f?(f.tg||(S.ftg||{})[f.n]||''):'';
+const ftag=f=>f?((S.ftg||{})[f.n]||f.tg||''):'';
 function tagSet(){const f=fInfo(FS.sel);if(!f)return;const cur=ftag(f),all=[...new Set([...tgAll(),...Object.values(S.ftg||{})])],v=prompt(x('ft_q')+(all.length?'\n'+x('ft_used')+': '+all.slice(0,8).join(', '):''),cur);if(v==null)return;const t=tgClean(v);
-const own=S.cfoods.find(c=>c.n===f.n&&!c.hid);if(own&&cfMine(own)){if(t)own.tg=t;else delete own.tg}else{S.ftg=S.ftg||{};if(t)S.ftg[f.n]=t;else delete S.ftg[f.n]}save();FIDX=null;drawFD()}
+const own=S.cfoods.find(c=>c.n===f.n&&!c.hid);if(own&&cfMine(own)){if(t)own.tg=t;else delete own.tg;if(S.ftg)delete S.ftg[f.n]}else{S.ftg=S.ftg||{};if(t)S.ftg[f.n]=t;else delete S.ftg[f.n]}save();FIDX=null;drawFD()}
 const tagLine=f=>{const t=ftag(f);return `<button class="lnk tagb" onclick="tagSet()">🏷️ ${t?esc(t)+' ✏️':x('ft_add')}</button>`};
 Object.assign(D,{po_add:['Nova dose','New serving'],po_n:['Nome da dose (ex.: taça, fatia, colher)','Serving name (e.g. bowl, slice, spoon)'],po_g:['Quantos {u} tem esta dose?','How many {u} in this serving?'],po_bad:['Escreve um número maior que 0.','Enter a number above 0.'],po_del:['Apagar a dose «{n}»?','Delete the serving "{n}"?'],
 ft_q:['Marca deste alimento (vazio para tirar):','Brand of this food (empty to remove):'],ft_used:['Já usadas','Already used'],ft_add:['Pôr marca','Add brand']});
