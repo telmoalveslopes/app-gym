@@ -8,10 +8,9 @@
 const lvOn=k=>S.set[k]!==0;
 async function lvSub(){try{if(!rmCan()||Notification.permission!='granted'||!CU)return null;const r=await navigator.serviceWorker.getRegistration();return r&&await r.pushManager.getSubscription()}catch(e){return null}}
 function lvPost(o){try{return fetch(rmFnUrl(),{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(o)})}catch(e){}}
-// texto: «👉 A seguir:» + exercício, série (07-12-2026: sem o «A seguir» o Telmo achou que era um erro, por mostrar a série seguinte e não a que acabou de fazer)
-// exercício, série e valores da próxima série por fazer (o mesmo sítio para onde a app salta ao voltar)
+// texto: exercício, série e valores da próxima série por fazer (o mesmo sítio para onde a app salta ao voltar)
 function lvTxt(){const ex=W.ex,e=ex[wkCur()],j=e?e.sets.findIndex(z=>!z.ok):-1;if(!e||j<0)return x('lv_all');
-const z=e.sets[j],v=setOK(e.t,z)?' · '+sfmt(e.t,z):'';return `${x('lv_nx')} ${xn(e.name)}
+const z=e.sets[j],v=setOK(e.t,z)?' · '+sfmt(e.t,z):'';return `💪 ${xn(e.name)}
 ${x('lv_set').replace('{n}',j+1).replace('{t}',e.sets.length)}${v}`}
 // o endereço do aparelho fica guardado antes: ao ir para segundo plano o iPhone pode parar a página logo a seguir, por isso
 // o pedido sai sem esperar por nada (keepalive)
@@ -24,10 +23,13 @@ async function lvShow(){await lvRef();if(LVEP&&W){lvPost({live_off:LVEP});setTim
 try{const r=await navigator.serviceWorker.getRegistration();(await r.getNotifications({tag:'wk'})).forEach(n=>n.close())}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden')lvHide();else lvShow()});
 setTimeout(lvShow,2500);
+// 07-12-2026: depois de a app recarregar (ex.: ao atualizar) a conta (CU) pode entrar depois dos 2,5 s e o endereço ficava vazio
+// → não saía notificação. Agora volta a buscá-lo sempre que começa um descanso (com a app aberta, há tempo).
+{const r0=rest;rest=function(s){r0(s);lvRef()}}
 // interruptores no ecrã dos Lembretes
 function lvCard(){const t=(k,l,h)=>`<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><div class="grow"><b>${x(l)}</b><div class="mut" style="font-size:13px">${x(h)}</div></div><label class="tgl"><input type="checkbox" ${lvOn(k)?'checked':''} onchange="S.set.${k}=this.checked?1:0;save()"><i></i></label></div>`;
 return `<div class="sh"><span>🏋️ ${x('lv_t')}</span></div><div class="card">${t('lvr','lv_r','lv_rh')}</div>`}
 Object.assign(D,{lv_t:['Durante o treino','During a workout'],lv_w:['Treino em curso','Workout in progress'],lv_wh:['Ao sair da app a meio do treino, mostra o que vem a seguir.','When you leave the app mid-workout, shows what comes next.'],
 lv_r:['Fim do descanso','Rest finished'],lv_rh:['Avisa no segundo em que o descanso acaba, se estiveres fora da app (noutra app, no ecrã principal ou com o telemóvel bloqueado).','Alerts the second your rest ends while you are outside the app (another app, home screen or phone locked).'],
-lv_nx:['👉 A seguir:','👉 Next:'],lv_set:['Série {n} de {t}','Set {n} of {t}'],lv_all:['Tudo feito ✓ Toca para terminar o treino','All done ✓ Tap to finish your workout'],lv_ex:['exercícios','exercises'],lv_next:['a seguir','next'],lv_wk:['Treino','Workout'],
+lv_set:['Série {n} de {t}','Set {n} of {t}'],lv_all:['Tudo feito ✓ Toca para terminar o treino','All done ✓ Tap to finish your workout'],lv_ex:['exercícios','exercises'],lv_next:['a seguir','next'],lv_wk:['Treino','Workout'],
 lv_rst:['Descanso até às {t}','Resting until {t}'],lv_end:['Descanso acabou','Rest finished']});
