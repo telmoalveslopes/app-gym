@@ -268,3 +268,4 @@ Nota: no plano grátis, um projeto Supabase sem uso durante 7 dias fica em pausa
 - **26-11-2026**: Supersets, notas por exercício, pesquisa online de alimentos (Open Food Facts e USDA).
 - **26-11-2026**: Correções (temporizador, séries vazias, confirmações), histórico por exercício, peso corporal, alimentos recentes, copiar refeição, calorias de 7 dias, exportar/importar.
 - **26-11-2026**: Publicação no GitHub Pages para iPhone; APK Android de teste.
+- **07-12-2026** (`appgym-v78`), reporte do Telmo («a notificação bugou, apareceu a do seguinte»): não era erro, a notificação do fim do descanso mostra a PRÓXIMA série (a que vem depois do descanso), mas não o dizia. Agora começa por «👉 A seguir:» (`lv_nx` em `47-live.js`). Confirmado no browser para 3 exercícios × 3 séries.
