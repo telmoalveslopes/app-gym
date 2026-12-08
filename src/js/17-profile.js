@@ -1,4 +1,4 @@
-let PT='evo'; // separador do Perfil: res (resumo), tr (treino), hab (hábitos), corpo
+let PT='res'; // separador do Perfil: res (calendário), evo (resumo), tr (treino), hab (hábitos), corpo. 08-12-2026: abre no Calendário de calorias (50-kcal-cal.js)
 // Perfil arrumado (07-12-2026, Telmo: «o Profile, a maneira como está organizado»): um só período (7/30/90 dias, EP) em Resumo,
 // Treino e Hábitos; sem a fila de números repetida no topo; separadores Resumo · Treino · Hábitos · Corpo · Calendário.
 const epSel=()=>`<div class="seg" style="margin:4px 0 10px">${[7,30,90].map(k=>`<button class="${EP==k?'on':''}" onclick="EP=${k};R()">${k} ${x('ev_d')}</button>`).join('')}</div>`;
@@ -12,8 +12,8 @@ const seg=epSel();
 let body='';
 if(PT=='evo')body=evoView();
 else if(PT=='res'){const md=mdaysO(CM);
-body=`<div class="card"><div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><h2 style="flex:1;margin:0">${x('ca')} · ${new Date(md[0]+'T12:00').toLocaleDateString(LC(),{month:'long',year:'numeric'})}</h2><button class="ibtn s" onclick="A.cm(-1)">‹</button><button class="ibtn s" onclick="A.cm(1)" ${CM<0?'':'disabled style="opacity:.35"'}>›</button></div>
-${calView(md,td)}</div>${dayDet(CD)}`}
+body=`<div class="seg" style="margin:4px 0 10px">${[['kc','🍽️ '+x('kc_t')],['oth','📅 '+x('kc_oth')]].map(([k,l])=>`<button class="${CK==k?'on':''}" onclick="CK='${k}';R()">${l}</button>`).join('')}</div><div class="card"><div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><h2 style="flex:1;margin:0">${x('ca')} · ${new Date(md[0]+'T12:00').toLocaleDateString(LC(),{month:'long',year:'numeric'})}</h2><button class="ibtn s" onclick="A.cm(-1)">‹</button><button class="ibtn s" onclick="A.cm(1)" ${CM<0?'':'disabled style="opacity:.35"'}>›</button></div>
+${CK=='kc'?kcCal(md,td):calView(md,td)}</div>${CK=='kc'?'':dayDet(CD)}`}
 else if(PT=='tr'){body=epSel();const wks=[7,6,5,4,3,2,1,0].map(i=>{const ws=wdays(back(7*i)),l=S.workouts.filter(w=>ws.includes(w.date));return{l:fd(ws[0]),v:M=='n'?l.length:M=='du'?l.reduce((a,w)=>a+w.dur,0):l.reduce((a,w)=>a+vol(w),0)}}),mxw=Math.max(1,...wks.map(w=>w.v)),ms={};
 S.workouts.filter(w=>el.includes(w.date)).forEach(w=>w.ex.forEach(e=>{const g=exInfo(e.name).g;ms[g]=(ms[g]||0)+e.sets.length}));const mxm=Math.max(1,...Object.values(ms)),pw=S.workouts.filter(w=>el.includes(w.date));
 body+=`<div class="kpi"><div><b>${pw.length}</b><span class="mut">${x('wo')}</span></div><div><b>${pw.reduce((a,w)=>a+w.dur,0)}</b><span class="mut">min</span></div><div><b>${Math.round(uIn('w',pw.reduce((a,w)=>a+vol(w),0)))}</b><span class="mut">${U.w()}</span></div></div>
@@ -26,7 +26,7 @@ body=`${seg}<div class="hero" style="display:flex;align-items:center;gap:14px">$
 <div class="card"><h2>${x('md')}</h2><div style="display:flex;justify-content:space-between;font-size:${EP==7?24:EP==30?12:18}px;flex-wrap:wrap">${(EP<=30?days.map(d=>S.mood[d]||0):epBars(days,w=>{const m=w.map(d=>S.mood[d]).filter(Boolean);return m.length?Math.round(m.reduce((a,b)=>a+b,0)/m.length):0}).map(z=>z.v)).map(v=>`<span>${v?mm[v-1]:'·'}</span>`).join('')}</div></div>`}
 else body=wcard();
 return `<div class="hd"><div class="av" style="background:var(--area)">${nm?esc(nm[0].toUpperCase()):'🙂'}</div><div class="grow"><h1 style="font-size:24px">${nm?esc(nm):x('perfil')}</h1><div class="mut">${x('since')} ${fd(sinceD())}/${S.since.slice(0,4)}</div></div><button class="ibtn" onclick="openST()">⚙️</button></div>
-<div class="seg tabs">${[['evo',x('pres')],['tr',x('treino')],['hab',x('habitos')],['corpo',x('pbody')],['res',x('pcal')]].map(([k,l])=>`<button class="${PT==k?'on':''}" onclick="PT='${k}';R()">${l}</button>`).join('')}</div>${body}`}
+<div class="seg tabs">${[['res',x('pcal')],['evo',x('pres')],['tr',x('treino')],['hab',x('habitos')],['corpo',x('pbody')]].map(([k,l])=>`<button class="${PT==k?'on':''}" onclick="PT='${k}';R()">${l}</button>`).join('')}</div>${body}`}
 
 // «Desde»: o dia do primeiro registo (num telemóvel novo S.since é o dia em que se abriu a app, mas os treinos/comida vindos
 // da nuvem podem ser mais antigos). Só para mostrar; S.since não muda.

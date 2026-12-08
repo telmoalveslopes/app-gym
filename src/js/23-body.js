@@ -35,8 +35,8 @@ car=(Array.isArray(s.cardio)?s.cardio:[]).reduce((a,c)=>a+carWk(c,w),0)/7,sub=b+
 return{bmr:b,st,jb,str,car,tef:t-sub,t}}
 // TDEE real pelos dados: média do que comeu nos dias registados − (tendência do peso × 7700 kcal/kg)
 let RTC={};
-function realTdee(n=28){const ck=(S._at||0)+'|'+n+'|'+Object.keys(S.wlog).length;if(ck in RTC)return RTC[ck];return RTC[ck]=realTdee0(n)}
-function realTdee0(n){const ds=Array.from({length:n},(_,i)=>back(n-1-i)),kc=ds.map(d=>tot(d)[0]).filter(v=>v>300),wp=ds.filter(d=>S.wlog[d]!=null).map(d=>[ddays(ds[0],d),+S.wlog[d]]);
+function realTdee(n=28){const ck=(S._at||0)+'|'+n+'|'+kc0()+'|'+Object.keys(S.wlog).length;if(ck in RTC)return RTC[ck];return RTC[ck]=realTdee0(n)}
+function realTdee0(n){const ds=Array.from({length:n},(_,i)=>back(n-1-i)),kc=ds.filter(kcOk).map(d=>tot(d)[0]).filter(v=>v>300),wp=ds.filter(d=>S.wlog[d]!=null).map(d=>[ddays(ds[0],d),+S.wlog[d]]);
 if(kc.length<10||wp.length<2||wp[wp.length-1][0]-wp[0][0]<10)return null;const sl=slope(wp),av=kc.reduce((a,b)=>a+b,0)/kc.length;return{t:Math.round((av-sl*7700)/10)*10,av:Math.round(av),sl,n:kc.length,wn:wp.length}}
 const ddays=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 const slope=p=>{const n=p.length,mx=p.reduce((a,z)=>a+z[0],0)/n,my=p.reduce((a,z)=>a+z[1],0)/n,num=p.reduce((a,z)=>a+(z[0]-mx)*(z[1]-my),0),den=p.reduce((a,z)=>a+(z[0]-mx)**2,0);return den?num/den:0};
@@ -116,7 +116,7 @@ function lineSvg(pts,col){if(pts.length<2)return'';const W=320,H=90,xs=pts.map(p
 const P=pts.map(([a,b])=>[(a-x0)/((x1-x0)||1)*(W-12)+6,H-8-(b-y0)/dy*(H-22)]),ln=P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
 return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" style="display:block;margin-top:8px"><path d="${ln} L${P[P.length-1][0].toFixed(1)} ${H} L${P[0][0].toFixed(1)} ${H} Z" fill="${col}" opacity=".14"/><path d="${ln}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${P.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="${col}"/>`).join('')}</svg>`}
 const dlt=(a,b,u,inv,dec)=>{if(b==null||a==null||!isFinite(a-b))return'';const d=a-b,v=dec?Math.round(d*10)/10:Math.round(d);if(!v)return `<span class="mut evd">= </span>`;const good=inv?d<0:d>0;return `<span class="evd ${good?'up':'dn'}">${d>0?'▲ +':'▼ −'}${numL(Math.abs(v))}${u||''}</span>`};
-function evoStats(n,o=0){const ds=Array.from({length:n},(_,i)=>back(o+n-1-i)),G=goal(),T=day(),kc=ds.map(d=>tot(d)),lg=kc.map((t,i)=>[ds[i],t]).filter(z=>z[1][0]>300),ws=S.workouts.filter(w=>ds.includes(w.date)),wl=ds.filter(d=>S.wlog[d]!=null),wt=ds.map(d=>wml(d)).filter(v=>v>0);
+function evoStats(n,o=0){const ds=Array.from({length:n},(_,i)=>back(o+n-1-i)),G=goal(),T=day(),kc=ds.map(d=>tot(d)),lg=kc.map((t,i)=>[ds[i],t]).filter(z=>z[1][0]>300&&kcOk(z[0])),ws=S.workouts.filter(w=>ds.includes(w.date)),wl=ds.filter(d=>S.wlog[d]!=null),wt=ds.map(d=>wml(d)).filter(v=>v>0);
 return{ds,G,kav:lg.length?lg.reduce((a,z)=>a+z[1][0],0)/lg.length:null,pav:lg.length?lg.reduce((a,z)=>a+z[1][1],0)/lg.length:null,logd:lg.length,prt:kc.filter(t=>t[0]>0&&t[0]<=300).length,kok:lg.filter(z=>Math.abs(z[1][0]-G[0])<=G[0]*.1).length,pok:lg.filter(z=>z[1][1]>=G[1]*.9).length,
 kc:kc.map(t=>t[0]),wo:ws.length,dur:ws.reduce((a,w)=>a+(+w.dur||0),0),vol:ws.reduce((a,w)=>a+vol(w),0),sets:ws.reduce((a,w)=>a+w.ex.reduce((b,e)=>b+e.sets.length,0),0),hp:habPct(ds.filter(d=>d<=T&&d>=sinceD())),
 wpts:wl.map(d=>[ddays(ds[0],d),+S.wlog[d]]),wf:wl.length?+S.wlog[wl[0]]:null,wlast:wl.length?+S.wlog[wl[wl.length-1]]:null,water:wt.length?wt.reduce((a,b)=>a+b,0)/wt.length:null,mood:ds.map(d=>S.mood[d]).filter(Boolean)}}

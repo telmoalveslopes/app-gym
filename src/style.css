@@ -423,3 +423,14 @@ body.kb nav,body.kb #wb{visibility:hidden} /* o descanso (#rt) nunca se esconde 
 /* ✕ para apagar tudo numa caixa de texto (49-clear-input.js, 08-12-2026) */
 #clrx{position:fixed;z-index:9999;width:30px;height:30px;border-radius:50%;border:0;background:var(--bd);color:var(--tx);font-size:14px;line-height:30px;padding:0;text-align:center;opacity:.85}
 input.hasclr{padding-right:40px!important}
+/* calendário de calorias (50-kcal-cal.js, 08-12-2026) */
+.kcal{display:grid;grid-template-columns:repeat(7,1fr) 1.15fr;gap:3px}
+.kcal .kh{font-style:normal;text-align:center;font-size:11px;color:var(--mut);padding:2px 0 4px;text-transform:lowercase}
+.kcal .kcd{min-height:46px;border-radius:9px;background:var(--bd);border:0;padding:3px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--tx);font-style:normal}
+.kcal .kcd b{font-size:10px;font-weight:600;opacity:.75}.kcal .kcd span{font-size:11px;font-weight:800;letter-spacing:-.3px}
+.kcal .kho{text-transform:none}.kcal .kce{background:none}.kcal .cfut{opacity:.35}.kcal .kcold{opacity:.4}
+.kcal .cn-ok{background:#2dc58a;color:#fff}.kcal .cn-lo{background:color-mix(in srgb,#f2a93b 70%,var(--bd));color:#fff}.kcal .cn-hi{background:#e5534b;color:#fff}
+.kcal .kavg{font-style:normal;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--tx);border-left:1px solid var(--bd)}
+.kcpick{position:relative}.kcpick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;border:0}
+.reol .reo{gap:10px;padding:10px 4px;border-bottom:1px solid var(--bd);touch-action:none}.reol .reo .dh{font-size:22px;cursor:grab;padding:0 6px}
+#reos .sheet{max-height:85vh;overflow:auto}

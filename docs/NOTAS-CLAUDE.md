@@ -64,3 +64,6 @@
 - **Live Activity (06-12-2026):** impossível em app web no iPhone (só nativas, ActivityKit). Alternativa feita: notificações pelo servidor (`47-live.js` + ramo `live` da função `reminders`). «Sem atraso» = a função espera com `EdgeRuntime.waitUntil` (limite de 150 s no plano grátis). No hidden do iPhone não fazer `await` antes do `fetch` (keepalive): a página pode parar logo.
 - Som do fim do descanso com a app fechada (06-12-2026): numa app web o iPhone suspende a página, por isso só a notificação (servidor) avisa. O truque do áudio em segundo plano (silêncio + som) foi proposto e o Telmo disse **não** (pararia a música e pode não funcionar). Não voltar a propor; fica para a app nativa.
 - **Notificação do descanso (07-12-2026):** o Telmo quer o texto como na v77 (sem «A seguir:»). Tudo o que dependa da conta (`CU`) ao abrir a app tem de tolerar que ela entre tarde (onAuthStateChange é assíncrono).
+
+- (08-12-2026) Testes no browser: o `test-cloud` copia o `src` quando arranca, por isso depois de cada mudança é preciso parar e voltar a abrir o servidor. Um clique logo a seguir a largar um arrastar (`dragList`) é ignorado; esperar um instante (o Telmo no iPhone não sente isto).
+- (08-12-2026) Open Food Facts: a pesquisa dá 503 se se fizerem pedidos seguidos; esperar 15–30 s entre pedidos. Os gelados estão em `docs/gelados/` (dados + `build.mjs`).
