@@ -5,7 +5,7 @@
 // «Cardio rápido» na aba Treino começa logo um treino só com esse exercício.
 // Ligado à Atividade (Perfil → Atividade → Cardio, tipos CARDIO de 23-body.js) e aos hábitos automáticos (AKC / akDone em 24-more.js):
 // o mesmo tipo de cardio conta nos três sítios. Exercício do treino → tipo: FINQ (nome exato) ou as expressões AKC.
-const FINQ=[['Corrida','run'],['Passadeira','tread'],['Caminhada','walk'],['Bicicleta estática','spin'],['Ciclismo','bike'],['Remo ergómetro','row'],['Elíptica','ell'],['Escadas (stairmaster)','stair']];
+const FINQ=[['Corrida','run'],['Passadeira','tread'],['Passadeira inclinada','tread'],['Caminhada','walk'],['Bicicleta estática','spin'],['Ciclismo','bike'],['Remo ergómetro','row'],['Elíptica','ell'],['Escadas (stairmaster)','stair']];
 function finCarKey(n){const q=FINQ.find(z=>z[0]==n);if(q)return q[1];const s=norm(n+' '+(EN[n]||''));for(const k of['tread','spin','run','walk','bike','row','ell','stair','swim'])if(AKC[k]&&AKC[k].test(s))return k;return null}
 const finEm=k=>(CARDIO[k]||[0,'🏃'])[1];
 // sessões desta semana deste tipo de cardio (as mesmas que marcam o hábito «Corrida 2× por semana»)

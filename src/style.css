@@ -419,3 +419,7 @@ body.kb nav,body.kb #wb{visibility:hidden} /* o descanso (#rt) nunca se esconde 
 /* doses por tamanho e marca (07-12-2026) */
 .pchips{flex-wrap:wrap;justify-content:center}.pchips .chip{color:var(--tx);font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:5px}.pchips .chip.on{color:var(--on)}.pchips .chip small{opacity:.7;font-size:12px}
 .pdel{margin-left:2px;padding:0 3px;opacity:.7}.tagb{font-size:14px;padding:2px 0}.fmc{font-size:12px}
+
+/* ✕ para apagar tudo numa caixa de texto (49-clear-input.js, 08-12-2026) */
+#clrx{position:fixed;z-index:9999;width:30px;height:30px;border-radius:50%;border:0;background:var(--bd);color:var(--tx);font-size:14px;line-height:30px;padding:0;text-align:center;opacity:.85}
+input.hasclr{padding-right:40px!important}

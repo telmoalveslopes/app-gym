@@ -8,7 +8,13 @@ let TCH=0; // hora do último toque no ecrã (45-polish.js usa para não desliza
 (function(){const vv=window.visualViewport;let kb=false,t=null;
 const fixBars=()=>{try{const y=window.scrollY;window.scrollTo(window.scrollX,y);document.querySelectorAll('nav,#wb,#rt').forEach(e=>{e.style.transform='translateZ(0)';e.offsetHeight;e.style.transform=''})}catch(e){}};
 const later=()=>{clearTimeout(t);t=setTimeout(fixBars,120)};
-const check=()=>{if(!vv)return;const open=(vv.scale||1)<1.05&&window.innerHeight-vv.height>140;if(open!==kb){kb=open;document.body.classList.toggle('kb',open);if(!open){later();if(typeof drawRT=='function')drawRT()}}else if(!open&&vv.offsetTop>0)later()};
+// 08-12-2026 (Telmo: «do nada desapareceu a aba de baixo e tive de fechar e abrir a app»): a classe kb esconde a barra de baixo
+// e podia ficar presa (o Safari às vezes não avisa que o teclado fechou). Agora só conta como teclado aberto se houver um campo
+// de escrever com o foco; e ao voltar à app, ao tocar fora de um campo ou de 2 em 2 s confirma-se e solta-se a barra.
+const typing=()=>{const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!/^(checkbox|radio|range|color|file|button|submit)$/.test(a.type)};
+const unstick=()=>{if(kb&&!typing()){kb=false;document.body.classList.remove('kb');later()}};
+setInterval(unstick,2000);document.addEventListener('touchend',()=>setTimeout(unstick,400),{passive:true});
+const check=()=>{if(!vv)return;const open=(vv.scale||1)<1.05&&window.innerHeight-vv.height>140&&typing();if(open!==kb){kb=open;document.body.classList.toggle('kb',open);if(!open){later();if(typeof drawRT=='function')drawRT()}}else if(!open&&vv.offsetTop>0)later()};
 if(vv){vv.addEventListener('resize',check);vv.addEventListener('scroll',check)}
 document.addEventListener('focusout',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))setTimeout(()=>{check();later()},60)});
 // 3) (06-12-2026, Telmo: «abro o teclado, arrasto para baixo e a app fica toda bugada, incluindo a aba de baixo»):
@@ -20,4 +26,4 @@ document.addEventListener('touchmove',e=>{if(ty==null)return;const a=document.ac
 if(tg&&(tg===a||a.contains(tg)))return;const dy=Math.abs(t.clientY-ty),dx=Math.abs(t.clientX-tx);if(dy>14&&dy>dx){ty=null;a.blur();setTimeout(()=>{check();later()},80)}},{passive:true});
 document.addEventListener('touchend',()=>{ty=null},{passive:true});
 window.addEventListener('orientationchange',later);window.addEventListener('pageshow',later);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){check();later()}})})();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){check();unstick();later()}})})();
