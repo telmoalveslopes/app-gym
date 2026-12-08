@@ -48,7 +48,7 @@ const PORT=[
 [/^(Queijo flamengo|Queijo cheddar|Queijo mozarela)/,'',[[['1 fatia','1 slice'],20],[['2 fatias','2 slices'],40]]],
 [/^(Mel|Açúcar)$/,'',[[['Colher de chá','Teaspoon'],5],[['Colher de sopa','Tablespoon'],15]]],
 [/^Manteiga de amendoim/,'',[[['Colher de sopa','Tablespoon'],16]]],
-[/^(Häagen-Dazs|Ben & Jerry's|Carte d'Or|Gelado de|Sorvete de)/,'',[[['1 bola','1 scoop'],50],[['2 bolas','2 scoops'],100],[['3 bolas','3 scoops'],150]]]];
+[{test:n=>/^(Häagen-Dazs|Ben & Jerry's|Carte d'Or|Gelado de (baunilha|chocolate)$|Sorvete de fruta$)/.test(n)||(typeof GEL_TUB!='undefined'&&GEL_TUB.has(n))},'',[[['1 bola','1 scoop'],50],[['2 bolas','2 scoops'],100],[['3 bolas','3 scoops'],150]]]];
 // genéricas por categoria (para tudo o resto)
 const CPORT={'Carnes e ovos':[['ps',100],['pm',150],['pl',200]],'Peixe e marisco':[['ps',100],['pm',150],['pl',200]],
 'Cereais e pão':[['ps',100],['pm',150],['pl',250]],'Leguminosas':[['ps',80],['pm',130],['pl',180]],'Legumes e vegetais':[['ps',80],['pm',150],['pl',250]],
