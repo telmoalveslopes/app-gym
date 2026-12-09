@@ -14,7 +14,13 @@ s(id){const [i,j]=id.split('|').map(Number),e=W&&W.ex[i];if(!e||e.sets.length<2|
 c(id){const f=S.cfoods.find(y=>y.n===id);if(!f)return;f.hid=1;save();return{m:x('sw_c').replace('{n}',f.n),u(){delete f.hid;save()}}}};
 let SW=null,SWJ=0,SWU=null,SWT=null;
 function swReset(w){if(!w)return;const c=w.querySelector('.swc');c.style.transition='';c.style.transform='';w.classList.remove('swopen','swgo');w.style.removeProperty('--p')}
+// 09-12-2026 (Telmo: «em coisas importantes, impossíveis de reaver, como o histórico de treinos, ao apagar para a esquerda pedir
+// confirmação»): treino do histórico (w), rotina (r) e alimento dos «Os meus» (c) perguntam antes. Se disser que não, a linha volta
+// ao sítio. Alimento registado (f) e série do treino em curso (s) continuam rápidos, com «Anular».
+const SWQ={w:id=>{const o=S.workouts.find(y=>y.id==id);return o&&x('sw_qw').replace('{n}',o.name).replace('{d}',fd(o.date)+'/'+o.date.slice(0,4))},
+r:id=>{const o=S.routines.find(y=>y.id==id);return o&&x('sw_qr').replace('{n}',o.name)},c:id=>x('sw_qc').replace('{n}',id)};
 function swDo(w){if(!w||w.classList.contains('swout'))return;const c=w.querySelector('.swc'),k=w.dataset.sw,id=w.dataset.id;
+if(SWQ[k]){const q=SWQ[k](id);if(q&&!confirm(q)){swReset(w);c.style.transition='transform .2s ease';SWJ=Date.now();return}}
 c.style.transition='transform .22s ease';c.style.transform='translateX(-110%)';w.style.height=w.offsetHeight+'px';w.classList.add('swgo');
 setTimeout(()=>{w.classList.add('swout');setTimeout(()=>{const r=SWA[k]&&SWA[k](id);if(FS&&k=='c'&&typeof drawFD=='function')drawFD();else R();if(r)swToast(r)},230)},200);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
 // aviso com «Anular» (03-12-2026, pedido do Telmo, como na FatSecret): sobe devagar do fundo, desce sozinho (r.ms; 6 s por omissão)
@@ -42,3 +48,5 @@ addEventListener('pointerup',swEnd);addEventListener('pointercancel',swEnd);
 // depois de deslizar, o «clique» do fim do gesto não abre o cartão
 addEventListener('click',e=>{if(Date.now()-SWJ<400&&e.target.closest('.swd')&&!e.target.closest('.swbg')){e.stopPropagation();e.preventDefault()}},true);
 Object.assign(D,{sw_u:['Anular','Undo'],sw_r:['Rotina «{n}» apagada','Routine "{n}" deleted'],sw_w:['Treino «{n}» apagado','Workout "{n}" deleted'],sw_f:['«{n}» apagado','"{n}" deleted'],sw_c:['«{n}» escondido dos teus alimentos','"{n}" hidden from your foods'],sw_hint:['Dica: desliza para a esquerda para apagar.','Tip: swipe left to delete.']});
+Object.assign(D,{sw_qw:['Apagar o treino «{n}» de {d}?\nVai sair do histórico, dos recordes e das estatísticas.','Delete the workout “{n}” from {d}?\nIt will be removed from your history, records and stats.'],
+sw_qr:['Apagar a rotina «{n}»?','Delete the routine “{n}”?'],sw_qc:['Tirar «{n}» dos teus alimentos?','Remove “{n}” from your foods?']});
