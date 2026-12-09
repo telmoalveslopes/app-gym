@@ -4,7 +4,7 @@
 //  - nunca mistura ficheiros de versões diferentes (a cache de uma versão é completa e atómica);
 //  - a versão nova descarrega-se em segundo plano; quando fica pronta a página recarrega sozinha (fim do index.html).
 // Em localhost (npm run dev / test:cloud / APK) continua «rede primeiro», para os testes verem sempre o código acabado de mudar.
-const VERSION='appgym-v92',
+const VERSION='appgym-v93',
 JS=['00-core','01-i18n','02-theme','03-exercises','03b-exercises-more','04-state-storage','05-helpers','06-actions','07-timer-picker','08-views-today-habits','09-views-workout','10-settings','11-icons-ui','12-nutrients-data','13a-fastfood-data','13b-gelados-data','13-foods-data','14-nutrition-logic','15-nutrition-view','16-barcode','17-profile','18-extras','19-online-foods','19b-usda-rank','20-cloud','21-food-add','22-coach','23-body','24-more','25-shared-foods','26-food-search','27-swipe','28-cardio','29-feedback','30-account','31-meal-cards','32-workout-bar','33-food-fav','34-share-routine','35-ex-lib','36-hist','37-remind','38-set-prs','39-viewport','40-finish','41-food-edit','42-quick-cardio','43-food-tags','44-password','45-polish','46-routine-sync','47-live','48-food-portions','49-clear-input','50-kcal-cal','51-reorder','52-profile-org','99-main'],
 FILES=['./','index.html','style.css','manifest.webmanifest','config.js','vendor/supabase.js','vendor/zxing.min.js','icons/icon.svg','icons/icon-192.png','icons/icon-512.png',...JS.map(f=>'js/'+f+'.js')],
 DEV=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);

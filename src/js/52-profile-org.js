@@ -33,3 +33,9 @@ Object.assign(D,{kc_del:['Apagar a comida antes de {d}','Delete food before {d}'
 kc_delq:['Vais APAGAR toda a comida registada em {n} dia(s) antes de {d}.\nAs calorias desses dias desaparecem do calendário, das médias e da Nutrição. A água fica.\n\nIsto não se desfaz na app. Continuar?','You are about to DELETE all food logged on {n} day(s) before {d}.\nThose days’ calories disappear from the calendar, averages and Nutrition. Water stays.\n\nThis can’t be undone in the app. Continue?'],
 kc_delw:['Para confirmar, escreve APAGAR','To confirm, type DELETE'],kc_delk:['APAGAR','DELETE'],kc_delno:['Não foi apagado nada (a palavra não estava certa).','Nothing was deleted (the word didn’t match).'],
 kc_delok:['Apagada a comida de {n} dia(s).','Deleted food from {n} day(s).']});
+// ===== Perfil: Nutrição · Treino · Hábitos · Corpo (09-12-2026, Telmo: «em vez da aba Calendário com Calorias e Treinos e hábitos,
+// cria a aba Nutrição com a parte das calorias; a parte dos treinos e hábitos mete no seu respetivo sítio») =====
+// Calendário do mês só com os treinos (no separador Treino) ou só com os hábitos (no separador Hábitos), com o detalhe do dia tocado.
+function calCardK(k){const md=mdaysO(CM),td=day(),cf=CF;CF=k;let h;try{h=calView(md,td)}finally{CF=cf}
+h=h.replace(/^<div class="seg"[\s\S]*?<\/div>\s*/,'');const i=h.indexOf('<div class="evg">');if(i>=0)h=h.slice(0,i);
+return `<div class="card"><div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><h2 style="flex:1;margin:0">${x('ca')} · ${new Date(md[0]+'T12:00').toLocaleDateString(LC(),{month:'long',year:'numeric'})}</h2><button class="ibtn s" onclick="A.cm(-1)">‹</button><button class="ibtn s" onclick="A.cm(1)" ${CM<0?'':'disabled style="opacity:.35"'}>›</button></div>${h}</div>${dayDet(CD,k)}`}

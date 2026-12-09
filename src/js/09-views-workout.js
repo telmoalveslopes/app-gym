@@ -61,9 +61,10 @@ function tops(){const m={};S.workouts.forEach(w=>w.ex.forEach(e=>{(m[e.name]=m[e
 return Object.entries(m).sort((a,b)=>b[1].length-a[1].length).slice(0,5).map(([n,l])=>{const ty=exInfo(n).t,ss=l.flatMap(e=>e.sets),mx=k=>Math.max(...ss.map(s=>s[k]||0));let r;
 if(ty=='br'||ty=='ab')r=mx('reps')+' reps';else if(ty=='d')r=mmss(mx('time'));else if(ty=='dd')r=fu('d',mx('dist'));else{const b=ss.reduce((a,s)=>(s.kg||0)>(a.kg||0)?s:a,{kg:0});r=fu('w',b.kg)+(ty=='wr'&&b.reps?' · 1RM≈'+fu('w',b.kg*(1+b.reps/30)):'')}
 return `<div class="row" style="cursor:pointer" data-n="${esc(n)}" onclick="openEH(this.dataset.n)"><div class="grow">${esc(xn(n))}<div class="mut">${l.length}×</div></div><span>${x('mx')} ${r}</span></div>`}).join('')||`<div class="mut">–</div>`}
-function dayDet(d){const ws=S.workouts.filter(w=>w.date===d),T=day(),hs=S.habits.filter(h=>hdone(h,d)||(d<=T&&due(h,d))),ts=S.tasks.filter(k=>k.date===d),mo=S.mood[d];
+// k (09-12-2026, Perfil): 'tr' = só os treinos do dia, 'hab' = só hábitos, tarefas e humor; sem k = tudo, como antes
+function dayDet(d,k){const ws=k=='hab'?[]:S.workouts.filter(w=>w.date===d),T=day(),hs=k=='tr'?[]:S.habits.filter(h=>hdone(h,d)||(d<=T&&due(h,d))),ts=k=='tr'?[]:S.tasks.filter(z=>z.date===d),mo=k=='tr'?0:S.mood[d];
 return `<div class="card"><div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1;margin:0">${new Date(d+'T12:00').toLocaleDateString(LC(),{weekday:'long',day:'numeric',month:'long'})}${mo?' · '+mm[mo-1]:''}</h2><button class="btn alt sm" onclick="A.opn('${d}')">${x('hoje')} ›</button></div>`
-+(typeof dayNut=='function'?dayNut(d):'')+ws.map(w=>histCard(w,1)).join('')
++(!k&&typeof dayNut=='function'?dayNut(d):'')+ws.map(w=>histCard(w,1)).join('')
 +hs.map(h=>`<div class="row"><button class="chk ${hdone(h,d)?'on':''}" onclick="A.tog(${h.id},'${d}')">${hdone(h,d)?'✓':''}</button><div class="grow ${hdone(h,d)?'str':''}">${esc(h.emoji)} ${esc(h.name)}</div></div>`).join('')
 +ts.map(k=>`<div class="row"><button class="chk ${k.done?'on':''}" onclick="A.tt(${k.id})">${k.done?'✓':''}</button><div class="grow ${k.done?'str':''}">📝 ${esc(k.name)}</div></div>`).join('')
 +(ws.length||hs.length||ts.length||mo?'':`<div class="mut">${x('nod')}</div>`)+`</div>`}

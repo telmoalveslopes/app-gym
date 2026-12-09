@@ -13,21 +13,21 @@ let body='';
 if(PT=='evo')PT='res'; // Resumo saiu a 08-12-2026 (51-profile-org.js)
 if(false);
 else if(PT=='res'){const md=mdaysO(CM);
-body=`<div class="seg" style="margin:4px 0 10px">${[['kc','🍽️ '+x('kc_t')],['oth','📅 '+x('kc_oth')]].map(([k,l])=>`<button class="${CK==k?'on':''}" onclick="CK='${k}';R()">${l}</button>`).join('')}</div><div class="card"><div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><h2 style="flex:1;margin:0">${x('ca')} · ${new Date(md[0]+'T12:00').toLocaleDateString(LC(),{month:'long',year:'numeric'})}</h2><button class="ibtn s" onclick="A.cm(-1)">‹</button><button class="ibtn s" onclick="A.cm(1)" ${CM<0?'':'disabled style="opacity:.35"'}>›</button></div>
-${CK=='kc'?kcCal(md,td):calView(md,td)}</div>${CK=='kc'?'':dayDet(CD)}`}
-else if(PT=='tr'){body=epSel();const ms={}; // 09-12-2026: saiu a «Atividade semanal» (8 semanas): o período já se escolhe em 7/30/90 dias
+body=`<div class="card"><div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><h2 style="flex:1;margin:0">${x('ca')} · ${new Date(md[0]+'T12:00').toLocaleDateString(LC(),{month:'long',year:'numeric'})}</h2><button class="ibtn s" onclick="A.cm(-1)">‹</button><button class="ibtn s" onclick="A.cm(1)" ${CM<0?'':'disabled style="opacity:.35"'}>›</button></div>
+${kcCal(md,td)}</div>`} // 09-12-2026: só calorias (treinos → Treino, hábitos → Hábitos)
+else if(PT=='tr'){body=calCardK('tr')+epSel();const ms={}; // 09-12-2026: saiu a «Atividade semanal» (8 semanas): o período já se escolhe em 7/30/90 dias
 S.workouts.filter(w=>el.includes(w.date)).forEach(w=>w.ex.forEach(e=>{const g=exInfo(e.name).g;ms[g]=(ms[g]||0)+e.sets.length}));const mxm=Math.max(1,...Object.values(ms)),pw=S.workouts.filter(w=>el.includes(w.date));
 body+=evoTrCard()+`
 <div class="card"><h2>${x('sm')}</h2>${(()=>{const h={};S.workouts.filter(w=>el.includes(w.date)).forEach(w=>w.ex.forEach(e=>{const [p,q]=exRegs(e.name),c=e.sets.filter(z=>z.ty!='w').length;p.forEach(r=>h[r]=(h[r]||0)+c);q.forEach(r=>h[r]=(h[r]||0)+c*.4)}));const m=Math.max(0,...Object.values(h));if(!m)return'';Object.keys(h).forEach(k=>h[k]=h[k]/m);return bodySvg([],[],h)})()}${Object.entries(ms).sort((a,b)=>b[1]-a[1]).map(([g,c])=>`<div style="margin:6px 0"><div style="display:flex"><span class="grow">${gn(g)}</span><span class="mut">${c}</span></div><div class="pb"><i style="width:${c/mxm*100}%;background:var(--area)"></i></div></div>`).join('')||'<div class="mut">–</div>'}</div>
 <div class="card"><h2>${x('te')}</h2>${tops()}<button class="btn alt full" onclick="openRC()">🏆 ${x('rc_t')} ›</button></div>`}
 else if(PT=='hab'){const avg=habPct(el.filter(d=>d<=day())); // mesma conta que o resto da app (antes: média simples de cada hábito, dava outro número)
-body=`${seg}<div class="hero" style="display:flex;align-items:center;gap:14px">${ring(avg,74,8,avg+'%','var(--area)')}<div><b style="font-size:18px">${x('hb')}</b><div class="mut">${EP} ${x('ev_d')}</div></div></div>
+body=`${calCardK('hab')}${seg}<div class="hero" style="display:flex;align-items:center;gap:14px">${ring(avg,74,8,avg+'%','var(--area)')}<div><b style="font-size:18px">${x('hb')}</b><div class="mut">${EP} ${x('ev_d')}</div></div></div>
 <div class="card"><h2>${x('bd')}</h2><div class="bars">${epBars(days,w=>w.reduce((a,d)=>a+S.habits.filter(h=>hdone(h,d)).length,0)/w.length/H).map(z=>`<div><b style="height:${Math.round(z.v*80)}px;background:var(--area)"></b>${z.l}</div>`).join('')}</div></div>
 <div class="card"><h2>${x('ph')}</h2>${rows.map(r=>`<div style="margin:8px 0"><div style="display:flex"><span class="grow">${esc(r.h.emoji)} ${esc(r.h.name)}</span><span class="mut">${r.done}/${r.ex} · ${r.p}%</span></div><div class="pb"><i style="width:${r.p}%;background:var(--area)"></i></div></div>`).join('')||'<div class="mut">–</div>'}</div>
 <div class="card"><h2>${x('md')}</h2><div style="display:flex;justify-content:space-between;font-size:${EP==7?24:EP==30?12:18}px;flex-wrap:wrap">${(EP<=30?days.map(d=>S.mood[d]||0):epBars(days,w=>{const m=w.map(d=>S.mood[d]).filter(Boolean);return m.length?Math.round(m.reduce((a,b)=>a+b,0)/m.length):0}).map(z=>z.v)).map(v=>`<span>${v?mm[v-1]:'·'}</span>`).join('')}</div></div>`}
 else body=evoBody();
 return `<div class="hd"><div class="av" style="background:var(--area)">${nm?esc(nm[0].toUpperCase()):'🙂'}</div><div class="grow"><h1 style="font-size:24px">${nm?esc(nm):x('perfil')}</h1><div class="mut">${x('since')} ${fd(sinceD())}/${S.since.slice(0,4)}</div></div><button class="ibtn" onclick="openST()">⚙️</button></div>
-<div class="seg tabs">${[['res',x('pcal')],['tr',x('treino')],['hab',x('habitos')],['corpo',x('pbody')]].map(([k,l])=>`<button class="${PT==k?'on':''}" onclick="PT='${k}';R()">${l}</button>`).join('')}</div>${body}`}
+<div class="seg tabs">${[['res',x('nutri')],['tr',x('treino')],['hab',x('habitos')],['corpo',x('pbody')]].map(([k,l])=>`<button class="${PT==k?'on':''}" onclick="PT='${k}';R()">${l}</button>`).join('')}</div>${body}`}
 
 // «Desde»: o dia do primeiro registo (num telemóvel novo S.since é o dia em que se abriu a app, mas os treinos/comida vindos
 // da nuvem podem ser mais antigos). Só para mostrar; S.since não muda.
