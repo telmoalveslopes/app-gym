@@ -13,7 +13,11 @@ el.value=s.length>4?s.slice(0,-4)+':'+s.slice(-4,-2)+':'+s.slice(-2):s.slice(0,-
 function rmask(el){const v=el.value.replace(/\D/g,'').slice(0,4);if(v!==el.value)el.value=v}
 const repN=v=>{v=String(v??'').trim().replace(',','.');if(v==='')return'';const n=Math.round(+v);return isFinite(n)&&n>0?n:0};
 const cqPace=n=>{const ks=cxKeys(n,exInfo(n).t)||[];return ks.find(k=>CXA.has(k))||null};
-const cqEx=()=>{const t=exInfo(CQ.n).t;return{name:CQ.n,t,...(CQ.kc>0?{cx:{kcal:CQ.kc}}:{}),sets:[{reps:0,kg:0,time:Math.round(CQ.time)||0,dist:t=='dd'?Math.round(CQ.dist*1000)/1000||0:0,ty:'n'}]}};
+// 10-12-2026 (Telmo: «na passadeira inclinada não tem nada para pôr a inclinação»): os campos da máquina do registo do treino
+// (inclinação, nível, andares, degraus, watts, FC…) também aqui; ficam em e.cx como no treino
+const cqXK=n=>(cxKeys(n,exInfo(n).t)||[]).filter(k=>!CXA.has(k)&&k!='kcal');
+const cqCx=()=>{const o={};if(CQ.kc>0)o.kcal=CQ.kc;cqXK(CQ.n).forEach(k=>{const v=String(cqVal('x'+k)).replace(',','.').trim();if(v!==''&&isFinite(+v)&&+v>=0)o[k]=+v});return o};
+const cqEx=()=>{const t=exInfo(CQ.n).t,cx=cqCx();return{name:CQ.n,t,...(Object.keys(cx).length?{cx}:{}),sets:[{reps:0,kg:0,time:Math.round(CQ.time)||0,dist:t=='dd'?Math.round(CQ.dist*1000)/1000||0:0,ty:'n'}]}};
 const cqVal=k=>{const e=$('#cq_'+k);return e?e.value:''};
 function cqShow(){let q=$('#cqs');if(!q){q=document.createElement('div');q.id='cqs';q.className='fq';q.onclick=e=>{if(e.target===q)cqClose()};document.body.appendChild(q)}
 const n=CQ.n,t=exInfo(n).t,k=finCarKey(n),pk=cqPace(n),ph=pk=='pace';
@@ -21,7 +25,8 @@ q.innerHTML=`<div class="sheet fsh" role="dialog" aria-modal="true"><div style="
 <div class="cqg">${t=='dd'?`<label class="cxf"><span>${x('dist_l')} (${U.d()})</span><input id="cq_d" type="text" inputmode="decimal" placeholder="5" oninput="cqIn('d')"></label>`:''}
 <label class="cxf"><span>${x('tm')} <small class="mut">(h:mm:ss)</small></span><input id="cq_t" type="text" inputmode="numeric" placeholder="30:00" oninput="tmask(this);cqIn('t')"></label>
 ${ph?`<label class="cxf"><span>${lx(CXL.pace)} (/${U.d()})</span><input id="cq_p" type="text" inputmode="numeric" placeholder="5:30" oninput="tmask(this);cqIn('p')"></label>`:pk?`<div class="cxf"><span>${lx(CXL[pk])}</span><b id="cq_a">–</b></div>`:''}
-<label class="cxf"><span>${lx(CXL.kcal)}</span><input id="cq_k" type="text" inputmode="numeric" oninput="cqIn('k')"></label></div>
+<label class="cxf"><span>${lx(CXL.kcal)}</span><input id="cq_k" type="text" inputmode="numeric" oninput="cqIn('k')"></label>
+${cqXK(n).map(k=>`<label class="cxf"><span>${lx(CXL[k])}</span><input id="cq_x${k}" type="text" inputmode="decimal"></label>`).join('')}</div>
 <div class="mut" id="cq_h" style="font-size:12px;margin:8px 2px 0">${ph?x('cq_hp'):''}</div>
 <div class="chips" style="margin:12px 0 0">${[0,1].map(o=>`<button class="chip${CQ.date==back(o)?' on':''}" onclick="CQ.date=back(${o});cqDate()">${o?x('cq_yd'):x('hoje')}</button>`).join('')}<input type="date" id="cq_dt" class="chip" style="min-width:0;flex:1" max="${day()}" value="${CQ.date}" onchange="if(this.value&&this.value<=day()){CQ.date=this.value;cqDate()}"></div>
 <button class="btn ar full" id="cq_ok" style="margin-top:14px" onclick="cqSave()" disabled>✓ ${x('cq_save')}</button></div>`;
@@ -51,7 +56,7 @@ delete CQD[CQ.n];cqClose(0);save();R();if(typeof finShow=='function')finShow(w)}
 // com o teclado aberto no iPhone, a folha fica na parte visível do ecrã (por cima do teclado)
 const cqFit=()=>{const q=$('#cqs'),vv=window.visualViewport;if(!q||!vv)return;if(CQ){q.style.top=vv.offsetTop+'px';q.style.height=vv.height+'px';q.style.bottom='auto'}else q.style.top=q.style.height=q.style.bottom=''};
 if(window.visualViewport){visualViewport.addEventListener('resize',cqFit);visualViewport.addEventListener('scroll',cqFit)}
-function cqClose(keep){if(keep!==0&&CQ){const v={d:cqVal('d'),t:cqVal('t'),p:cqVal('p'),k:cqVal('k')};if(v.d||v.t||v.p||v.k)CQD[CQ.n]={v,date:CQ.date};else delete CQD[CQ.n]}try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}const q=$('#cqs');if(q){q.classList.remove('on');q.style.display='none'}CQ=null;cqFit()}
-Object.assign(A,{cardio(n){const dr=CQD[n];CQ={n,dist:0,time:0,kc:0,date:dr&&dr.date<=day()?dr.date:day(),au:null};cqShow();if(dr){['d','t','p','k'].forEach(k=>{const e=$('#cq_'+k);if(e&&dr.v[k])e.value=dr.v[k]});cqDate();cqIn('k')}setTimeout(()=>{const f=$('#cq_d')||$('#cq_t');if(f)f.focus()},260)}});
+function cqClose(keep){if(keep!==0&&CQ){const v={d:cqVal('d'),t:cqVal('t'),p:cqVal('p'),k:cqVal('k')};cqXK(CQ.n).forEach(k=>{const z=cqVal('x'+k);if(z)v['x'+k]=z});if(Object.values(v).some(Boolean))CQD[CQ.n]={v,date:CQ.date};else delete CQD[CQ.n]}try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}const q=$('#cqs');if(q){q.classList.remove('on');q.style.display='none'}CQ=null;cqFit()}
+Object.assign(A,{cardio(n){const dr=CQD[n];CQ={n,dist:0,time:0,kc:0,date:dr&&dr.date<=day()?dr.date:day(),au:null};cqShow();if(dr){Object.keys(dr.v).forEach(k=>{const e=$('#cq_'+k);if(e&&dr.v[k])e.value=dr.v[k]});cqDate();cqIn('k')}setTimeout(()=>{const f=$('#cq_d')||$('#cq_t');if(f)f.focus()},260)}});
 Object.assign(D,{cq_sub:['Regista o que já fizeste','Log what you did'],cq_save:['Guardar','Save'],cq_yd:['Ontem','Yesterday'],
 cq_hp:['Preenche dois (distância, tempo ou pace) e a app calcula o outro.','Fill in two (distance, time or pace) and the app works out the other.']});
