@@ -439,3 +439,22 @@ input.hasclr{padding-right:40px!important}
 html.ovl,html.ovl body{overflow:hidden;overscroll-behavior:none}
 #pk,#st,#fd,#gl,#bc,#eh,#ml,#co,#mp,#rc,#fbx,#exl,#rmd{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #pk>.w,#st>.w,#fd>.w,#gl>.w,#bc>.w,#eh>.w,#ml>.w,#co>.w,#mp>.w,#rc>.w,#exl>.w,#rmd>.w{min-height:calc(100% + 1px)}
+/* cartões da Nutrição que encolhem/ocultam (55-ncards.js) e cartão da cafeína (10-12-2026) */
+.nch{display:flex;align-items:center;gap:8px}
+.nct{display:flex;align-items:center;gap:10px;flex:1;min-width:0;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.nct b{display:block;font-size:17px}.nct small{display:block;font-size:12px;color:var(--mut);margin-top:1px;line-height:1.3}
+.nci{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:19px;background:color-mix(in srgb,var(--c) 16%,var(--bg))}
+.ncv{flex:none;font-size:14px;color:var(--mut);padding:0;white-space:nowrap}.ncv b{color:var(--tx);font-size:17px}.ncv.ov b{color:#e5534b}
+.ncb{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:var(--bg);color:var(--mut);font-size:15px;line-height:1;transform:rotate(180deg);transition:transform .2s}
+.ncb.on{transform:none}
+.nc.col{padding-top:12px;padding-bottom:12px}.nc.col .wbar,.nc.col .cfbar{height:6px;margin-top:10px}
+.ncf{display:flex;justify-content:flex-end;margin-top:10px;border-top:1px solid var(--bd);padding-top:6px}.ncf .lnk{font-size:13px;padding:4px 0}
+.nchb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 4px 14px;font-size:13px}.nchb .chip{font-size:13px;padding:5px 10px}
+.cfbar{position:relative;height:10px;border-radius:6px;background:var(--bd);margin-top:12px;overflow:hidden}
+.cfbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#d9a066,#8a5a2b);transition:width .3s}
+.cfbar s{position:absolute;top:0;bottom:0;width:2px;background:var(--card,#fff)}
+.nc .cfbar:has(s) i{background:linear-gradient(90deg,#d9a066,#8a5a2b 70%,#e5534b)}
+.cfl{margin-top:10px}.cfi{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--bd);font-size:14px}.cfi:first-child{border-top:0}
+.cfi small{display:block;font-size:12px;color:var(--mut)}
+.cfp{flex:none;font-weight:700;font-size:13px;border-radius:9px;padding:3px 9px;background:color-mix(in srgb,#b07a45 15%,var(--bg))}
+.cfh{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.4}.cfov{color:#e5534b;font-weight:600}

@@ -25,11 +25,15 @@ for(const [re,mg] of CAFR)if(re.test(s)){if(mg<0)return isLiq(f)?0:2000;return m
 return 0}
 // cafeína de cada registo do dia: [{n,m,mg,est}]
 function cafDay(d){const lg=S.nlog[d]||{},o=[];Object.keys(lg).forEach(m=>Array.isArray(lg[m])&&lg[m].forEach(e=>{const f=fInfo(e.n);if(!f)return;
-const c=cafEst(f),mg=c*(+e.g||0)/100;if(mg>=1)o.push({n:e.n,m,mg,est:!(+f.v[CAFI]>0)})}));return o}
-function cafCard(d){const l=cafDay(d);if(!l.length)return'';const t=Math.round(l.reduce((a,b)=>a+b.mg,0)),p=Math.min(100,t/CAFMAX*100),ov=t>CAFMAX,es=l.some(b=>b.est);
-return `<div class="card"><div class="meal"><b class="grow">☕ ${x('caf_t')}</b><span><b style="${ov?'color:#e5534b':''}">${es?'≈ ':''}${t}</b> / ${CAFMAX} mg</span></div>
-<div class="wbar"><i style="width:${p}%;background:${ov?'#e5534b':'#a0703c'}"></i></div>
-<div class="lqd">${l.sort((a,b)=>b.mg-a.mg).map(b=>`<div class="lqi"><span class="grow">${esc(xn(b.n))} <small class="mut">· ${esc(mname(b.m))}</small></span><span class="mut">${b.est?'≈ ':''}${Math.round(b.mg)} mg</span></div>`).join('')}</div>
-<div class="mut" style="font-size:12px;margin-top:6px">${ov?'⚠️ '+x('caf_ov')+' ':''}${x('caf_h')}${es?' '+x('caf_e'):''}</div></div>`}
-Object.assign(D,{caf_t:['Cafeína','Caffeine'],caf_ov:['Acima dos 400 mg que a EFSA considera seguros por dia.','Above the 400 mg a day EFSA considers safe.'],
-caf_h:['Evita cafeína nas 6 h antes de dormir.','Avoid caffeine in the 6 h before bed.'],caf_e:['≈ = estimado pelo nome (para o valor exato, edita o alimento e escreve a cafeína do rótulo).','≈ = estimated from the name (for the exact value, edit the food and type the caffeine from the label).']});
+const c=cafEst(f),mg=c*(+e.g||0)/100;if(mg<1)return;const q=o.find(z=>z.n==e.n&&z.m==m);if(q){q.mg+=mg;q.k++}else o.push({n:e.n,m,mg,k:1,est:!(+f.v[CAFI]>0)})}));return o} // o mesmo alimento na mesma refeição fica numa linha (2×)
+function cafCard(d){if(typeof ncHid=='function'&&ncHid('caf'))return'';const l=cafDay(d);if(!l.length)return'';
+const t=Math.round(l.reduce((a,b)=>a+b.mg,0)),sc=Math.max(CAFMAX,t),p=t/sc*100,ov=t>CAFMAX,es=l.some(b=>b.est),cl=ncCol('caf'),
+val=`<span class="ncv${ov?' ov':''}"><b>${es?'≈ ':''}${t}</b> / ${CAFMAX} mg</span>`,
+bar=`<div class="cfbar"><i style="width:${p}%"></i>${ov?`<s style="left:${CAFMAX/sc*100}%"></s>`:''}</div>`;
+if(cl)return `<div class="card nc col">${ncHead('caf','',val)}${bar}</div>`;
+const sub=ov?`<span class="cfov">⚠️ ${x('caf_ov')}</span>`:x('caf_lf').replace('{n}',CAFMAX-t);
+return `<div class="card nc">${ncHead('caf',sub,val)}${bar}
+<div class="cfl">${l.sort((a,b)=>b.mg-a.mg).map(b=>`<div class="cfi"><span class="grow">${b.k>1?b.k+'× ':''}${esc(xn(b.n))}<small>${esc(mname(b.m))}</small></span><span class="cfp">${b.est?'≈ ':''}${Math.round(b.mg)} mg</span></div>`).join('')}</div>
+<div class="cfh">🌙 ${x('caf_h')}${es?`<br>≈ ${x('caf_e')}`:''}</div>${ncFoot('caf')}</div>`}
+Object.assign(D,{caf_t:['Cafeína','Caffeine'],caf_ov:['Acima do limite seguro diário','Above the safe daily limit'],caf_lf:['Ainda {n} mg até ao limite seguro diário','{n} mg left before the safe daily limit'],
+caf_h:['Evita cafeína nas 6 h antes de dormir.','Avoid caffeine in the 6 h before bed.'],caf_e:['estimado pelo nome. Para o valor exato, edita o alimento e escreve a cafeína do rótulo.','estimated from the name. For the exact value, edit the food and type the caffeine from the label.']});
