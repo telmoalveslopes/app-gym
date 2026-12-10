@@ -22,7 +22,10 @@ const {d,s}=cxTot(e);if(!(d>0||s>0))return null;const nm=norm(e.name+' '+(EN[e.n
 const ck=finCarKey(e.name),k=ck=='run'||ck=='tread'?'run':ck=='walk'?'walk':ck=='bike'||ck=='spin'?'bike':ck=='row'?'row':/corrida|run|sprint|trail/.test(nm)?'run':/caminhada|walk|hiking/.test(nm)?'walk':'oth';
 const kg=+S.set.w||70,h=s/3600;let kc=+c.kcal||0,est=0;
 // sem kcal escritas: a mesma conta da Atividade (carKcal, ACSM/MET, gasto acima do repouso) + o repouso (1 MET)
-if(!kc){est=1;kc=ck&&s>0?carKcal({t:ck,min:s/60,km:d,int:'m'},kg)+kg*h:k=='run'&&d?kg*d*1.0:k=='walk'&&d?kg*d*.6:kg*h*6}
+// 10-12-2026 (Telmo: «a passadeira deu muito mais calorias que a app»): a inclinação e os watts escritos entram na conta
+// (antes ficavam de fora: 30 min a 12% contavam como plano). Passadeira inclinada só com tempo: assume-se 5 km/h a andar.
+const inc=+c.inc||0,km=d>0?d:inc>0&&(ck=='tread'||ck=='walk')?5*h:0;
+if(!kc){est=1;kc=ck&&s>0?carKcal({t:ck,min:s/60,km,inc,w:+c.w||0,int:'m'},kg)+kg*h:k=='run'&&d?kg*d*1.0:k=='walk'&&d?kg*d*.6:kg*h*6}
 return{e,t,k,ck,d,s,kc:Math.round(kc),est,hr:+c.hr||0,sets:e.sets.filter(z=>z.ty!='w')}}
 function finCardioCard(c){const fact=[];const km=c.d;
 if(km>0&&(c.k=='run'||c.k=='walk'))fact.push(['🏟️',numL(Math.round(km*1000/400*10)/10),lx(['voltas a uma pista de atletismo','laps of a running track'])]);
