@@ -16,6 +16,7 @@ ${coachMeals()}<div id="mdl">${mealList(d).map(m=>mealCard(d,m,lg)).join('')}</d
 <div style="display:flex;align-items:center;gap:10px;margin:-4px 4px 4px;flex-wrap:wrap">${mealCustom(d)?`<span class="mut" style="font-size:13px">↕️ ${x('md_c')}</span><button class="lnk ar" style="font-size:14px" onclick="mealsDayReset('${d}')">↺ ${x('md_r')}</button><button class="lnk ar" style="font-size:14px" onclick="mealsDayKeep('${d}')">📌 ${x('md_k')}</button>`:`<span class="mut" style="font-size:12px">${x('md_h')}</span>`}<span style="flex:1"></span><button class="lnk ar" style="font-size:14px" onclick="MCP=MCP?0:1;R()">⚙️ ${x('mc_b')}</button><button class="lnk ar" style="font-size:14px" onclick="openML()">✏️ ${x('mled')}</button></div>
 ${mcPanel()}
 ${waterCard(d)}
+${typeof cafCard=='function'?cafCard(d):''}
 ${wkK(d)}
 <div class="sh"><span>${x('dtl')}</span></div>
 <div class="card"><h2>${x('sc')}</h2><div style="display:flex;justify-content:space-around">${sc.map(([k,pc])=>`<div style="text-align:center">${ring(pc,62,7,pc+'%','var(--c-nut)')}<div class="mut">${x(k)}</div></div>`).join('')}</div></div>

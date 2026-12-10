@@ -1,5 +1,5 @@
 const fInfo=n=>S.cfoods.find(f=>f.n===n)||FM.get(n);
-function tot(d){const t=Array(NU.length).fill(0),lg=S.nlog[d]||{};Object.keys(lg).forEach(m=>Array.isArray(lg[m])&&lg[m].forEach(e=>{const f=fInfo(e.n);if(f)f.v.forEach((v,i)=>t[i]+=v*e.g/100)}));return t}
+function tot(d){const t=Array(NU.length).fill(0),lg=S.nlog[d]||{};Object.keys(lg).forEach(m=>Array.isArray(lg[m])&&lg[m].forEach(e=>{const f=fInfo(e.n);if(f){f.v.forEach((v,i)=>t[i]+=v*e.g/100);if(typeof cafEst=='function'&&!(+f.v[CAFI]>0))t[CAFI]+=cafEst(f)*e.g/100}}));return t} // cafeína estimada pelo nome quando o alimento não a tem (54-caffeine.js)
 // BMR: Mifflin-St Jeor (ou Katch-McArdle com % de gordura); TDEE: nível de atividade (modo simples) ou cálculo detalhado (23-body.js)
 function calc(){const s=S.set,w=+s.w||70,dt=s.am=='det'&&typeof tdeeDet=='function'?tdeeDet(s):null,bmr=typeof bmrOf=='function'?bmrOf(s).v:10*w+6.25*(+s.h||170)-5*(+s.age||30)+(s.sex!='f'?5:-161),rt=s.useReal&&typeof realTdee=='function'?realTdee():null,tdee=rt?rt.t:dt?dt.t:bmr*(+s.act||1.2),f={cut:.8,mcut:.9,maint:1,lean:1.1,bulk:1.15}[s.goal]||1,k=Math.round(tdee*f/10)*10,pk={cut:2.2,mcut:2,maint:1.8,lean:1.8,bulk:1.8}[s.goal]||1.8,P=Math.round(pk*w),F=Math.round(Math.max(k*.25/9,.7*w)),C=Math.max(0,Math.round((k-4*P-9*F)/4));return{real:!!rt,bmr:Math.round(bmr),tdee:Math.round(tdee),k,P,C,F,Fi:Math.max(25,Math.round(14*k/1000))}}
 // metas do PT (se houver) substituem só os valores que ele preencheu
@@ -23,7 +23,7 @@ return `<div class="card">${m.ed?`<div class="mut" style="margin-bottom:10px">�
 ${mkLabel(m,inp)}
 ${typeof tgField=='function'?tgField(m):''}<h2 style="margin-top:12px">${bcIco(18)} ${x('bc_mk')}</h2><input inputmode="numeric" value="${esc(m.bc||'')}" placeholder="${x('bc')}" oninput="FS.mk.bc=this.value.replace(/[^0-9]/g,'')"><div class="mut" style="font-size:13px;margin-top:4px">${x('bc_mkh')}</div><button class="btn full" onclick="saveF()">${x('sv')}</button><button class="btn red full" onclick="if(FS.mk.ed)FS.sel=FS.mk.ed;FS.mk=null;drawFD()">${x('cn')}</button></div>`}
 // campos do rótulo que se podem escrever ao criar um alimento (todos opcionais); «sal» passa a sódio (1 g de sal = 400 mg de sódio)
-const MKX=['sug','sat','mono','poly','trans','chol','salt','na','kp','ca','fe','vc','d'];
+const MKX=['sug','sat','mono','poly','trans','chol','salt','na','kp','ca','fe','vc','d','caf'];
 // formulário como um rótulo (03-12-2026, reporte #13): nomes completos, tudo numa lista pela ordem do rótulo europeu,
 // com «dos quais» por baixo da gordura e dos hidratos (estilo FatSecret). Os valores ficam onde sempre ficaram: m.v[0..4] e m.x.
 function mkLabel(m,inp){const nm=k=>{const i=NU.findIndex(n=>n[0]==k);return L=='en'?NU[i][2]:NU[i][1]},un=k=>NU[NU.findIndex(n=>n[0]==k)][3],
@@ -31,7 +31,7 @@ V=(l,u,i,sub)=>`<div class="row mkr${sub?' sub':''}"><span class="grow">${l} <sm
 X=(k,sub,l,u)=>`<div class="row mkr${sub?' sub':''}"><span class="grow">${l||nm(k)} <small class="mut">(${u||un(k)})</small></span>${inp(m.x[k],`FS.mk.x['${k}']=this.value`)}</div>`,
 vm=['kp','ca','fe','vc','d'];
 return `<div class="mklab">${V(x('mk_en'),'kcal',0)}${V(nm('f'),'g',3)}${X('sat',1,x('mk_sat'))}${X('mono',1,x('mk_mono'))}${X('poly',1,x('mk_poly'))}${X('trans',1,x('mk_trans'))}
-${V(nm('c'),'g',2)}${X('sug',1,x('mk_sug'))}${V(nm('fib'),'g',4)}${V(nm('p'),'g',1)}${X('salt',0,x('mk_sal'),'g')}${X('na')}${X('chol')}</div>
+${V(nm('c'),'g',2)}${X('sug',1,x('mk_sug'))}${V(nm('fib'),'g',4)}${V(nm('p'),'g',1)}${X('salt',0,x('mk_sal'),'g')}${X('na')}${X('chol')}${X('caf')}</div>
 <details style="margin-top:10px" ${vm.some(k=>m.x[k]!=null&&m.x[k]!=='')?'open':''}><summary><b>🧪 ${x('mk_vm')}</b></summary><div class="mut" style="font-size:13px;margin:4px 0">${x('mk_moreh')}</div><div class="mklab">${vm.map(k=>X(k)).join('')}</div></details>`}
 Object.assign(D,{mk_en:['Energia','Energy'],mk_sat:['dos quais saturados','of which saturates'],mk_mono:['monoinsaturados','monounsaturates'],mk_poly:['polinsaturados','polyunsaturates'],mk_trans:['trans','trans'],mk_sug:['dos quais açúcares','of which sugars'],mk_sal:['Sal','Salt'],mk_vm:['Vitaminas e minerais (opcional)','Vitamins and minerals (optional)']});
 function saveF(){if(FS.mk&&FS.mk.ed&&typeof saveFEdit=='function')return saveFEdit();const m=FS.mk,n=m.n.trim();if(!n)return alert(x('mk_nm'));const ex=S.cfoods.find(f=>f.n===n);if(FM.has(n)||(ex&&!ex.hid))return alert(x('mk_dup'));if(ex){delete ex.hid;if(m.bc)S.barcodes[m.bc]=n;save();FS.mk=null;FS.sel=n;FS.g=ex.u||100;drawFD();return alert(x('mk_back'))}if(!m.v.slice(0,4).some(y=>String(y??'').trim()!==''&&!isNaN(+String(y).replace(',','.'))))return alert(x('mk_val')); // 06-12-2026: 0 kcal é válido (Pepsi Max, água com gás…)
