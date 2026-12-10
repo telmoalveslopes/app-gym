@@ -72,3 +72,12 @@
 - **Sticky em ecrãs por cima (09-12-2026):** num `position:fixed` com `padding-top:env(safe-area-inset-top)` e `overflow:auto`, um filho `sticky;top:0` prende ABAIXO do padding (desce a altura do entalhe no iPhone). Para colar ao topo: `top:calc(-1 * env(safe-area-inset-top,0px))`. Para testar no Chromium, trocar `env(safe-area-inset-top,0px)` por `47px` na folha de estilos (page.route).
 - **iPhone e scrollTo (09-12-2026):** um `window.scrollTo` (mesmo para a posição onde já está) a meio de um deslize ou do ressalto pára o deslize no iOS → parece que «prende». Nunca chamar com o dedo no ecrã ou a página a mexer.
 - **Testes de toque no Playwright (10-12-2026):** o «iPhone 13» do Playwright tem a área visível com 664 px de altura (não 844). Um toque em y≥664 cai fora do ecrã e o teste mente. Começar os arrastos em y≈560.
+
+- **(10-12-2026) Plugins do vídeo «4 plugins para Claude Code» (pedido do Telmo: ver e usar)** — avaliados, nenhum instalado aqui:
+  - *Ponytail* (DietrichGebert/ponytail, «código mínimo»): o anúncio diz −54% de código; o teste independente da JetBrains mediu −15% código / −10% custo, e o próprio autor diz que o efeito é quase zero quando o código já é mínimo (é o caso desta app). Corre hooks Node de terceiros em cada sessão. Fica de fora; a regra dele já se segue: a solução mais pequena que funcione.
+  - *Omni* (encaminhar para modelos grátis quando acaba o limite): manda o código e os dados para fornecedores desconhecidos. **Não usar** (dados dos utilizadores).
+  - *Graphify* (grafo do código): para 59 ficheiros o grep chega; acrescenta Python e um hook antes de cada pesquisa. Não vale a pena.
+  - *Agent Skills* (addyosmani/agent-skills, 24 skills): repete o Superpowers que já está instalado (brainstorming ≈ interview-me/idea-refine, planos, TDD, revisão); ter os dois confunde. A ideia útil («uma pergunta de cada vez até ~95% de certeza») já está no brainstorming.
+  - Se o Telmo quiser mesmo algum, instala-se em `.claude/settings.json` (`enabledPlugins`) como o Superpowers.
+- **(10-12-2026) Projeto novo de marketing**: repositório privado `telmoalveslopes/marketing-redes` (TikTok + Instagram, a partir do vídeo «0 employees, 36 AI agents»). O Claude guia e escreve; o Telmo decide a marca e o orçamento, aprova e publica. Começa com `/entrevista`. Não mexe no código da app.
+- **(10-12-2026) Pages**: o workflow tem dois jobs (build → deploy) desde hoje; num só job o `deploy-pages` às vezes não encontrava o artefacto. Se voltar a falhar, ver o log antes de mexer.

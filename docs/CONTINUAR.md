@@ -9,6 +9,7 @@
 > **v87 (08-12-2026):** +347 gelados do Open Food Facts (PT + marcas de Espanha que há cá), gerados por `docs/gelados/build.mjs` → `src/js/13b-gelados-data.js`. Falta: Epá e outros clássicos da Olá que não estão no Open Food Facts (só pelo código de barras ou criando o alimento).
 > **v88–v89 (08-12-2026):** lista do Telmo toda feita: ✕ para apagar texto, etiquetas existentes ao criar alimento, passadeira inclinada, barra de baixo presa (corrigida às cegas: não se reproduziu; se voltar, perguntar o que estava a fazer), calendário de calorias no Perfil, contar médias a partir de uma data (com confirmação), reordenar exercícios no treino e nas rotinas. Falta o Telmo experimentar no iPhone.
 > **v96 (10-12-2026):** cardio rápido com inclinação/nível/andares/watts/FC conforme a máquina. Pages com build e deploy separados (deixou de falhar).
+> **Marketing (10-12-2026):** projeto novo `telmoalveslopes/marketing-redes` (privado). Plugins do vídeo avaliados e não instalados (razões em `NOTAS-CLAUDE.md`). Falta o Telmo fazer o `/entrevista` lá.
 > **v95 (10-12-2026):** ecrãs por cima (adicionar comida, definições…) já não deixam deslizar a página de trás (`53-overlay-lock.js`).
 > **v94 (09-12-2026):** deslizar para apagar treinos do histórico, rotinas e «Os meus» pede confirmação.
 > **v93 (09-12-2026):** Perfil = Nutrição (calendário de calorias) · Treino (calendário de treinos + números) · Hábitos (calendário de hábitos + números) · Corpo.
