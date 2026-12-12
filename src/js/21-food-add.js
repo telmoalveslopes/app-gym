@@ -68,7 +68,7 @@ function selF(){const f=fInfo(FS.sel),pk=FS.pick;return `<div class="fsel"><div 
 <div id="fp"></div>
 ${porUI(f)}
 ${pk?'':`<h2 style="margin:14px 0 4px">${FS.ed?x('fa_ml'):x('tomeal')}</h2><div class="chips">${mealsOn().map(k=>`<button class="chip ${FS.m==k?'on':''}" onclick="FS.m='${k}';drawFD()">${esc(mname(k))}</button>`).join('')}</div>`}
-<div class="mut" style="margin:8px 0;font-size:13px">${x('p100')}: ${r1s(f.v[0])} kcal · P ${r1s(f.v[1])} · ${L=='en'?'C':'H'} ${r1s(f.v[2])} · ${L=='en'?'F':'G'} ${r1s(f.v[3])}</div>
+<div class="mut" style="margin:8px 0;font-size:13px">${f.nw?x('mk_per1').replace('{u}',f.un||x('mk_un1')):x('p100')}: ${r1s(f.v[0])} kcal · P ${r1s(f.v[1])} · ${L=='en'?'C':'H'} ${r1s(f.v[2])} · ${L=='en'?'F':'G'} ${r1s(f.v[3])}</div>
 <button class="btn ar big full" onclick="addF()">${pk?x('cmadd'):FS.ed?x('sv'):x('add')+' · '+esc(mname(FS.m))}</button>${FS.ed?`<button class="btn red full" onclick="fdDelEd()">🗑 ${x('fa_rm')}</button>`:''}<button class="btn alt full" onclick="${FS.ed?'closeFD()':'FS.sel=null;drawFD()'}">${x('cn')}</button></div>`}
 function fG(d){const f=fInfo(FS.sel);if(puCur(f)>=0){const q=Math.max(0,Math.round((puQ(f)+d*.5)*2)/2);return fQI(q,1)}FS.g=Math.max(0,Math.round((+FS.g||0)+d*10));const e=$('#fgi');if(e)e.value=FS.g;pvF()}
 // doses (02-12-2026): no modo dose a caixa mostra o nº de doses e FS.g = doses × gramas da dose. O registo continua em gramas.

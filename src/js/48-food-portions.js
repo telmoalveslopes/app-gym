@@ -57,7 +57,8 @@ const CPORT={'Carnes e ovos':[['ps',100],['pm',150],['pl',200]],'Peixe e marisco
 const CRAW=/\b(cru|crua|seco|seca)\b/i;
 const pLab=(k,gn)=>{const l=Array.isArray(k)?k:PSZ[k];return L=='en'?l[1]:l[0].replace('{o}',gn=='a'?'a':'o')};
 // lista de doses de um alimento: [{n:rótulo,g,k:'d'|'t'|'c'|'u',i?:índice em S.fpor}]
-function ports(f){if(!f)return[];const out=[],seen=new Set(),add=(n,g,k,i)=>{g=Math.round(+g*10)/10;if(!(g>0)||(k!='u'&&seen.has(g)))return;seen.add(g);out.push({n,g,k,...(i!=null?{i}:{})})};
+function ports(f){if(!f)return[];if(f.nw)return[{n:f.un||x('mk_un1'),g:+f.u||100,k:'d'}]; // à unidade: só a unidade (nwF)
+const out=[],seen=new Set(),add=(n,g,k,i)=>{g=Math.round(+g*10)/10;if(!(g>0)||(k!='u'&&seen.has(g)))return;seen.add(g);out.push({n,g,k,...(i!=null?{i}:{})})};
 const t=PORT.find(([r])=>r.test(f.n));
 if(f.un&&+f.u>0)add(f.un,f.u,'d');
 if(t)t[2].forEach(([k,g])=>add(pLab(k,t[1]),g,'t'));
@@ -66,21 +67,21 @@ else if(hasDose(f)&&!f.un)add('1 '+x('dose'),f.u,'d');
 ((S.fpor||{})[f.n]||[]).forEach((p,i)=>add(p.n,p.g,'u',i));
 return out}
 // dose escolhida no ecrã do alimento: FS.pu = índice em ports(f) ou −1 (gramas). Ao abrir: a dose antiga se FS.um=='s'.
-function puCur(f){if(!FS)return -1;if(FS.puSel!==FS.sel){FS.puSel=FS.sel;const l=ports(f);FS.pu=FS.um=='s'&&l[0]&&l[0].k=='d'?0:-1;
+function puCur(f){if(!FS)return -1;if(f&&f.nw){FS.puSel=FS.sel;FS.pu=0;FS.um='s';return 0}if(FS.puSel!==FS.sel){FS.puSel=FS.sel;const l=ports(f);FS.pu=FS.um=='s'&&l[0]&&l[0].k=='d'?0:-1;
 if(FS.pu<0&&!FS.ed){const e=l.findIndex(p=>Math.abs(p.g-(+FS.g||0))<.05);if(e>=0&&l[e].k!='c')FS.pu=e}}const l=ports(f);return FS.pu>=0&&l[FS.pu]?FS.pu:-1}
 function puSet(i){const f=fInfo(FS.sel),l=ports(f);FS.pu=i;FS.um=i>=0?'s':'g';if(i>=0){FS.g=l[i].g}drawFD()}
 const puQ=f=>{const i=puCur(f),l=ports(f);return i>=0?Math.round((+FS.g||0)/l[i].g*100)/100:+FS.g||0};
 // zona da quantidade no ecrã do alimento (substitui a escolha g/dose antiga)
 function porUI(f){const l=ports(f),i=puCur(f),uu=fUnit(f),p=l[i],q=i>=0?puQ(f):FS.g;
-return `${l.length?`<div class="chips pchips" style="margin:8px 0 2px">${`<button class="chip${i<0?' on':''}" onclick="puSet(-1)">${uu}</button>`}${l.map((z,j)=>`<button class="chip${i==j?' on':''}" onclick="puSet(${j})">${esc(z.n)} <small>${numL(z.g)} ${uu}</small>${z.k=='u'?`<span class="pdel" onclick="event.stopPropagation();porDel(${z.i})">✕</span>`:''}</button>`).join('')}</div>`:''}
+return `${l.length&&!f.nw?`<div class="chips pchips" style="margin:8px 0 2px">${`<button class="chip${i<0?' on':''}" onclick="puSet(-1)">${uu}</button>`}${l.map((z,j)=>`<button class="chip${i==j?' on':''}" onclick="puSet(${j})">${esc(z.n)} <small>${numL(z.g)} ${uu}</small>${z.k=='u'?`<span class="pdel" onclick="event.stopPropagation();porDel(${z.i})">✕</span>`:''}</button>`).join('')}</div>`:''}
 <div class="qty"><button onclick="fG(-1)">−</button><label><input id="fgi" type="text" inputmode="decimal" value="${i>=0?numL(q):FS.g}" oninput="fQI(this.value)"><span>${i>=0?esc(p.n.length>14?x('dose'):p.n.replace(/^1 /,'')):uu}</span></label><button onclick="fG(1)">+</button></div>
 <div class="chips" style="justify-content:center;flex-wrap:wrap">${i>=0?[0.5,1,1.5,2,3].map(v=>`<button class="chip" onclick="fQI(${v},1)">${v.toLocaleString(LC())}× ${esc(p.n.replace(/^1 /,''))}</button>`).join(''):[f.u,50,100,150,200,250].filter((v,j,a)=>v&&a.indexOf(v)==j).map(v=>`<button class="chip" onclick="fQI(${v},1)">${v} ${uu}</button>`).join('')}</div>
-<div style="text-align:center;margin-top:4px"><button class="lnk" onclick="porAdd()">＋ ${x('po_add')}</button>${i>=0?` <span class="mut" style="font-size:13px">· <span class="porg">${numL(Math.round((+FS.g||0)*10)/10)} ${uu}</span></span>`:''}</div>`}
+${f.nw?'':`<div style="text-align:center;margin-top:4px"><button class="lnk" onclick="porAdd()">＋ ${x('po_add')}</button>${i>=0?` <span class="mut" style="font-size:13px">· <span class="porg">${numL(Math.round((+FS.g||0)*10)/10)} ${uu}</span></span>`:''}</div>`}`}
 function porAdd(){const f=fInfo(FS.sel);if(!f)return;const n=prompt(x('po_n'),'');if(!n||!n.trim())return;const g=+String(prompt(x('po_g').replace('{u}',fUnit(f)),'')||'').replace(',','.');if(!(g>0))return alert(x('po_bad'));
 S.fpor=S.fpor||{};const a=S.fpor[f.n]=S.fpor[f.n]||[];a.push({n:n.trim().slice(0,30),g:Math.round(g*10)/10});save();FS.puSel=FS.sel;FS.pu=ports(f).findIndex(p=>p.k=='u'&&p.i==a.length-1);FS.um='s';FS.g=Math.round(g*10)/10;drawFD()}
 function porDel(i){const f=fInfo(FS.sel),a=f&&(S.fpor||{})[f.n];if(!a||!a[i]||!confirm(x('po_del').replace('{n}',a[i].n)))return;a.splice(i,1);if(!a.length)delete S.fpor[f.n];save();FS.pu=-1;FS.um='g';drawFD()}
 // texto da quantidade nos registos: «1,5 × Média · 177 g» quando bate com uma dose
-function porTxt(f,g){if(!f||!(g>0))return'';const l=ports(f);for(const p of l){if(p.k=='c')continue;const q=Math.round(g/p.g*100)/100;if(q>0&&q<=20&&Math.abs(q*4-Math.round(q*4))<.02)return (q==1?'':q.toLocaleString(LC())+' × ')+p.n}return''}
+function porTxt(f,g){if(!f||!(g>0))return'';if(f.nw){const q=Math.round(g/(+f.u||100)*100)/100;return (q==1?'1 ':q.toLocaleString(LC())+' × ')+(f.un||x('mk_un1'))}const l=ports(f);for(const p of l){if(p.k=='c')continue;const q=Math.round(g/p.g*100)/100;if(q>0&&q<=20&&Math.abs(q*4-Math.round(q*4))<.02)return (q==1?'':q.toLocaleString(LC())+' × ')+p.n}return''}
 // ----- marcas -----
 const ftag=f=>f?((S.ftg||{})[f.n]||f.tg||''):'';
 function tagSet(){const f=fInfo(FS.sel);if(!f)return;const cur=ftag(f),all=[...new Set([...tgAll(),...Object.values(S.ftg||{})])],v=prompt(x('ft_q')+(all.length?'\n'+x('ft_used')+': '+all.slice(0,8).join(', '):''),cur);if(v==null)return;const t=tgClean(v);
