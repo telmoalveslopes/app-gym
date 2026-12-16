@@ -21,7 +21,7 @@
 
 ## 3. Recomendações que ficam para o Telmo decidir (não feitas)
 1. **SMTP próprio** (ver `supabase/emails/LEIA-ME.md`): sem ele, poucos emails por hora; com vários testadores, as confirmações falham.
-2. ✅ (30-11-2026) Supabase → Authentication → Email: **palavra-passe mínima de 8 caracteres** (a app também avisa). A proteção contra palavras-passe vazadas só existe no plano Pro. Falta o Telmo ativar **2 fatores (MFA)** na conta do Supabase e do GitHub (são as chaves de tudo; tem de ser ele, com a app de autenticação).
+2. ✅ (30-11-2026) Supabase → Authentication → Email: **palavra-passe mínima de 8 caracteres** (a app também avisa). A proteção contra palavras-passe vazadas só existe no plano Pro. ✅ (16-12-2026) **2 fatores (MFA)** ligados nas contas do Supabase e do GitHub (são as chaves de tudo; tem de ser ele, com a app de autenticação).
 3. ✅ (30-11-2026) **Apagar conta dentro da app** (Definições → Conta → «Apagar conta»): função `delete_my_account` (só a própria conta; a conta admin não se apaga por aqui), tudo em cascata; testes 70–77 no `test-security.sql`.
 4. Plano grátis do Supabase **não tem cópias com recuo no tempo** (PITR). As cópias diárias da app (`app_backups`) cobrem os dados das pessoas; exportar de vez em quando a base toda (Database → Backups) é boa ideia.
 5. Junção entre aparelhos: quando dois aparelhos mudam ao mesmo tempo, a regra é «nunca perder», por isso algo apagado num aparelho pode voltar se o outro ainda o tinha. É de propósito (melhor voltar do que perder); se incomodar, a solução é guardar «apagados» (marcas) e só os aplicar depois de os dois aparelhos sincronizarem.
@@ -52,7 +52,7 @@
 | 6 | Só `/admin` | ✓ Não há página admin: papéis no servidor (`is_admin` dentro das funções). |
 | 7 | Confiar no que se escreve (XSS) | ✓ `esc()` + `safeData()` + CSP. Testado hoje no Chromium: nomes maliciosos em rotina importada, exercício, hábito, alimento, porção, nota e treino passado em 11 ecrãs → 0 execuções. |
 | 8 | Upload de ficheiros | ✓ Não há uploads para o servidor (fotos/ficheiros ficam no aparelho). |
-| 9 | Sem 2 passos | ⏸ Na app não existe (decisão do Telmo, 06-12). Falta o Telmo ligar MFA nas contas **Supabase e GitHub**. |
+| 9 | Sem 2 passos | ⏸ Na app não existe (decisão do Telmo, 06-12). ✅ MFA ligado nas contas Supabase e GitHub do Telmo (confirmado 16-12-2026). |
 | 10 | Conta de teste no ar | ✓ O `test-security.sql` cria contas falsas e desfaz tudo no fim. |
 | 11 | Erros que ajudam hackers | ✓ `cErr`/`errNice` traduzem os erros; nada técnico no ecrã. |
 | 12 | Código copiado | ✓ Bibliotecas incluídas na app com versão fixa (`vendor/supabase.js`, `vendor/zxing.min.js`), sem CDNs. |
