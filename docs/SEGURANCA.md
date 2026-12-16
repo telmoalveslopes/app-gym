@@ -40,3 +40,27 @@
 | 3. Sem 2FA | Não existe na app. | Não feito (o Telmo escolheu não fazer por agora). |
 | 4. Login sem limite de tentativas | O Supabase Auth limita; a app mostra «demasiadas tentativas». | Nada a fazer. |
 | 5. Sem regras de password | Só 8 caracteres. | `44-password.js`: 8+ caracteres, letras E números, recusa as mais usadas (12345678, benfica123…) e as com poucos caracteres diferentes, e as que têm o nome do email. Dica ao escrever. Vale ao criar conta e ao mudar a palavra-passe. **Falta o Telmo ligar a regra também no Supabase** (Authentication → Sign In / Providers → Email → «Password requirements: letters and digits», mínimo 8), senão dá para passar por cima da app pela API. |
+
+## 6. Revisão de 16-12-2026 (vídeo «Is your vibe-coded app hackable?», 20 pontos)
+| # | Ponto | Na App Gym |
+|---|---|---|
+| 1 | Chaves secretas no código | ✓ Só a chave pública do Supabase e a chave de pesquisa da USDA (pública, só gasta quota) em `src/config.js`. Nenhuma `service_role`/`sk_live` no código nem no histórico do git (repositório público). |
+| 2 | Base de dados aberta | ✓ RLS em todas as tabelas (`app_data`, `app_backups`, `profiles`, `coach_*`, `foods_shared`, `app_feedback`, `push_*`); `anon` sem acesso. |
+| 3 | Qualquer password serve | ✓ Supabase Auth + regras em `44-password.js`. Falta o Telmo ligar «letters and digits» no Supabase (secção 5). |
+| 4 | Tentativas de login sem limite | ✓ Limites do Supabase Auth. |
+| 5 | Ver dados de outros (IDOR) | ✓ `auth.uid() = user_id` em todas as regras; PT só lê alunos ligados; `test-security.sql` (77 verificações). |
+| 6 | Só `/admin` | ✓ Não há página admin: papéis no servidor (`is_admin` dentro das funções). |
+| 7 | Confiar no que se escreve (XSS) | ✓ `esc()` + `safeData()` + CSP. Testado hoje no Chromium: nomes maliciosos em rotina importada, exercício, hábito, alimento, porção, nota e treino passado em 11 ecrãs → 0 execuções. |
+| 8 | Upload de ficheiros | ✓ Não há uploads para o servidor (fotos/ficheiros ficam no aparelho). |
+| 9 | Sem 2 passos | ⏸ Na app não existe (decisão do Telmo, 06-12). Falta o Telmo ligar MFA nas contas **Supabase e GitHub**. |
+| 10 | Conta de teste no ar | ✓ O `test-security.sql` cria contas falsas e desfaz tudo no fim. |
+| 11 | Erros que ajudam hackers | ✓ `cErr`/`errNice` traduzem os erros; nada técnico no ecrã. |
+| 12 | Código copiado | ✓ Bibliotecas incluídas na app com versão fixa (`vendor/supabase.js`, `vendor/zxing.min.js`), sem CDNs. |
+| 13 | Páginas antigas online | ✓ O Pages publica só `src/` (index, js, css, ícones). |
+| 14 | Pagamentos | — A app não tem pagamentos. |
+| 15 | Chatbot de IA | — A app não tem chatbot. |
+| 16 | Passwords em texto | ✓ Guardadas pelo Supabase Auth (bcrypt); a app nunca as grava. |
+| 17 | Registar-se como admin | ✓ `profiles` só se lê; `ensure_profile` cria sempre `user`; só o admin promove (teste 01–03). |
+| 18 | Nunca atualizar | ⚠ `npm audit`: o site (supabase-js) está limpo. Ferramentas da APK (`@capacitor/cli` 6: tar, glob, minimatch) têm avisos; só correm no PC ao fazer a APK. Corrigido o `cross-spawn` (7.1.2). O resto pede Capacitor 7+ (mudança grande, fica para quando se mexer na APK). |
+| 19 | Sem cópias | ✓ Aparelho + cópia diária local + nuvem + cópia diária na nuvem + exportar `.json`. Plano grátis sem PITR (secção 3). |
+| 20 | Sem saber o que se passa | ✓ Erros guardados (`appgym_errs`) e reportes dos testadores (`app_feedback`) com o botão para o Claude. |
