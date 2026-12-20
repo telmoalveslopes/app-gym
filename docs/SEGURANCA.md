@@ -64,3 +64,8 @@
 | 18 | Nunca atualizar | ⚠ `npm audit`: o site (supabase-js) está limpo. Ferramentas da APK (`@capacitor/cli` 6: tar, glob, minimatch) têm avisos; só correm no PC ao fazer a APK. Corrigido o `cross-spawn` (7.1.2). O resto pede Capacitor 7+ (mudança grande, fica para quando se mexer na APK). |
 | 19 | Sem cópias | ✓ Aparelho + cópia diária local + nuvem + cópia diária na nuvem + exportar `.json`. Plano grátis sem PITR (secção 3). |
 | 20 | Sem saber o que se passa | ✓ Erros guardados (`appgym_errs`) e reportes dos testadores (`app_feedback`) com o botão para o Claude. |
+
+## 7. Revisão de 20-12-2026 (checklist do Cérebro: 7/12 pontos aplicáveis OK)
+- **Feito:** `supabase/functions/reminders/index.ts` aceita agora um segredo opcional `CRON_SECRET`: com ele definido, a varredura completa só corre com o cabeçalho `x-cron-secret` certo (401 sem ele). `pk`, `test`, `live` e `live_off` (usados pela app) continuam abertos. Sem `CRON_SECRET` nada muda. Instruções em `supabase/reminders.sql`.
+- **Não feito de propósito:** `esc()` não escapa `'` (escapar para `&#39;` não protegia strings JS dentro de `onclick`, porque o HTML desfaz-o antes do JS correr; hoje só leva dígitos/UUIDs); `unsafe-inline` na CSP (a app usa `onclick` inline); `npm audit` (6 avisos, 0 em produção, todos do `@capacitor/cli`; `audit fix --force` passa o Capacitor 6→9 e pode partir o APK).
+- **Fica para o Telmo:** trocar a chave USDA de `src/config.js` (está no histórico do git); criar o `CRON_SECRET`, pô-lo no cabeçalho do cron e republicar a função; no Supabase → Authentication, validade curta do link de reposição.

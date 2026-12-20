@@ -44,6 +44,9 @@ revoke all on public.push_live from anon, authenticated;
 grant select, insert, update, delete on public.push_live to service_role;
 
 -- 3) Chamar a função a cada minuto
+-- (Opcional, recomendado) Proteger a varredura: em Supabase → Edge Functions → Secrets criar CRON_SECRET (texto longo e aleatório)
+-- e pôr o MESMO valor no cabeçalho abaixo: headers := '{"Content-Type":"application/json","x-cron-secret":"O-TEU-SEGREDO"}'.
+-- Só no Supabase, NUNCA neste ficheiro nem no git. Sem CRON_SECRET a função aceita tudo, como até aqui.
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
 select cron.unschedule(jobid) from cron.job where jobname = 'app-gym-reminders';

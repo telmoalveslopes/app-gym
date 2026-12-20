@@ -90,6 +90,11 @@ Deno.serve(async (req) => {
     return J({ ok: true });
   }
 
+  // Varredura completa (só o cron a deve chamar): se o segredo CRON_SECRET existir, exige o cabeçalho x-cron-secret certo.
+  // Sem CRON_SECRET definido o comportamento é o de sempre (nada muda até o Telmo o criar; ver supabase/reminders.sql).
+  const cs = Deno.env.get('CRON_SECRET');
+  if (cs && req.headers.get('x-cron-secret') !== cs) return J({ ok: false, error: 'unauthorized' }, 401);
+
   // fins de descanso que acabam no próximo minuto (os mais curtos já estão à espera desde o pedido)
   {
     const { data: lv } = await sb.from('push_live').select('endpoint,tok,at').lte('at', new Date(Date.now() + 70000).toISOString());
