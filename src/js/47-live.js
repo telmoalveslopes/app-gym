@@ -15,7 +15,10 @@ ${x('lv_set').replace('{n}',j+1).replace('{t}',e.sets.length)}${v}`}
 // o endereço do aparelho fica guardado antes: ao ir para segundo plano o iPhone pode parar a página logo a seguir, por isso
 // o pedido sai sem esperar por nada (keepalive)
 let LVEP='';
-const lvRef=()=>lvSub().then(s=>{LVEP=s?s.endpoint:''});
+// 21-12-2026: o servidor apaga o aparelho de push_subs se a Apple recusar uma entrega (404/410), e só se voltava a gravar ao
+// ligar os Lembretes → o fim do descanso deixava de chegar sem aviso. Agora a app volta a gravá-lo (no máximo 1×/hora).
+let LVSV=0;
+const lvRef=()=>lvSub().then(s=>{LVEP=s?s.endpoint:'';if(s&&CU&&SB&&Date.now()-LVSV>36e5){LVSV=Date.now();try{const j=s.toJSON();SB.from('push_subs').upsert({endpoint:j.endpoint,user_id:CU.id,sub:j,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Lisbon',lang:L,updated_at:new Date().toISOString()}).then(r=>{if(r&&r.error)LVSV=0},()=>{LVSV=0})}catch(e){LVSV=0}}});
 function lvHide(){if(!LVEP||!W||!W.ex||!W.ex.length||!lvOn('lvr')||!RT||RT.p||RT.end<=Date.now()+1500)return;
 lvPost({live:{ep:LVEP,in:RT.end-Date.now(),rest:{title:'⏱️ '+x('lv_end'),body:lvTxt()}}})}
 // ao voltar: cancela sempre (2.ª vez 1,5 s depois, para o caso de o pedido de saída chegar ao servidor depois deste)
